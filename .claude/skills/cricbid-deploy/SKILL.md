@@ -118,8 +118,9 @@ intended here" gates. Everything else proceeds unattended.
    `sql-migration`, `git pull --ff-only`, merge the feature branch in, and push.
    The server only ever pulls `sql-migration`.
 
-   If a live auction is in progress the restart in step 6 will drop its in-memory
-   state (see `auctionStateManager`). Don't block on this, but check
+   If a live auction is in progress the restart in step 6 interrupts it: the room is
+   restored from `auction_live_state` on boot, but the auctioneer loses the seat until
+   they reconnect, and the newest bids (~250 ms) can be lost. Don't block on this, but check
    `pm2 logs server-sql --lines 20 --nostream` for active socket traffic and
    **say so in the report** if the deploy likely interrupted a running auction.
 

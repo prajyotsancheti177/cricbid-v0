@@ -18,7 +18,7 @@ specific ways this codebase has surprised people.
 
 | | |
 |---|---|
-| Repo | `/Users/prajyot/rebirth-cricbid`, branch **`sql-migration`** (not `main` — main is far behind) |
+| Repo | `~/Projects/Cricbid`, branch **`sql-migration`** (not `main` — main is far behind) |
 | Backend | `backend/` — Node CJS, Express 5, Prisma/Postgres, Socket.io. Port 3002 in prod |
 | Frontend | `frontend/` — React 18 + Vite + TS, shadcn/ui + Tailwind |
 | Live site | **cricbid.online**, nginx serves `frontend/dist` straight out of the deployed repo |
@@ -85,9 +85,10 @@ Frequently touched, easy to lose:
   the auction flow or the player dialog.
 - **Serial numbers are printed and handed to team owners**, so they are editable and
   changing them is a real-world action, not just a data edit.
-- **Auth is deliberately weak.** `authMiddleware` accepts an unverified `userId`;
-  knowing an id is equivalent to being that user. Never present it as secure, and
-  scope every write by tournament rather than trusting a client-supplied id.
+- **Auth is session-token based** (since 2026-09): `req.userId` comes from the
+  `x-session-token`, never from the body. Still scope every write by tournament with
+  `requireTournamentAccess`, and treat the auction socket as the weak spot — see the
+  Auth section of `CLAUDE.md` and `docs/ARCHITECTURE.md` §3.3–4.
 
 ## Reference files
 

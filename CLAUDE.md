@@ -2,22 +2,44 @@
 
 Cricket tournament + player-auction platform. Organizers create a tournament, collect
 player/team registrations, run a **live real-time auction** (socket-driven, with OBS
-broadcast overlays), then schedule matches and do **ball-by-ball scoring**.
+broadcast overlays), then schedule matches and do **ball-by-ball scoring**. A separate,
+smaller venue-booking app (`cricbook/`) shares the same backend.
 
-Read this file before exploring. Only open the repo when you need detail it doesn't cover.
+Read this file before exploring. `docs/ARCHITECTURE.md` has the diagrams (auction lifecycle,
+auth, deploy) and the module map; `docs/TARGET_ARCHITECTURE.md` is the agreed direction for
+refactors. Only open the repo when you need detail neither covers.
+
+*Last checked against the code: 2026-11-26, `sql-migration` @ `43dbb0b`.*
 
 ## Layout
 
 | Dir | What | Stack | Dev port |
 |---|---|---|---|
-| `backend/` | REST API + Socket.io auction server | Node CJS, Express 5, Prisma/Postgres | 3001 |
-| `frontend/` | Main app: tournaments, auction room, overlays, admin | React 18 + Vite + TS, shadcn/ui + Tailwind | 8080 |
-| `scoring/` | Separate scorer app: match list, scorer panel, scorecard | React 19 + Vite + TS, Tailwind | 5173 |
-| `mobile/` | Expo shell — **stub, essentially empty** | React Native / Expo | 8081 |
-| `docs/` | Feature write-ups (max-biddable-amount, WhatsApp templates, security fixes) | | |
+| `backend/` | REST API + Socket.io (auction + scoring) | Node CJS, Express 5, Prisma/Postgres | **3002** |
+| `frontend/` | Main app: tournaments, workspace, auction room, overlays, player cards, admin | React 18 + Vite + TS, shadcn/ui + Tailwind | 8080 |
+| `scoring/` | Scorer app: tournament picker, matches, points, stats, scorer panel | React 19 + Vite + TS, Tailwind, oxlint | 5173 |
+| `cricbook/` | Venue/court booking app (Venue, Court, Booking) | React 19 + Vite + TS, Tailwind, oxlint | 5174 |
+| `mobile/` | Expo shell — **stub** (`App.tsx` is 20 lines) | React Native / Expo | 8081 |
+| `shared/` | `visibility-manifest.json` (read by backend and frontend) | JSON | |
+| `docs/` | Architecture, target design, feature write-ups (see `docs/ARCHITECTURE.md` §9 for which are current) | | |
+| `scripts/` | `deploy-ec2.sh` — older deploy script; **use the `cricbid-deploy` skill instead** | | |
 
-Root is an npm workspace (`backend`, `frontend`, `mobile` — note `scoring` is **not** in it).
-`.claude/launch.json` defines all four launch configs; prefer `preview_start` over raw `npm`.
+Root is an npm workspace of `backend`, `frontend`, `mobile` only — **`scoring` and `cricbook`
+are not in it** and need their own `npm install`. `.claude/launch.json` defines the launch
+configs (`backend`, `frontend`, `scoring-frontend`, `cricbook-frontend`, `mobile`, plus the
+isolated `backend-authtest` / `frontend-authtest` pair); prefer `preview_start` over raw `npm`.
+
+**Port note:** the backend listens on `PORT` from `backend/.env` (3002 locally and in prod).
+The `scoring/` and `cricbook/` Vite proxies still target `localhost:3001` — change the proxy
+or run the backend with `PORT=3001` when developing them.
+
+## Local development is wired to production — read this first
+
+`backend/.env` `DATABASE_URL` points at the **production** database, and `frontend/.env`
+`VITE_API_URL` is `https://cricbid.online`. Running the local backend or frontend as-is reads
+and writes production. For experiments use the isolated local databases (`cricbid_test`,
+`cricbid_auth_test` on local Postgres) via the `backend-authtest` launch config, which
+overrides the env (dotenv and Vite do not override variables already set in the shell).
 
 ## Backend architecture
 
@@ -27,149 +49,223 @@ Strict layering — follow it:
 routes/*Routes.js  →  controller/*Controller.js  →  services/*Service.js  →  db/prisma.js
 ```
 
-- Entry: `backend/server/index.js` — mounts `/api` (all routers), serves `/uploads`, boots
-  Socket.io, starts the `jobs/geoCleanup` cron.
-- Router index: `backend/routes/index.js`. Mount paths:
-  `/api/{user,tournament,team,player,player-profile,auction,whatsapp,event,auction-log,backup,match,scoring}`
+- Entry: `backend/server/index.js` — mounts `/api`, serves `/uploads`, boots Socket.io
+  (`/auction` namespace + scoring rooms on the default namespace), then on listen:
+  restores live auctions from `auction_live_state`, starts presence sampling, runs the
+  `geoCleanup` cron, schedules the `cricHeroesSync` cron (06:00, no-op unless enabled).
+- Router index: `backend/routes/index.js`. Mount paths under `/api`:
+  `user, tournament, team, player, player-profile, auction, whatsapp, event, auction-log,
+  backup, match, scoring, booking, site-settings, agent-request, cricheroes, planner,
+  player-card, visibility`.
 - **Responses**: always via `backend/utils/index.js` → `sendSuccess(res, code, msg, data)` /
   `sendError(...)`. Shape is `{ success, message, data }`. Don't hand-roll `res.json`.
-- Config: `backend/config/index.js` reads `backend/.env` (`PORT`, `MONGO_DB_URI`, `META_API_KEY`,
-  plus `DATABASE_URL` used directly by Prisma).
+- Config: `backend/config/index.js` reads `backend/.env` (`PORT`, `MONGO_DB_URI`,
+  `META_API_KEY`, `GOOGLE_CLIENT_ID`, `APP_URL`, `GOOGLE_REDIRECT_MODE`, `AGENT_RUNNER_TOKEN`).
+  Prisma reads `DATABASE_URL` directly; S3, Google service account and CricHeroes flags are
+  read where used.
+- Single process by design: pm2 `instances: 1`. Live auction state is per-process memory,
+  so do not cluster the backend without first moving that state (see target design).
 
-### Data layer — mid-migration, this matters
+### Data layer
 
-Mongo → Postgres migration is **essentially done**. `backend/prisma/schema.prisma` is the source
-of truth; `db/prisma.js` is the shared singleton (uses `@prisma/adapter-pg` + `pg.Pool`, WASM
-driver-adapter mode — no native engine binary).
+`backend/prisma/schema.prisma` is the source of truth; `db/prisma.js` is the shared
+singleton (`@prisma/adapter-pg` + `pg.Pool`, WASM driver-adapter mode — no native engine).
+Migrations live in `backend/prisma/migrations/` and are applied on deploy with
+`prisma migrate deploy`. **Write all new code against Prisma.**
 
-- **Write new code against Prisma.** All services use it.
-- Legacy Mongoose (`backend/models/*.js`, `db/index.js`) is still connected at boot and is the
-  one exception: `services/auctionRoomSessionService.js` still touches it. Treat `models/` as
-  dead weight otherwise; don't add to it.
+Legacy Mongo is nearly gone but not removed:
+- `db/index.js` still `mongoose.connect`s at boot (and logs the URI — see target design).
+- The only live Mongoose consumer is `services/whatsappLogService.js`: it writes logs to
+  Postgres, but its three stats `aggregate`s still read `models/whatsappLog` in Mongo.
+  Everything else in `backend/models/` is dead; don't add to it.
 - IDs are `String` — old Mongo ObjectId hex values were carried over, new rows get `cuid()`.
-- Migrations in `backend/prisma/migrations/`. ETL script: `backend/scripts/etl-mongo-to-postgres.cjs`.
 
-Key models: `User`, `Tournament`, `Team`, `Player`, `PlayerProfile`, `AuctionLog` +
-`AuctionLogBid`, `AuctionRoomSession`, `Match` / `Innings` / `BallEvent` / `BatsmanInnings` /
-`BowlerInnings` / `Partnership` / `FallOfWicket`, `TournamentBackup`, `UserEvent`,
-`WhatsappLog`, `IpGeoCache`.
+Models by area:
+- **Identity/access:** `User`, `UserSession`, `TournamentAccess`, `RoleVisibility`, `SiteSettings`
+- **Tournament:** `Tournament`, `Team`, `TeamBudgetTopup`, `Player`, `PlayerChange`,
+  `PlayerProfile`, `RegistrationError`, `TournamentBackup`
+- **Auction:** `AuctionLiveState`, `AuctionLog` + `AuctionLogBid`, `AuctionRoomSession`,
+  `TeamPlanner` + `PlannerPick`
+- **Scoring:** `Match`, `Innings`, `BallEvent`, `BatsmanInnings`, `BowlerInnings`,
+  `Partnership`, `FallOfWicket`
+- **Integrations/telemetry:** `WhatsappLog`, `WhatsappIncoming`, `CricHeroesLink`,
+  `CricHeroesStat`, `UserEvent`, `IpGeoCache`, `AgentRequest`
+- **Booking (cricbook):** `Venue`, `Court`, `Booking`
 
-**Known wart:** `Team.touranmentId` is misspelled in the DB and API contract. Deliberate — do not
-"fix" it casually; it would break the frontend.
+**Known wart:** `Team.touranmentId` is misspelled in the DB and API contract (and the
+controller file is `touranmentController.js`). Deliberate — do not "fix" it casually; it
+would break the frontend. The target design has a staged plan for it.
 
-`Tournament` carries several JSON blobs: `categoryBasePrices`, `bidIncrementSlabs`,
-`registrationFormConfig`, `features` (per-tournament flags: whatsappNotifications, obsOverlays,
-publicPlayerRegistration, publicTeamRegistration, googleSheetsSync, dataExport), `whatsappConfig`.
+`Tournament` carries JSON blobs: `categoryBasePrices`, `bidIncrementSlabs`,
+`registrationFormConfig`, `features` (per-tournament flags: whatsappNotifications,
+obsOverlays, publicPlayerRegistration, publicTeamRegistration, googleSheetsSync, dataExport,
+presetRandomOrder, …), `whatsappConfig`, `playerSheetConfig`.
 
 ### Live auction (the core feature)
 
-- `backend/sockets/auctionSocket.js` (~720 lines) — namespace **`/auction`**, all handlers.
-- `backend/services/auctionStateManager.js` — **in-memory** `Map` of active auctions keyed by
-  `tournamentId`, one live session per tournament. State is not durable across restarts;
-  `AuctionLog` / `AuctionRoomSession` are the persisted record.
-- Events (`auction:` prefix): inbound `join`, `start`, `bid`, `undoBid`, `selectPlayer`,
-  `updateSlabs`, `resetMode`, `delete`, `list`, `role`; outbound `state`, `bidPlaced`,
-  `playerSelected`, `sold`, `unsold`, `ended`, `viewerCount`, `info`, `error`. Plus
-  `overlay:layout_change` for OBS.
-- Two modes: `category` and `manual`. Bid increments come from `bidIncrementSlabs`
-  (`{ minBid, maxBid, increment }`).
-- "Max biddable amount" is a real formula with history — see `docs/MAX_BIDDABLE_AMOUNT_IMPLEMENTATION.md`
-  and `docs/FORMULA_CORRECTION.md` before touching bid-cap logic.
+- `backend/sockets/auctionSocket.js` (~1,040 lines) — namespace **`/auction`**, all handlers.
+- `backend/services/auctionStateManager.js` — in-memory `Map` keyed by `tournamentId`, one
+  live session per tournament, **mirrored to `auction_live_state`** (debounced 250 ms,
+  fire-and-forget) and **restored on boot** (rows older than 12 h are dropped). The
+  auctioneer's socket is not restored; the same user re-claims the seat on reconnect.
+- `backend/services/auctionService.js` — `nextAuctionPlayer`, the gate deciding who can be
+  called (`paymentVerified`, unsold/unauctioned, category, preset order).
+- Modes: `category`, `manual`, **`serial`**. Optional **preset random order**
+  (`presetOrder` in state, behind the `presetRandomOrder` feature, off by default): a
+  shuffled list drawn once, walked by cursor, downloadable as CSV by the host.
+- Bid increments come from `bidIncrementSlabs` (`{ minBid, maxBid, increment }`).
+- Inbound events (`auction:` prefix): `join`, `list`, `start`, `selectPlayer`, `bid`,
+  `undoBid`, `sold`, `unsold`, `updateSlabs`, `resetMode`, `delete`.
+  Outbound: `state`, `role`, `bidPlaced`, `undoBid`, `playerSelected`, `sold`, `unsold`,
+  `ended`, `list`, `viewerCount`, `info`, `error`. Plus `overlay:layout_change` for OBS.
+- On `sold`: state is cleared, `auction:sold` is broadcast **first**, then the player row,
+  team budgets, `AuctionLog`, and WhatsApp messages are written. A failed DB write after the
+  broadcast is only logged today — see target design §risks.
+- "Max biddable amount" is a real formula with history — `computeMaxBiddableAmount` in
+  `teamService.js`; read `docs/MAX_BIDDABLE_AMOUNT_IMPLEMENTATION.md` and
+  `docs/FORMULA_CORRECTION.md` before touching bid-cap logic.
+
+### Other backend subsystems
+
+- **Scoring:** `matchService` / `scoringService`; `scoringController` emits `scoring:ball` /
+  `scoring:undo` to room `scoring:<matchId>` (`sockets/scoringSocket.js`, default namespace).
+- **Owner planner** (`/api/planner`, page `/plan/:token`): per-team ranked wishlists. Isolated
+  on purpose — reads Team/Player/Tournament, writes only its own two tables.
+- **Player cards** (`/api/player-card`, pages `/c/:code`, `/card/:code`): shareable sold cards
+  linked from the WhatsApp sold message; `Player.shareCode`.
+- **Assistant** (`/api/agent-request`, page `/assistant`): a queue of typed requests; an
+  external runner (authenticated by `AGENT_RUNNER_TOKEN`, `utils/runnerAuth.js`) plans, a
+  human approves, the runner executes. Inert when the token is unset.
+- **Booking** (`/api/booking`) serves `cricbook/`. Slot grid anchored to IST.
+- **Site settings / visibility** (`/api/site-settings`, `/api/visibility`).
+- **Telemetry:** `eventService.trackEvent` → `user_event`; `presenceService` live counts;
+  `geoService` + `IpGeoCache`.
 
 ### Integrations
 
-WhatsApp via Meta Business API (`services/whatsappService.js`, templates in
-`docs/whatsapp-meta-templates.md`), Google Sheets sync (`utils/googleService.js`), S3 uploads
-(`utils/uploadMiddleware.js`, multer-s3, local fallback to `backend/uploads/`), IP geolocation
-with a TTL cache + daily cleanup cron.
+- **WhatsApp** via Meta Business API (`services/whatsappService.js`; templates in
+  `docs/whatsapp-meta-templates.md`). Sends player sold (with card link) / unsold, team
+  purchase summary, budget warning, post-auction player and owner summaries, and auction
+  reminder broadcasts; gated by `features.whatsappNotifications`. Incoming messages land in
+  `WhatsappIncoming`.
+- **Google Sheets** sync (`utils/googleService.js` + `utils/sheetColumns.js` — one column plan
+  drives headers and rows).
+- **S3** uploads (`utils/uploadMiddleware.js`, multer-s3, local fallback to `backend/uploads/`).
+- **CricHeroes** (`cricHeroesService` fetch, `cricHeroesSyncService` matching — auto-links
+  only on a single unambiguous candidate; `jobs/cricHeroesSync.js` daily cron).
+- **IP geolocation** with a TTL cache + daily cleanup cron.
 
 ## Frontend (`frontend/`)
 
-- `src/App.tsx` is the route map — read it first for any UI question.
+- `src/App.tsx` is the route map — read it first for any UI question. Routes are lazy-split.
 - Alias `@/` → `frontend/src`.
 - API base: `src/config/apiConfig.ts` → `VITE_API_URL`, defaulting to `https://cricbid.online`.
-- Socket: `src/lib/socket.ts` singleton connecting to `${baseUrl}/auction`.
-  Hooks: `useAuctionSocket.ts`, `useOverlaySocket.ts`.
-- Route groups: public landing/registration (`/`, `/register/:tournamentId`,
-  `/team-register/:tournamentId`), **OBS overlays** (`/overlay/:tournamentId/{camera-hud,
-  fullscreen,split-screen}` — standalone, no navbar, meant as browser sources), the auction room
-  (`/auction`, `/auction/room/:tournamentId`), and the **tournament workspace**
-  (`/tournament/:tournamentId/manage/*` — overview, players, teams, registration, whatsapp,
-  schedule, auction, data, backups, settings) under `src/pages/workspace/`.
-- `src/components/ui/` is generated shadcn/ui — don't hand-edit; regenerate.
+- Socket: `src/lib/socket.ts` singleton connecting to `${baseUrl}/auction`, sending the session
+  token in `auth.token`. Hooks: `useAuctionSocket.ts`, `useOverlaySocket.ts`.
+- Auth client: `src/lib/auth.ts` (localStorage keys `cricbid_session_token`,
+  `cricbid_player_token`). Visibility: `src/lib/visibility.ts` (`useCan`, `<Gate>`, `VisibleRoute`).
+- Route groups:
+  - public: `/`, `/demo`, `/guides`, `/guides/:slug`, `/guide-videos`, legal pages,
+    `/register/:tournamentId`, `/team-register/:tournamentId`, player cards, `/plan/:token`
+  - **OBS overlays** (standalone, no navbar, used as browser sources):
+    `/overlay/:tournamentId/{camera-hud, fullscreen, split-screen, countdown, broadcast}`
+  - auction: `/auction` (lobby), `/auction/room/:tournamentId`
+  - **tournament workspace** `/tournament/:tournamentId/manage/*` (`src/pages/workspace/`):
+    overview, players, sheet, teams, add-player, bulk-upload, registration, cricheroes,
+    whatsapp, schedule, auction, top-up, data, backups, settings — each wrapped in a
+    visibility `Tab`
+  - admin: `/users`, `/bulk-upload`, `/analytics`, `/assistant`, `/site-settings`,
+    `/site-settings/visibility`
+- Homepage and guide pages are pre-rendered at build (`src/prerender/`) for SEO.
+- `src/components/ui/` is generated shadcn/ui — don't hand-edit; regenerate. Import Select
+  from `components/form/select.tsx`, not `components/ui/select`.
 - Scaffolded by Lovable (`lovable-tagger` in dev mode).
 
 ## Scoring app (`scoring/`)
 
-Independent from `frontend/` — React 19, Vite 8, **oxlint** (not eslint), plain `fetch` in
-`src/lib/api.ts` against a relative `/api`, proxied to `localhost:3001` by `vite.config.ts`.
-Routes: `/` match list, `/scorecard/:matchId` (public), `/login`, `/schedule-builder` and
-`/score/:matchId` (protected). Backs onto `/api/match` and `/api/scoring`.
+Independent from `frontend/` — React 19, Vite, oxlint, plain `fetch` in `src/lib/api.ts`
+against a relative `/api` (Vite proxy, see port note). Routes: `/` tournament picker,
+`/t/:tid/{matches,points,stats}`, `/match/:matchId/:tab` match centre, `/login`, and the
+protected `/schedule-builder` and `/score/:matchId`. Backs onto `/api/match` and
+`/api/scoring`. Deployed at `scoring.cricbid.online`.
 
 ## Auth — read before touching anything security-adjacent
 
-**This section described a spoofable `x-user-id` scheme until 2026-09-29. That is gone.**
-REST is genuinely authenticated now; the socket layer is the part with history.
+**REST is authenticated by session token.** The old spoofable `x-user-id` scheme is gone.
+Full flow diagram: `docs/ARCHITECTURE.md` §4.
 
 - `backend/utils/authMiddleware.js` authenticates by **session token** — a 32-byte random
-  value in the `user_session` table, sent as `x-session-token` (or `x-player-token`, the
-  same token). `req.userId` always comes from the token. A body's `userId` is still read by
-  some services for business logic but **establishes nothing about identity**.
-  `isActive` is checked on every request, so deactivating an account takes effect at once.
-- `roleMiddleware` checks the role **read from the database** for that session, not a header.
-- Login (`userService.loginUser`) verifies the password and refuses inactive accounts. Sessions
-  are per device, so signing in on a phone does not sign out a laptop. Google sign-in creates
-  an account with role `player` — assume most accounts are players.
+  value in the `user_session` table (90-day expiry), sent as `x-session-token` (or
+  `x-player-token`, the same token). `req.userId` always comes from the token. A body's
+  `userId` is still read by some services for business logic but **establishes nothing
+  about identity**. `isActive` is checked on every request.
+- `roleMiddleware` checks the role **read from the database** for that session.
+- Login (`userService.loginUser`) verifies the password (bcrypt), refuses inactive accounts,
+  and is rate-limited. Sessions are per device; `/api/user/sessions` and `/logout-all` exist.
 - Roles: `boss`, `super_user`, `tournament_host`, `player` (`Role` enum). `MANAGING_ROLES`
   (the first three) is the line that matters; **`player` can manage nothing**.
   Bootstrap: `scripts/createBossUser.js`.
 - Tournament-level permission is `canManageTournament` / `canViewTournament` in
-  `utils/tournamentAccess.js`: the host, or a `tournament_access` grant. For a **private**
-  tournament the boss/super_user shortcut deliberately does **not** apply.
-  `requireTournamentAccess` checks **every** tournament a request touches: the claimed id plus
-  the real tournament of any `playerId`, `teamId`, `teamAId`/`teamBId`, `topupId`, `matchId` or
-  `matches[]`. Mount it on any new route a `tournament_host` can reach, after any multer
-  middleware. Never record a body `userId` as the actor; use `req.userId`.
-- **Role visibility** (`/site-settings/visibility`, boss-only to change): which roles see each
-  admin page, workspace tab and action. Source of truth is `shared/visibility-manifest.json`
-  (defaults, a per-role **ceiling** no override can exceed, locks; no ceiling may contain
-  `player`); boss overrides live in `role_visibility`. Frontend: `useCan` / `<Gate>` /
-  `VisibleRoute` from `src/lib/visibility.ts`. Backend: `requireVisible(key)` after the role
-  guard for entries marked `enforced` (403 `FEATURE_HIDDEN`). A new admin page or tab needs a
-  manifest entry plus a route guard; it is restriction-only and never replaces
+  `utils/tournamentAccess.js`: the host, or a `tournament_access` grant (granted hosts get
+  the same controls as the creator). For a **private** tournament the boss/super_user
+  shortcut deliberately does **not** apply. `requireTournamentAccess` checks **every**
+  tournament a request touches: the claimed id plus the real tournament of any `playerId`,
+  `teamId`, `teamAId`/`teamBId`, `topupId`, `matchId` or `matches[]`. Mount it on any new
+  route a `tournament_host` can reach, after any multer middleware. Never record a body
+  `userId` as the actor; use `req.userId`.
+- **Role visibility** (page `/site-settings/visibility`, API `/api/visibility`, boss-only to
+  change): which roles see each admin page, workspace tab and action. Source of truth is
+  `shared/visibility-manifest.json` (defaults, a per-role **ceiling** no override can exceed,
+  locks; no ceiling may contain `player`); boss overrides live in `role_visibility`.
+  Frontend: `useCan` / `<Gate>` / `VisibleRoute`. Backend: `requireVisible(key)` after the
+  role guard for entries marked `enforced` (403 `FEATURE_HIDDEN`). A new admin page or tab
+  needs a manifest entry plus a route guard; it is restriction-only and never replaces
   `requireTournamentAccess`.
-- Google sign-in (`userService.loginWithGoogle`): a first sign-in creates a `player`. Auto-link
-  to an existing admin account happens only for Gmail or Workspace (`hd`) addresses; otherwise
-  `LINK_REQUIRES_PASSWORD`. Redirect mode never signs in at the callback: it issues a one-time
-  `#code=` that `/login` exchanges with the tab's nonce. Test harness:
-  `backend/scripts/auth-test/` (local DB only; see `docs/GOOGLE_AUTH_TEST_PLAN_AND_ROLE_VISIBILITY.md` §9–10).
-- `PlayerProfile` has its own separate mobile-based auth path (`playerProfileAuthMiddleware.js`).
+- Google sign-in (`userService.loginWithGoogle`): a first sign-in creates a `player`.
+  Auto-link to an existing admin account happens only for Gmail or Workspace (`hd`)
+  addresses; otherwise `LINK_REQUIRES_PASSWORD`. Popup on desktop; redirect mode on mobile
+  (`GOOGLE_REDIRECT_MODE`) never signs in at the callback: it issues a one-time `#code=`
+  that `/login` exchanges with the tab's nonce (`/google-exchange`). Open issues from the
+  test plan (R2 mobile token key mismatch, R4, R5, R7) are listed in
+  `docs/GOOGLE_AUTH_TEST_PLAN_AND_ROLE_VISIBILITY.md`. Test harness:
+  `backend/scripts/auth-test/` (local DB only; §9–10 of that doc).
+- `PlayerProfile` has its own mobile-based auth path (`playerProfileAuthMiddleware.js`).
+- Planner links (`/plan/:token`) and player cards are bearer-token/share-code URLs, not
+  sessions.
 
 ### The socket layer is the one that bit us
 
-`sockets/auctionSocket.js` has no middleware, so each handler authorises itself. A player-role
-account once conducted three results in a live auction because the handlers took `userId`
-straight from the event payload and the permission check was skippable.
+`sockets/auctionSocket.js` has no middleware, so each handler authorises itself. A
+player-role account once conducted three results in a live auction because the handlers
+took `userId` straight from the event payload and the permission check was skippable.
 
-**Rules for anything added there:** resolve the actor with `resolveActor` / `mayManage` (session
-token, re-read per action) and never authorise on a payload `userId`; check permission **before**
-mutating state, never after; never let a failed check clear the auctioneer seat; and audit the
-attempt via `eventService.trackEvent`, because pm2 logs rotate.
+How it works now: `resolveActor` / `mayManage` resolve the session token (payload or
+`handshake.auth.token`) and check `canManageTournament` at **seat-granting** actions
+(`start`, `join` re-seat, `delete`). Per-lot actions (`selectPlayer`, `bid`, `undoBid`,
+`sold`, `unsold`, `updateSlabs`, `resetMode`) check only that **this socket holds the
+seat** (`isAuctioneer(tournamentId, socket.id)`); attribution uses the seat's
+`auctioneerUserId`, never a payload id.
 
-Note the auctioneer seat empties on every restart and on any auctioneer disconnect, so "the seat
+**Rules for anything added there:** grant or re-grant the seat only through `mayManage`;
+never authorise on a payload `userId`; check permission **before** mutating state, never
+after; never let a failed check clear the auctioneer seat; and audit the attempt via
+`eventService.trackEvent`, because pm2 logs rotate.
+
+The auctioneer seat empties on every restart and on any auctioneer disconnect, so "the seat
 is free" is a normal condition, not proof that the claimant is the host.
 
 ## Conventions
 
 - Backend is **CommonJS** (`require`), frontends are **ESM + TypeScript**.
-- Backend has **no test suite** (`npm test` exits 1). Verify by running the server.
-- `git log` uses conventional commits (`feat:`, `fix:`, `chore:`, with scopes).
+- Backend has **no test suite** (`npm test` exits 1). Verify by running the server against a
+  local test database, never production.
+- `git log` uses conventional commits (`feat:`, `fix:`, `perf:`, `chore:`, with scopes).
 - Secrets live in `.env` files, gitignored. Never commit `backend/.env` or `backups/`.
 
 ## Running
 
 ```bash
-npm run backend    # or: cd backend && node ./server/index.js
+cd backend && node ./server/index.js
 ```
 ```bash
 npm run frontend
@@ -177,6 +273,9 @@ npm run frontend
 ```bash
 cd scoring && npm run dev
 ```
+
+Note: root `npm run backend` calls `npm run start`, which `backend/package.json` does not
+define (it has `start:dev`), so use the command above or the `backend` launch config.
 
 ## Production — verified on the box 2026-08-02
 
@@ -202,6 +301,8 @@ web root, so a rebuild is all that's needed:
   deployed too.** It is not in the npm workspace, so it needs its own
   `npm install && npm run build`; easy to forget.
 - `/api` and `/socket.io/` → `localhost:3002`
+- Whether `cricbook/` is served is **not verified** — `scripts/deploy-ec2.sh` can build it,
+  the deploy skill does not. Check nginx on the box before assuming either way.
 
 Server-only state, never overwrite: `backend/.env`, `frontend/.env`,
 `backend/uploads/`. Never run `git clean` on the server — it would delete uploads.
@@ -210,9 +311,14 @@ Server-only state, never overwrite: `backend/.env`, `frontend/.env`,
 `git rev-list --left-right --count origin/sql-migration...HEAD` before deploying;
 if the left number is non-zero you would roll the live site backwards.
 
+A restart no longer loses a running auction outright: state is restored from
+`auction_live_state`, but the auctioneer must reconnect to re-take the seat, and up to
+~250 ms of the newest bids can be lost (no flush on shutdown).
+
 **To deploy, use the `cricbid-deploy` skill** (`.claude/skills/cricbid-deploy/`),
 which encodes all of the above plus verification and rollback. Config and the SSH
 key live in `.claude/deploy.env` and `.claude/cricBid.pem` (both gitignored).
+`scripts/deploy-ec2.sh` predates it (no branch check, no migrations) — don't use it.
 
 ## graphify
 
