@@ -165,16 +165,32 @@ const nextAuctionPlayer = async (touranmentId, playerCategory, orderMode = 'rand
  * Everyone who could be called right now, in any category: the pool a preset
  * random order is shuffled from. Same gate as nextAuctionPlayer's 'All'.
  */
-const eligiblePlayerIds = async (touranmentId) => {
+const eligiblePlayers = async (touranmentId, playerCategory = 'All') => {
+    // The pool for one round: the same filter nextAuctionPlayer applies for
+    // this category, including the Regular round's unsold-Icon re-entry, so
+    // the draw holds exactly the players who can come up.
+    let where = { touranmentId, sold: false, auctionStatus: false, paymentVerified: true };
+    if (playerCategory && playerCategory !== 'All' && playerCategory !== 'Regular') {
+        where.playerCategory = playerCategory;
+    }
+    if (playerCategory === 'Regular') {
+        where = {
+            touranmentId, sold: false, paymentVerified: true,
+            OR: [
+                { auctionStatus: false, playerCategory: 'Regular' },
+                { auctionStatus: true, playerCategory: 'Icon' },
+            ],
+        };
+    }
     const rows = await prisma.player.findMany({
-        where: { touranmentId, sold: false, auctionStatus: false, paymentVerified: true },
-        select: { id: true },
+        where,
+        select: { id: true, playerCategory: true },
     });
-    return rows.map((r) => r.id);
+    return rows.map((r) => ({ id: r.id, category: r.playerCategory || null }));
 };
 
 module.exports = {
     playerCategories,
     nextAuctionPlayer,
-    eligiblePlayerIds,
+    eligiblePlayers,
 };

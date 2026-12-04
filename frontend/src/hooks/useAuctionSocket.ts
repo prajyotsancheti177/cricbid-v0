@@ -19,11 +19,12 @@ export interface AuctionState {
     hasAuctioneer: boolean;
     viewerCount: number;
     /** Summary of a preset random order, when the tournament uses one. */
-    presetOrder?: { total: number; position: number | null; drawnAt: string } | null;
+    presetOrder?: { category?: string; total: number; position: number | null; drawnAt: string } | null;
 }
 
 export interface PresetOrderRow {
-    position: number;
+    /** Number within the category, or "Icon re-entry" in the Regular round. */
+    position: number | string;
     serial?: number | null;
     name?: string | null;
     category?: string | null;
@@ -38,6 +39,7 @@ export interface PresetOrderExport {
     success: boolean;
     message?: string;
     drawnAt?: string;
+    category?: string;
     rows?: PresetOrderRow[];
 }
 

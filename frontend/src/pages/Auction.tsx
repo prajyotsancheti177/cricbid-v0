@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { AuctionPlayerCard } from "@/components/auction/AuctionPlayerCard";
 import { useCricHeroesStats } from "@/hooks/useCricHeroesStats";
 import { SoldCelebration } from "@/components/auction/SoldCelebration";
@@ -21,7 +21,7 @@ import apiConfig from "@/config/apiConfig";
 import { getDriveThumbnail } from "@/lib/imageUtils";
 import { getSelectedTournamentId } from "@/lib/tournamentUtils";
 import { useToast } from "@/hooks/use-toast";
-import { useAuctionSocket } from "@/hooks/useAuctionSocket";
+import { useAuctionSocket, type PresetOrderExport } from "@/hooks/useAuctionSocket";
 import { shouldMaskPlayer, useMaskingEligible } from "@/lib/privacyUtils";
 import { cn } from "@/lib/utils";
 import { jsonAuthHeaders } from "@/lib/auth";
@@ -95,34 +95,74 @@ const Auction = () => {
 
   const cricHeroesStats = useCricHeroesStats(tournamentId);
 
-  // Preset random order (tournament feature): host-only download as CSV.
+  // Preset random order (tournament feature): host-only download as CSV of
+  // the selected category's order.
+  //
+  // The file is prepared in the background and refreshed whenever the room
+  // moves on, so a click saves it straight away, inside the click itself.
+  // Building it only after a server round trip lost the click's "user
+  // gesture", and phone browsers then dropped the download silently.
   const [downloadingOrder, setDownloadingOrder] = useState(false);
+  const preparedOrder = useRef<{ key: string; blob: Blob; name: string } | null>(null);
+  const presetSummary = auctionState?.presetOrder || null;
+  const presetKey = presetSummary
+    ? [presetSummary.drawnAt, presetSummary.category, presetSummary.position,
+       auctionState?.currentPlayer?._id || "", auctionState?.auctionMode || ""].join("|")
+    : "";
+
+  const buildOrderFile = (res: PresetOrderExport) => {
+    const cell = (v: unknown) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ["Position", "Serial", "Name", "Category", "Role", "Status", "Team", "Amount"];
+    const lines = (res.rows || []).map((r) =>
+      r.missing
+        ? [r.position, "", "(player removed)", "", "", "", "", ""]
+        : [r.position, r.serial, r.name, r.category, r.role, r.status, r.team, r.amount]);
+    const csv = [header, ...lines].map((row) => row.map(cell).join(",")).join("\n");
+    const stamp = (res.drawnAt ? new Date(res.drawnAt) : new Date())
+      .toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    const cat = (res.category || "All").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    return { blob: new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), name: `random-order-${cat}-${stamp}.csv` };
+  };
+
+  const saveFile = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
+  useEffect(() => {
+    if (!isAuctioneer || !presetKey) { preparedOrder.current = null; return; }
+    let cancelled = false;
+    actions.exportPresetOrder().then((res) => {
+      if (cancelled || !res.success || !res.rows) return;
+      preparedOrder.current = { key: presetKey, ...buildOrderFile(res) };
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuctioneer, presetKey]);
+
   const downloadPresetOrder = async () => {
+    const ready = preparedOrder.current;
+    if (ready && ready.key === presetKey) {
+      saveFile(ready.blob, ready.name);
+      return;
+    }
+    // Not prepared yet (just drawn, or the room has just moved on): fetch now.
     setDownloadingOrder(true);
     try {
       const res = await actions.exportPresetOrder();
       if (!res.success || !res.rows) throw new Error(res.message || "Could not download the order");
-      const cell = (v: unknown) => {
-        const s = v === null || v === undefined ? "" : String(v);
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const header = ["Position", "Serial", "Name", "Category", "Role", "Status", "Team", "Amount"];
-      const lines = res.rows.map((r) =>
-        r.missing
-          ? [r.position, "", "(player removed)", "", "", "", "", ""]
-          : [r.position, r.serial, r.name, r.category, r.role, r.status, r.team, r.amount]);
-      const csv = [header, ...lines].map((row) => row.map(cell).join(",")).join("\n");
-      const stamp = (res.drawnAt ? new Date(res.drawnAt) : new Date())
-        .toISOString().slice(0, 16).replace(/[:T]/g, "-");
-      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `random-order-${stamp}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const file = buildOrderFile(res);
+      preparedOrder.current = { key: presetKey, ...file };
+      saveFile(file.blob, file.name);
     } catch (e) {
       toast({ title: "Download failed", description: e instanceof Error ? e.message : "Try again", variant: "destructive" });
     } finally {
@@ -576,13 +616,15 @@ const Auction = () => {
             {isAuctioneer && auctionState?.presetOrder && (
               <span className="inline-flex items-center gap-1.5 text-xs md:text-sm pl-2 pr-1 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
                 <span>
-                  Preset order{auctionState.presetOrder.position ? ` · ${auctionState.presetOrder.position} of ${auctionState.presetOrder.total}` : ` · ${auctionState.presetOrder.total} players`}
+                  Random order
+                  {auctionState.presetOrder.category && auctionState.presetOrder.category !== "All" ? ` · ${auctionState.presetOrder.category}` : ""}
+                  {auctionState.presetOrder.position ? ` · ${auctionState.presetOrder.position} of ${auctionState.presetOrder.total}` : ` · ${auctionState.presetOrder.total} players`}
                 </span>
                 <button
                   type="button"
                   onClick={downloadPresetOrder}
                   disabled={downloadingOrder}
-                  title="Download the order as CSV"
+                  title="Download this category's order as CSV"
                   className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground disabled:opacity-60"
                 >
                   <Download className="h-3 w-3" /> CSV

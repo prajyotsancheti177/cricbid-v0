@@ -210,12 +210,28 @@ const getAuctionState = (tournamentId) => {
   };
 };
 
+/**
+ * The draw seen from the category being auctioned: the host works one
+ * category at a time, so positions count within it ("Icon · 4 of 6"), not
+ * across the whole mixed list. "All" (or an order drawn before categories
+ * were recorded) counts the whole list.
+ */
+const presetOrderView = (po, selectedCategory) => {
+  // Drawn for one round (the normal case now): the list is that round.
+  if (po.category) return { ids: po.ids, category: po.category };
+  // Older draw over every category: filter to the selected one.
+  const all = !selectedCategory || selectedCategory === "All" || !po.categories;
+  const ids = all ? po.ids : po.ids.filter((id) => po.categories[id] === selectedCategory);
+  return { ids, category: all ? "All" : selectedCategory };
+};
+
 const presetOrderSummary = (auction) => {
   const po = auction.presetOrder;
   if (!po || !Array.isArray(po.ids)) return null;
+  const { ids, category } = presetOrderView(po, auction.selectedCategory);
   const currentId = auction.currentPlayer ? String(auction.currentPlayer._id || auction.currentPlayer.id || "") : "";
-  const index = currentId ? po.ids.indexOf(currentId) : -1;
-  return { total: po.ids.length, position: index >= 0 ? index + 1 : null, drawnAt: po.drawnAt };
+  const index = currentId ? ids.indexOf(currentId) : -1;
+  return { category, total: ids.length, position: index >= 0 ? index + 1 : null, drawnAt: po.drawnAt };
 };
 
 /** Fisher–Yates with a cryptographic source, so the draw is fair. */
@@ -228,10 +244,21 @@ const shuffle = (ids) => {
   return out;
 };
 
-/** Shuffle a fresh preset order for this auction, replacing any earlier one. */
-const drawPresetOrder = (tournamentId, ids) => {
+/**
+ * Shuffle a fresh preset order for this auction, replacing any earlier one.
+ * `players` is [{ id, category }]; categories are kept so the badge and the
+ * download can show one category's order.
+ */
+const drawPresetOrder = (tournamentId, players, category) => {
   const auction = getOrCreateAuction(tournamentId);
-  auction.presetOrder = { ids: shuffle(ids), drawnAt: new Date().toISOString() };
+  const categories = {};
+  players.forEach((p) => { categories[p.id] = p.category; });
+  auction.presetOrder = {
+    ids: shuffle(players.map((p) => p.id)),
+    category: category || "All",
+    categories,
+    drawnAt: new Date().toISOString(),
+  };
   persist(tournamentId);
   return auction.presetOrder;
 };
@@ -255,11 +282,14 @@ const presetOrderIds = (tournamentId) => {
  * A player picked from outside the list (became eligible after the shuffle)
  * joins the end of it, so the downloaded order matches what actually happened.
  */
-const notePresetPick = (tournamentId, playerId) => {
+const notePresetPick = (tournamentId, playerId, category) => {
   const auction = activeAuctions.get(tournamentId);
   if (!auction || !auction.presetOrder || !playerId) return;
   const id = String(playerId);
-  if (!auction.presetOrder.ids.includes(id)) auction.presetOrder.ids.push(id);
+  if (!auction.presetOrder.ids.includes(id)) {
+    auction.presetOrder.ids.push(id);
+    if (auction.presetOrder.categories) auction.presetOrder.categories[id] = category || null;
+  }
   // Where the walk is up to, so the next pick continues forward from here —
   // also after Sold/Unsold, when the player on the block has been cleared.
   auction.presetOrder.cursorId = id;
@@ -664,5 +694,6 @@ module.exports = {
   notePresetPick,
   presetCursorId,
   getPresetOrder,
+  presetOrderView,
   shuffle,
 };

@@ -78,9 +78,9 @@ module.exports = (io) => {
    * random order only when the tournament opted in (features.presetRandomOrder
    * === true — this flag defaults OFF, unlike most) and the mode is Random.
    */
-  const applyPresetOrderChoice = async (tournamentId, mode) => {
+  const applyPresetOrderChoice = async (tournamentId, mode, category) => {
     try {
-      await drawOrClearPresetOrder(tournamentId, mode);
+      await drawOrClearPresetOrder(tournamentId, mode, category);
     } catch (err) {
       // Never let this stop the auction: without a list, Random simply keeps
       // its original live-random behaviour.
@@ -89,7 +89,7 @@ module.exports = (io) => {
     }
   };
 
-  const drawOrClearPresetOrder = async (tournamentId, mode) => {
+  const drawOrClearPresetOrder = async (tournamentId, mode, category) => {
     if (mode !== 'category') {
       auctionStateManager.clearPresetOrder(tournamentId);
       return;
@@ -100,9 +100,10 @@ module.exports = (io) => {
       auctionStateManager.clearPresetOrder(tournamentId);
       return;
     }
-    const ids = await auctionService.eligiblePlayerIds(tournamentId);
-    const drawn = auctionStateManager.drawPresetOrder(tournamentId, ids);
-    console.log(`[auction] preset random order drawn for ${tournamentId}: ${drawn.ids.length} player(s)`);
+    // Only the round being started: the selected category's players.
+    const players = await auctionService.eligiblePlayers(tournamentId, category || 'All');
+    const drawn = auctionStateManager.drawPresetOrder(tournamentId, players, category || 'All');
+    console.log(`[auction] preset random order drawn for ${tournamentId} (${category || 'All'}): ${drawn.ids.length} player(s)`);
   };
 
   const autoAdvanceNextPlayer = (tournamentId, socket, auctionRaw) => {
@@ -119,7 +120,7 @@ module.exports = (io) => {
       const cursor = presetIds ? auctionStateManager.presetCursorId(tournamentId) : null;
       const justDone = cursor ? { id: cursor } : {};
       const nextPlayer = await auctionService.nextAuctionPlayer(tournamentId, category, orderMode, justDone, presetIds);
-      if (presetIds) auctionStateManager.notePresetPick(tournamentId, nextPlayer && (nextPlayer._id || nextPlayer.id));
+      if (presetIds) auctionStateManager.notePresetPick(tournamentId, nextPlayer && (nextPlayer._id || nextPlayer.id), nextPlayer && nextPlayer.playerCategory);
       const t = await prisma.tournament.findUnique({
         where: { id: tournamentId },
         select: { bidIncrementSlabs: true },
@@ -562,7 +563,7 @@ module.exports = (io) => {
           // eligible once, now, so the order is fixed and can be downloaded.
           // Any other choice — or the feature off — clears an old list, leaving
           // the original live-random behaviour untouched.
-          await applyPresetOrderChoice(tournamentId, auctionRaw.auctionMode);
+          await applyPresetOrderChoice(tournamentId, auctionRaw.auctionMode, auctionRaw.selectedCategory);
         }
 
         let player;
@@ -612,7 +613,7 @@ module.exports = (io) => {
             current,
             presetIds
           );
-          if (isRandom) auctionStateManager.notePresetPick(tournamentId, player && (player._id || player.id));
+          if (isRandom) auctionStateManager.notePresetPick(tournamentId, player && (player._id || player.id), player && player.playerCategory);
         }
 
         // Between players is the natural moment to pick up anything changed
@@ -998,11 +999,22 @@ module.exports = (io) => {
           },
         });
         const byId = new Map(players.map((p) => [p.id, p]));
-        const rows = preset.ids.map((id, i) => {
+
+        // The round being auctioned, in draw order, numbered 1..n. A draw is
+        // made per round (category), so normally every row belongs. An older
+        // draw over all categories is filtered to the selected one, with the
+        // Regular round's unsold-Icon re-entry, as nextAuctionPlayer picks.
+        const selected = (auctionStateManager.getOrCreateAuction(tournamentId) || {}).selectedCategory;
+        const all = !!preset.category || !selected || selected === "All";
+        const belongs = (p) => all || p.playerCategory === selected
+          || (selected === "Regular" && p.playerCategory === "Icon" && !p.sold && p.auctionStatus);
+
+        const rows = [];
+        preset.ids.forEach((id) => {
           const p = byId.get(id);
-          if (!p) return { position: i + 1, missing: true };
-          return {
-            position: i + 1,
+          if (!p || !belongs(p)) return;
+          rows.push({
+            position: rows.length + 1,
             serial: p.auctionSerialNumber,
             name: p.name,
             category: p.playerCategory,
@@ -1010,9 +1022,10 @@ module.exports = (io) => {
             status: p.sold ? "Sold" : p.auctionStatus ? "Unsold" : "Pending",
             team: p.sold && p.team ? p.team.name : "",
             amount: p.sold ? p.amtSold : null,
-          };
+          });
         });
-        reply({ success: true, drawnAt: preset.drawnAt, rows });
+        const roundCategory = preset.category || (selected && selected !== "All" ? selected : "All");
+        reply({ success: true, drawnAt: preset.drawnAt, category: roundCategory, rows });
       } catch (err) {
         console.error("[auction] preset order export failed:", err);
         reply({ success: false, message: "Could not build the order" });
