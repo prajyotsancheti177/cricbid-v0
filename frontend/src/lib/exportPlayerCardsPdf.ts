@@ -9,6 +9,7 @@ import {
   getPartnerMark,
   COMPACT_DENSITY,
   densityPhotoAspect,
+  fitNames,
   COMPACT_PAGE_BG,
   type CompactDensity,
 } from "./playerSheetCompact";
@@ -871,6 +872,10 @@ async function prepareSheet(
   root.style.zIndex = "-1";
   root.innerHTML = pagesHtml;
   document.body.appendChild(root);
+
+  // After layout, never before: this measures real boxes. Compact only —
+  // template 1's cards are a different stylesheet and are left alone.
+  if (template === "compact") fitNames(root);
 
   return { root, pageBg: template === "compact" ? COMPACT_PAGE_BG : "#1a0a14" };
 }

@@ -49,6 +49,51 @@ export const COMPACT_DENSITY: Record<CompactDensity, {
   portrait:    { cols: 4, rows: 15, perPage: 60, photoW: 44, photoH: 54, label: "Large photos — 4 across, 60 a page" },
 };
 
+/**
+ * Shrink any name that does not fit its box, by measurement.
+ *
+ * needsSmallName() guesses from the characters, and a guess cannot model the
+ * real constraint: the serial's float narrows the first line, so
+ * "Dr. Dnyaneshwar Bankar" — 22 characters, longest word 11, well under every
+ * threshold — still needed three lines and lost one. The heuristic stays as a
+ * cheap first pass; this runs after layout and fixes what it got wrong.
+ *
+ * Both the exporter and the preview call it through prepareSheet(), so they
+ * cannot disagree. Returns how many names had to be demoted.
+ */
+export function fitNames(root: HTMLElement): number {
+  const TIERS = ["", "is-long", "is-longer"];
+  let demoted = 0;
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>(".name"))) {
+    let tier = el.classList.contains("is-longer") ? 2 : el.classList.contains("is-long") ? 1 : 0;
+    while (tier < TIERS.length - 1 && el.scrollHeight > el.clientHeight + 0.5) {
+      el.classList.remove("is-long", "is-longer");
+      tier += 1;
+      el.classList.add(TIERS[tier]);
+      demoted += 1;
+    }
+  }
+  return demoted;
+}
+
+/**
+ * Size step for the tournament title, from its length.
+ *
+ * The title line is 742 - 156 = 586px wide (the page less symmetric padding
+ * for the crest). Uppercase bold Trebuchet averages about 0.62em a character,
+ * so the thresholds are the character counts at which each size stops fitting
+ * on one line, with a margin. Measured, not guessed — see the harness check
+ * that asserts no title overflows its box.
+ */
+export function tournamentSizeClass(name: string): string {
+  const n = (name || "").trim().length;
+  if (n <= 26) return "t-xl";   // 21px
+  if (n <= 36) return "t-lg";   // 18px
+  if (n <= 48) return "t-md";   // 15px
+  if (n <= 62) return "t-sm";   // 13px
+  return "t-xs";                // 11px
+}
+
 /** The photo box's aspect, for the exporter's crop. */
 export const densityPhotoAspect = (d: CompactDensity) =>
   COMPACT_DENSITY[d].photoW / COMPACT_DENSITY[d].photoH;
@@ -103,24 +148,33 @@ export function ensureCompactStylesInjected() {
   }
 
   /* ---- header ---------------------------------------------------------- */
+  /* The tournament is the headline and it is centred on the page, so the
+     crest and the range chip both come out of the flow and the title block
+     gets symmetric side padding — otherwise "centred" would mean centred in
+     whatever the crest left over, which reads as crooked.
+     Still a fixed height, for the same reason as before: the rows-per-page
+     count must not depend on whether a section happens to have a crest, or
+     the same squad prints on one sheet for one team and two for the next.
+     51 -> 55 here is paid for out of the rule's margin below (9 -> 6) and
+     this block's own (2 -> 1), so the header stack is still exactly 64px and
+     every density keeps its row count. */
   .pcs-root .sheet-head{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding-bottom:7px;
-    margin-bottom:2px;
+    position:relative;
+    display:block;
+    text-align:center;
+    padding:0 78px 7px;
+    margin-bottom:1px;
     min-width:0;
-    /* Fixed, not min-height: the rows-per-page count must not depend on
-       whether this section happens to have a crest. A team with a logo and
-       one without have to paginate identically, or the same squad prints on
-       one sheet for one team and two for the next. */
-    height:51px;
+    height:55px;
     box-sizing:border-box;
   }
   .pcs-root .brand-logo{
+    position:absolute;
+    left:0;
+    top:4px;
     height:40px;
-    min-width:42px;
-    max-width:84px;
+    min-width:40px;
+    max-width:68px;
     flex-shrink:0;
     border-radius:7px;
     overflow:hidden;
@@ -149,50 +203,71 @@ export function ensureCompactStylesInjected() {
   }
   .pcs-root .head-left{
     min-width:0;
-    flex:1;
   }
+  /* Sized from the title's own length rather than one size for all: the
+     tournament names in this database run from 12 to 60 characters, and a
+     size that keeps the longest on one line would waste most of the width on
+     the shortest. Set by tournamentSizeClass(), so it is deterministic and
+     the exporter and the preview cannot disagree. */
   .pcs-root .tournament-name{
-    font-size:9px;
-    font-weight:700;
-    letter-spacing:1.4px;
+    font-weight:800;
+    line-height:1.14;
+    letter-spacing:0.6px;
     text-transform:uppercase;
-    color:var(--pcs-primary-glow);
-    margin-bottom:3px;
+    color:var(--pcs-ink);
+    text-shadow:0 0 16px rgba(151,103,228,0.5);
     overflow:hidden;
     white-space:nowrap;
     text-overflow:ellipsis;
     min-width:0;
   }
+  .pcs-root .tournament-name.t-xl{ font-size:21px; }
+  .pcs-root .tournament-name.t-lg{ font-size:18px; }
+  .pcs-root .tournament-name.t-md{ font-size:15px; }
+  .pcs-root .tournament-name.t-sm{ font-size:13px; }
+  .pcs-root .tournament-name.t-xs{ font-size:11px; letter-spacing:0.3px; }
+
+  /* The section and the range sit together under the title, as two separate
+     elements with space between them — not joined into one meta string. */
+  .pcs-root .head-sub{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-top:4px;
+    min-width:0;
+  }
   .pcs-root .team-name{
-    font-size:21px;
-    font-weight:800;
-    line-height:1.08;
-    letter-spacing:1.1px;
+    font-size:11px;
+    font-weight:700;
+    line-height:13px;
+    letter-spacing:1.3px;
     text-transform:uppercase;
-    color:var(--pcs-ink);
-    text-shadow:0 0 16px rgba(151,103,228,0.55);
-    overflow-wrap:break-word;
-    word-break:break-word;
+    color:var(--pcs-primary-glow);
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
     min-width:0;
   }
   .pcs-root .head-right{
     flex-shrink:0;
-    font-size:9px;
+    font-size:8.5px;
     font-weight:700;
-    letter-spacing:0.8px;
+    line-height:11px;
+    letter-spacing:0.6px;
     text-transform:uppercase;
     color:var(--pcs-ink-soft);
     background:var(--pcs-surface);
     border:1px solid var(--pcs-border);
     border-radius:20px;
-    padding:5px 11px;
+    padding:2px 9px;
     white-space:nowrap;
     font-variant-numeric:tabular-nums;
   }
   /* The lit rule the app puts under its section heads. */
   .pcs-root .head-rule{
     height:2px;
-    margin-bottom:9px;
+    margin-bottom:6px;
     background:linear-gradient(90deg, var(--pcs-primary) 0%, var(--pcs-primary-glow) 22%, var(--pcs-secondary) 48%, rgba(46,46,56,0.9) 78%, transparent 100%);
   }
 
@@ -223,7 +298,10 @@ export function ensureCompactStylesInjected() {
     gap:7px;
     height:54px;
     box-sizing:border-box;
-    padding:4px 7px 4px 4px;
+    /* 3px, not 4: the row is 54px border-box with a 1px border each side, so
+       4px of padding leaves a 44px content box for a 46px photo and silently
+       shaved 2px off the bottom of every picture. */
+    padding:3px 7px 3px 4px;
     border:1px solid var(--pcs-border);
     border-left:2px solid var(--pcs-primary);
     border-radius:4px;
@@ -245,7 +323,7 @@ export function ensureCompactStylesInjected() {
   .pcs-root .page.is-portrait .row{
     height:62px;
     gap:6px;
-    padding:4px 6px 4px 4px;
+    padding:3px 6px 3px 4px;
     border-radius:3px;
     position:relative;
   }
@@ -377,8 +455,12 @@ export function ensureCompactStylesInjected() {
     letter-spacing:0.2px;
     text-transform:uppercase;
     color:var(--pcs-ink);
-    /* Two lines at most; the row height is fixed so a third would spill. */
-    max-height:26px;
+    /* Two lines at most; the row height is fixed so a third would spill.
+       The clamp carries 2px over two exact line boxes on purpose. At exactly
+       2 x line-height there is no tolerance at all, and a half-pixel of font
+       rounding on another machine slices the descenders off line two — which
+       is precisely what shipped. The row has the vertical room to spare. */
+    max-height:28px;
     overflow:hidden;
     overflow-wrap:break-word;
     word-break:break-word;
@@ -388,13 +470,13 @@ export function ensureCompactStylesInjected() {
     font-size:9.5px;
     line-height:11px;
     letter-spacing:0.1px;
-    max-height:22px;
+    max-height:24px;
   }
   .pcs-root .page.is-portrait .name{
     font-size:11px;
     line-height:13px;
     letter-spacing:0.15px;
-    max-height:26px;
+    max-height:28px;
   }
   /* Keeps the first line clear of the serial without taxing the second.
      padding-right would inset every line, costing a wrapped name about three
@@ -417,18 +499,40 @@ export function ensureCompactStylesInjected() {
     font-size:9px;
     line-height:11px;
     letter-spacing:0;
-    max-height:22px;
+    max-height:24px;
   }
   .pcs-root .page.is-dense .name.is-long{
     font-size:8px;
     line-height:9.5px;
-    max-height:19px;
+    max-height:21px;
   }
+  /* Three lines at this size, not two: the tall card has the room (33 + 3 +
+     13 = 49 against 54), and a name that has been demoted here is one the
+     two-line box could not hold. */
   .pcs-root .page.is-portrait .name.is-long{
     font-size:9px;
     line-height:11px;
-    max-height:22px;
+    max-height:35px;
   }
+  /* Last resort, reached only by fitNames() when even the small tier clips.
+     Nothing below this, so these boxes hold three lines with slack. */
+  .pcs-root .name.is-longer{
+    font-size:8px;
+    line-height:9.5px;
+    letter-spacing:0;
+    max-height:30px;
+  }
+  .pcs-root .page.is-dense .name.is-longer{
+    font-size:7px;
+    line-height:8.5px;
+    max-height:27px;
+  }
+  .pcs-root .page.is-portrait .name.is-longer{
+    font-size:8px;
+    line-height:9.5px;
+    max-height:30px;
+  }
+  .pcs-root .page.is-portrait .name.is-longer::before{ height:9.5px; }
 
   /* Skill and phone on one line, pushed to opposite edges. Aligned columns,
      not a joined string: the phone sits in the same place in every row, so
@@ -749,10 +853,12 @@ export function buildCompactPage(players: RawPlayer[], o: CompactPageOptions): s
     <div class="sheet-head">
       ${logoHtml}
       <div class="head-left">
-        <div class="tournament-name">${escapeHtml(tournamentName)}</div>
-        <div class="team-name">${escapeHtml(sectionName)}</div>
+        <div class="tournament-name ${tournamentSizeClass(tournamentName)}">${escapeHtml(tournamentName)}</div>
+        <div class="head-sub">
+          <span class="team-name">${escapeHtml(sectionName)}</span>
+          <span class="head-right">${escapeHtml(rangeNoun)} ${rangeStart}&ndash;${rangeEnd} of ${totalCount}</span>
+        </div>
       </div>
-      <div class="head-right">${escapeHtml(rangeNoun)} ${rangeStart}&ndash;${rangeEnd} of ${totalCount}</div>
     </div>
     <div class="head-rule"></div>
     <div class="grid">
