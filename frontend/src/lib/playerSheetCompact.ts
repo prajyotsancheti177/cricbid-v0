@@ -133,6 +133,29 @@ export function ensureCompactStylesInjected() {
     font-family:var(--pcs-body);
     color:var(--pcs-ink);
   }
+  /* ------------------------------------------------------------------
+     html2canvas baseline repair. Not cosmetic — without it every glyph in
+     the exported PDF is drawn several pixels too low, and anything in a box
+     with overflow:hidden (the names, the tournament title, the section name,
+     the skill) gets its bottom sliced off.
+
+     html2canvas measures a font's baseline by putting a 1x1 image next to a
+     sample string and reading img.offsetTop minus span.offsetTop
+     (html2canvas.js:6589). That only works while the image is inline.
+     Tailwind's preflight ships img,svg,video,canvas,... as display:block,
+     which drops the probe onto its own line, so the measured baseline comes
+     out far too large and every subsequent fillText is offset by it.
+
+     Found by binary search over the app's 1673 built CSS rules against a
+     rasterised probe; that one rule flips it on its own. Restoring the
+     default for just that image is enough, and it cannot affect the app's
+     own pictures because the selector matches only html2canvas's probe.
+     ------------------------------------------------------------------ */
+  img[src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"],
+  img[width="1"][height="1"][style*="vertical-align"]{
+    display:inline !important;
+  }
+
   .pcs-root .page{
     width:${PAGE_WIDTH_PX}px;
     min-height:${PAGE_MIN_HEIGHT_PX}px;
