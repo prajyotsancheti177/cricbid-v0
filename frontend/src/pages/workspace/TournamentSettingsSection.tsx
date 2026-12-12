@@ -15,6 +15,7 @@ import apiConfig from "@/config/apiConfig";
 import TournamentFormDialog from "@/components/tournament/TournamentFormDialog";
 import { useWorkspace, TournamentFeatures, isFeatureOn } from "./TournamentWorkspace";
 import { jsonAuthHeaders } from "@/lib/auth";
+import { useVisibility, type ResourceKey } from "@/lib/visibility";
 import { cn } from "@/lib/utils";
 
 const getUser = () => {
@@ -30,9 +31,11 @@ type DangerAction = {
   redirectAfter?: boolean;
   /** Show the category picker in the confirm dialog before running. */
   pickCategories?: boolean;
+  /** The Role visibility entry that can switch this action off for a role. */
+  visibility?: ResourceKey;
 };
 
-const FEATURE_DEFS: { key: keyof TournamentFeatures; label: string; description: string }[] = [
+const FEATURE_DEFS: { key: keyof TournamentFeatures; label: string; description: string; defaultOff?: boolean }[] = [
   { key: "whatsappNotifications", label: "WhatsApp notifications", description: "Send players a WhatsApp message when they are sold or unsold." },
   { key: "obsOverlays", label: "OBS live streaming overlays", description: "Show overlay links for Camera HUD, fullscreen scoreboard, and split-screen layouts." },
   { key: "publicPlayerRegistration", label: "Public player registration", description: "Allow players to self-register via a shareable public link." },
@@ -41,6 +44,7 @@ const FEATURE_DEFS: { key: keyof TournamentFeatures; label: string; description:
   { key: "dataExport", label: "Data export (CSV & PDF)", description: "Allow downloading player and team data as CSV or PDF files." },
   { key: "cricHeroesStats", label: "CricHeroes player stats", description: "Show a player's CricHeroes career record on their card and on the live auction screen. Only players matched to a confirmed CricHeroes profile show anything." },
   { key: "showRegisteredPlayers", label: "Show registered players publicly", description: "Let visitors on the public players page see who has registered so far. Turning this off hides the player list from everyone except tournament admins." },
+  { key: "presetRandomOrder", label: "Fixed random player order", description: "When the host chooses Random order in the auction room, shuffle all players once at that moment and let the host download the order as a CSV. Choosing Random again draws a new order. Off: a random player is picked each time, as before.", defaultOff: true },
 ];
 
 const TournamentSettingsSection = () => {
@@ -139,6 +143,7 @@ const TournamentSettingsSection = () => {
     }
   };
 
+  const { can } = useVisibility();
   const actions: DangerAction[] = [
     {
       key: "reset", label: "Reset unsold players", icon: RotateCcw,
@@ -149,17 +154,17 @@ const TournamentSettingsSection = () => {
       }),
     },
     {
-      key: "delTeams", label: "Delete all teams", icon: UsersRound,
+      key: "delTeams", label: "Delete all teams", icon: UsersRound, visibility: "action.bulkDelete",
       description: "Permanently delete every team in this tournament. Players become unassigned.",
       run: (id) => post("/api/team/delete-all", { touranmentId: id, userId: user?._id }),
     },
     {
-      key: "delPlayers", label: "Delete all players", icon: UserMinus,
+      key: "delPlayers", label: "Delete all players", icon: UserMinus, visibility: "action.bulkDelete",
       description: "Permanently delete every player in this tournament.",
       run: (id) => post("/api/player/delete-all", { touranmentId: id, userId: user?._id }),
     },
     {
-      key: "delTournament", label: "Delete tournament", icon: Trash2,
+      key: "delTournament", label: "Delete tournament", icon: Trash2, visibility: "action.deleteTournament",
       description: "Permanently delete this tournament. This cannot be undone.",
       run: (id) => post("/api/tournament/delete", { tournamentId: id, userId: user?._id, userRole: user?.role }),
       redirectAfter: true,
@@ -233,8 +238,10 @@ const TournamentSettingsSection = () => {
           <CardDescription>Enable or disable features for this tournament. Changing a setting takes effect immediately.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {FEATURE_DEFS.map(({ key, label, description }) => {
-            const enabled = isFeatureOn(tournament, key);
+          {FEATURE_DEFS.map(({ key, label, description, defaultOff }) => {
+            const enabled = defaultOff
+              ? (tournament.features as TournamentFeatures | undefined)?.[key] === true
+              : isFeatureOn(tournament, key);
             const saving = savingFeature === key;
             return (
               <div key={key} className="flex items-start justify-between gap-4">
@@ -338,7 +345,7 @@ const TournamentSettingsSection = () => {
           <CardDescription>These actions are destructive and may be irreversible.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {actions.map((a) => (
+          {actions.filter((a) => !a.visibility || can(a.visibility) === true).map((a) => (
             <div key={a.key} className="flex items-center justify-between gap-3 border border-border rounded-lg px-3 py-2">
               <div className="flex items-center gap-2 min-w-0">
                 <a.icon className="h-4 w-4 text-destructive shrink-0" />

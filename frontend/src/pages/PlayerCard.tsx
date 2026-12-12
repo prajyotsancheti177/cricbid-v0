@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Check, Copy, Download, Loader2, Play, Share2 } from "lucide-react";
-import html2canvas from "html2canvas";
+import { Check, ChevronDown, Copy, Download, Loader2, Play, Share2, SlidersHorizontal } from "lucide-react";
+import { toBlob as toBlobPng, toPng } from "html-to-image";
 import apiConfig from "@/config/apiConfig";
 import cricbidLogo from "@/assets/logo.webp";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ const THEMES: Theme[] = [
     glow: "radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.55) 0%, rgba(124,58,237,0.14) 48%, rgba(124,58,237,0) 74%)",
     ink: "#ffffff", muted: "#a78bfa", panel: "#160b26",
     accent: "#7c3aed", onAccent: "#ffffff", line: "#3b2152", price: "#ff9d3d",
-    stamp: "neon", italic: false,
+    stamp: "red", italic: false,
     glowPos: "bottom", photoRound: false, nameBox: true,
   },
 ];
@@ -112,6 +112,22 @@ const initials = (name: string | null) =>
     .join("");
 
 /** Two lines where the name allows it, so the display type can run large. */
+// The card's display face, bundled with this lazy page only. Without it the
+// name falls back to a much wider font and long surnames run off the card.
+// Self-hosted rather than Google Fonts: the PNG export inlines fonts by
+// reading stylesheets, and a cross-origin stylesheet cannot be read.
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/700-italic.css";
+
+/**
+ * Shrink the name for long words so it always fits its box. `fits` is how many
+ * characters of the longest line the box holds at the base size.
+ */
+const fitName = (base: number, fits: number, lines: string[]) => {
+  const longest = Math.max(...lines.filter(Boolean).map((l) => l.length), 1);
+  return longest <= fits ? base : Math.max(28, Math.floor((base * fits) / longest));
+};
+
 const nameLines = (name: string | null) => {
   const parts = (name || "Player").trim().split(/\s+/);
   if (parts.length === 1) return [parts[0]];
@@ -123,8 +139,11 @@ const PlayerCard = () => {
   const { code } = useParams<{ code: string }>();
   const [card, setCard] = useState<CardData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [square, setSquare] = useState(true);
+  // Square only: the shape choice was removed. The story layout code stays
+  // in place behind this flag in case it is wanted back.
+  const square = true;
   const [busy, setBusy] = useState(false);
+  const [customiseOpen, setCustomiseOpen] = useState(false);
   const [show, setShow] = useState<Record<BlockKey, boolean>>({
     photo: true, result: true, category: true, tournament: true, stats: false,
   });
@@ -156,17 +175,28 @@ const PlayerCard = () => {
   /** Rasterise the card at 2x, which is 1080px wide — the size every app wants. */
   const toBlob = useCallback(async (): Promise<Blob | null> => {
     if (!artRef.current) return null;
-    const canvas = await html2canvas(artRef.current, {
-      scale: 2,
-      backgroundColor: null,
-      useCORS: true,
-      logging: false,
+    // The export must use the condensed face, or long names clip in the PNG.
+    try { await document.fonts.ready; } catch { /* older browsers: export anyway */ }
+    // html-to-image, not html2canvas: it hands the cloned DOM to the browser
+    // (SVG foreignObject), so text is laid out by the same engine that drew
+    // the screen. html2canvas re-implements text placement and drifted on
+    // Android — names spilled out of their box and labels sat low.
+    // Only the art node is cloned, so the on-screen scale() wrapper is not
+    // inherited; images come from our own /api/player-card/image proxy.
+    const opts = {
       width: size.w,
       height: size.h,
-      windowWidth: size.w,
-      windowHeight: size.h,
-    });
-    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      pixelRatio: 2,
+      cacheBust: true,
+      // The photo and both logos share one URL and differ only by query
+      // string; without this the library caches them as one image.
+      includeQueryParams: true,
+      style: { transform: "none", borderRadius: "0", margin: "0" },
+    };
+    // Safari/WebKit sometimes paints images into the SVG only on a second
+    // pass; the first render warms them up.
+    await toPng(artRef.current, opts).catch(() => null);
+    return toBlobPng(artRef.current, opts);
   }, [size.w, size.h]);
 
   const fileName = `${(card?.player.name || "player").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-cricbid.png`;
@@ -296,13 +326,21 @@ const PlayerCard = () => {
       color: "#ffffff", textShadow: `0 0 10px ${theme.accent}, 0 0 26px ${theme.accent}`,
     }}>Sold</p>
   ) : (
-    <div style={{ transform: "rotate(-13deg)", display: "inline-block" }}>
-      <div style={{ border: "5px solid #e11d2f", borderRadius: 9, padding: "4px 16px 7px", background: "rgba(0,0,0,0.3)" }}>
-        <p style={{
-          margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontStyle: "italic",
-          fontSize: 60, lineHeight: 0.82, fontWeight: 700, letterSpacing: "0.05em",
-          color: "#e11d2f", textTransform: "uppercase",
-        }}>Sold</p>
+    // A rubber auction stamp: double red border, slightly worn, tilted.
+    <div style={{ transform: "rotate(-14deg)", display: "inline-block", opacity: 0.94 }}>
+      <div style={{
+        border: "5px solid #ef233c", borderRadius: 12, padding: 4,
+        background: "rgba(20,4,8,0.55)",
+        boxShadow: "0 0 0 2px rgba(239,35,60,0.25), 0 8px 30px rgba(239,35,60,0.35)",
+      }}>
+        <div style={{ border: "2px solid #ef233c", borderRadius: 7, padding: "5px 18px 3px", textAlign: "center" }}>
+          <p style={{
+            margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif",
+            fontSize: 74, lineHeight: 0.9, fontWeight: 700, letterSpacing: "0.08em",
+            color: "#ef233c", textTransform: "uppercase",
+            textShadow: "0 0 18px rgba(239,35,60,0.45)",
+          }}>Sold</p>
+        </div>
       </div>
     </div>
   );
@@ -341,10 +379,13 @@ const PlayerCard = () => {
         <img src={img("tournamentLogo")} alt="" crossOrigin="anonymous"
           style={{ width: 50, height: 50, borderRadius: 10, background: "#fff", objectFit: "contain", flexShrink: 0 }} />
       )}
-      <p style={{
+      <p data-export-unclip style={{
         margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontStyle: display,
-        fontSize: tournamentSize, lineHeight: 0.98, fontWeight: 700, textTransform: "uppercase",
-        color: theme.accent, maxHeight: tournamentSize * 2, overflow: "hidden",
+        // Line height above 1: html2canvas draws this face a little high, and
+        // with a tighter box plus overflow:hidden the export lost the tops of
+        // the letters.
+        fontSize: tournamentSize, lineHeight: 1.12, fontWeight: 700, textTransform: "uppercase",
+        color: theme.accent, maxHeight: tournamentSize * 1.12 * 2, overflow: "hidden",
       }}>{tournamentName}</p>
     </div>
   );
@@ -353,8 +394,16 @@ const PlayerCard = () => {
     <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         {card.team?.logo && (
-          <img src={img("teamLogo")} alt="" crossOrigin="anonymous"
-            style={{ width: 56, height: 56, borderRadius: 11, background: "#fff", objectFit: "contain", flexShrink: 0 }} />
+          // Logos arrive in every shape. Fill a framed square (cover) so a
+          // tall or padded file reads as a badge, not a sliver on white.
+          <div style={{
+            width: 72, height: 72, borderRadius: 16, overflow: "hidden", flexShrink: 0,
+            border: `2px solid ${theme.accent}`, background: theme.panel,
+            boxShadow: `0 0 18px ${theme.accent}66`,
+          }}>
+            <img src={img("teamLogo")} alt="" crossOrigin="anonymous"
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>
         )}
         <div style={{ minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: 10, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: theme.muted }}>Sold to</p>
@@ -403,6 +452,22 @@ const PlayerCard = () => {
         fontFamily: "Inter, system-ui, sans-serif",
       }}
     >
+      {/* Stadium backdrop: floodlight beams from the top corners, a violet
+          wash behind the photo, and a large faint cricket ball low left. */}
+      <div style={{
+        position: "absolute", inset: 0,
+        background: [
+          "conic-gradient(from 155deg at 0% 0%, transparent 0deg, rgba(167,139,250,0.16) 8deg, transparent 18deg, transparent 26deg, rgba(167,139,250,0.10) 32deg, transparent 40deg)",
+          "conic-gradient(from 165deg at 100% 0%, transparent 0deg, rgba(167,139,250,0.10) 8deg, transparent 16deg, transparent 24deg, rgba(167,139,250,0.14) 30deg, transparent 38deg)",
+          "radial-gradient(circle at 82% 30%, rgba(124,58,237,0.35) 0%, rgba(124,58,237,0) 45%)",
+          "linear-gradient(160deg, #150a26 0%, #0b0613 55%, #12061a 100%)",
+        ].join(", "),
+      }} />
+      <svg width="360" height="360" viewBox="0 0 100 100" style={{ position: "absolute", left: -120, bottom: -40, opacity: 0.09 }}>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#c4b5fd" strokeWidth="2.2" />
+        <path d="M30 8 C 44 30, 44 70, 30 92" fill="none" stroke="#c4b5fd" strokeWidth="1.6" strokeDasharray="3 2.4" />
+        <path d="M70 8 C 56 30, 56 70, 70 92" fill="none" stroke="#c4b5fd" strokeWidth="1.6" strokeDasharray="3 2.4" />
+      </svg>
       {theme.rays !== "none" && <div style={{ position: "absolute", inset: 0, background: theme.rays }} />}
       {theme.glow !== "none" && (
         <div style={theme.glowPos === "bottom"
@@ -429,7 +494,7 @@ const PlayerCard = () => {
               <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
                 {show.photo && photoBox(false, square ? 190 : 210)}
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <h1 style={{ margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontSize: square ? 58 : 54, lineHeight: 0.86, fontWeight: 700, textTransform: "uppercase" }}>
+                  <h1 style={{ margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontSize: fitName(square ? 58 : 54, 10, [lineA, lineB]), lineHeight: 0.86, fontWeight: 700, textTransform: "uppercase" }}>
                     {lineA}{lineB && <><br />{lineB}</>}
                   </h1>
                   {show.category && roleBits && (
@@ -450,7 +515,7 @@ const PlayerCard = () => {
             {show.photo && photoBox(true, square ? 168 : 250)}
             <h1 style={{
               margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontStyle: display,
-              fontSize: square ? 48 : 58, lineHeight: 0.88, fontWeight: 700, textTransform: "uppercase",
+              fontSize: fitName(square ? 48 : 58, 16, [lineA, lineB]), lineHeight: 0.88, fontWeight: 700, textTransform: "uppercase",
               textAlign: "center", textShadow: "0 2px 14px rgba(0,0,0,0.75)",
             }}>
               {lineA}{lineB && <><br />{lineB}</>}
@@ -484,7 +549,7 @@ const PlayerCard = () => {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <h1 style={{
                   margin: 0, fontFamily: "'Barlow Condensed', Inter, sans-serif", fontStyle: display,
-                  fontSize: 58, lineHeight: 0.86, fontWeight: 700, textTransform: "uppercase",
+                  fontSize: fitName(58, show.photo ? 9 : 16, [lineA, lineB]), lineHeight: 0.86, fontWeight: 700, textTransform: "uppercase",
                   textShadow: "0 3px 16px rgba(0,0,0,0.8)",
                   ...(theme.nameBox
                     ? { border: `1px solid ${theme.accent}`, borderRadius: 4, padding: "8px 12px 10px" }
@@ -505,8 +570,14 @@ const PlayerCard = () => {
               {statsRow}
               {resultRow}
               {notSoldRow}
-              {stampMark && <div style={{ display: "flex", alignItems: "center" }}>{stampMark}</div>}
             </div>
+            {/* The stamp is slammed across the card, over the photo's corner,
+                rather than taking a row of its own. */}
+            {stampMark && (
+              <div style={{ position: "absolute", right: 52, top: 246, zIndex: 3, pointerEvents: "none" }}>
+                {stampMark}
+              </div>
+            )}
           </div>
         )}
         {footer}
@@ -517,77 +588,44 @@ const PlayerCard = () => {
   // Fit the fixed-size art into whatever width the phone gives us.
   const scale = Math.min(1, 330 / size.w);
 
+  const available = BLOCKS.filter((b) => !(b.key === "stats" && !card.stats));
+  const shownCount = available.filter((b) => show[b.key]).length;
+
   return (
-    <div className="min-h-screen bg-[#0f0f16] text-white">
-      <div className="mx-auto max-w-md px-4 pb-8 pt-5">
-        <p className="text-center text-sm font-bold">{p.name}</p>
-        <p className="mt-0.5 text-center text-xs text-white/50">
-          {p.sold ? "Your card is ready to share" : "Your player card"}
-        </p>
+    <div
+      className="min-h-screen text-white"
+      style={{ background: "radial-gradient(120% 60% at 50% 0%, #1d1630 0%, #0f0f16 55%)" }}
+    >
+      <div className="mx-auto max-w-md px-4 pb-10 pt-6">
+        <header className="text-center">
+          {card.tournament?.name && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-violet-300/70">
+              {card.tournament.name}
+            </p>
+          )}
+          <h1 className="mt-1 text-lg font-bold leading-tight">{p.name}</h1>
+          <p className="mt-0.5 text-xs text-white/50">
+            {p.sold ? "Your card is ready to share" : "Your player card"}
+          </p>
+        </header>
 
         {/* The card, scaled for display. The export uses the unscaled node. */}
-        <div className="mt-4 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <div style={{ width: size.w * scale, height: size.h * scale }}>
             {/* The wrapper needs the art's own size: it clips, and a narrower
                 box would cut the card off rather than scale it. */}
             <div style={{
               width: size.w, height: size.h,
               transform: `scale(${scale})`, transformOrigin: "top left",
-              borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 34px rgba(0,0,0,0.5)",
+              borderRadius: 14, overflow: "hidden",
+              boxShadow: "0 0 0 1px rgba(255,255,255,0.06), 0 18px 50px -10px rgba(124,58,237,0.35), 0 10px 30px rgba(0,0,0,0.55)",
             }}>
               {art}
             </div>
           </div>
         </div>
 
-        <p className="mt-6 text-[11px] font-bold uppercase tracking-wider text-white/40">Shape</p>
-        <div className="mt-2 flex gap-2">
-          {[
-            { label: "Square 1:1", on: square, set: true },
-            { label: "Story 9:16", on: !square, set: false },
-          ].map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              onClick={() => setSquare(o.set)}
-              aria-pressed={o.on}
-              className={`min-h-11 flex-1 rounded-xl border text-[13px] font-semibold transition-colors duration-150 ease-out active:scale-[0.97] ${
-                o.on ? "border-violet-600 bg-violet-600/15 text-white" : "border-white/15 text-white/70"
-              }`}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-wider text-white/40">What to show</p>
-        <div className="mt-2 flex flex-col gap-2">
-          {BLOCKS.map((b) => {
-            const disabled = b.key === "stats" && !card.stats;
-            const on = show[b.key] && !disabled;
-            return (
-              <button
-                key={b.key}
-                type="button"
-                disabled={disabled}
-                onClick={() => setShow((s) => ({ ...s, [b.key]: !s[b.key] }))}
-                aria-pressed={on}
-                className="flex min-h-12 items-center gap-3 rounded-xl border px-3 text-left transition-colors duration-150 ease-out disabled:opacity-40"
-                style={{ borderColor: on ? "#3b3b4d" : "#22222c", background: on ? "#17171f" : "transparent" }}
-              >
-                <span
-                  className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-md border"
-                  style={{ background: on ? "#7c3aed" : "transparent", borderColor: on ? "#7c3aed" : "#3b3b4d" }}
-                >
-                  {on && <Check className="h-3 w-3" />}
-                </span>
-                <span className="flex-1 text-sm font-semibold">{b.label}</span>
-                {disabled && <span className="text-[11px] text-white/40">not linked</span>}
-              </button>
-            );
-          })}
-        </div>
-
+        {/* Actions sit right under the card: sharing is why people are here. */}
         <div className="mt-6 flex flex-col gap-2">
           <Button
             type="button"
@@ -607,6 +645,59 @@ const PlayerCard = () => {
               className="h-11 flex-1 rounded-xl border-white/15 text-[13px] transition-transform duration-150 ease-out active:scale-[0.97]">
               <Copy className="mr-1.5 h-3.5 w-3.5" /> Copy link
             </Button>
+          </div>
+
+          {/* What to show: tucked away, most people share the default. */}
+          <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+            <button
+              type="button"
+              onClick={() => setCustomiseOpen((o) => !o)}
+              aria-expanded={customiseOpen}
+              aria-controls="card-customise"
+              className="flex min-h-12 w-full items-center gap-3 px-3.5 text-left transition-colors duration-150 ease-out hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400"
+            >
+              <SlidersHorizontal className="h-4 w-4 text-violet-300" />
+              <span className="flex-1 text-sm font-semibold">What to show</span>
+              <span className="text-[12px] text-white/45">{shownCount} of {available.length}</span>
+              <ChevronDown
+                className={`h-4 w-4 text-white/50 transition-transform duration-200 ease-out ${customiseOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            <div
+              id="card-customise"
+              className="grid transition-[grid-template-rows] duration-200 ease-out"
+              style={{ gridTemplateRows: customiseOpen ? "1fr" : "0fr" }}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="flex flex-col border-t border-white/10 py-1">
+                  {BLOCKS.map((b) => {
+                    const disabled = b.key === "stats" && !card.stats;
+                    const on = show[b.key] && !disabled;
+                    return (
+                      <button
+                        key={b.key}
+                        type="button"
+                        role="switch"
+                        disabled={disabled}
+                        tabIndex={customiseOpen ? 0 : -1}
+                        onClick={() => setShow((s) => ({ ...s, [b.key]: !s[b.key] }))}
+                        aria-checked={on}
+                        className="flex min-h-11 items-center gap-3 px-3.5 text-left transition-colors duration-150 ease-out hover:bg-white/[0.03] disabled:opacity-40 disabled:hover:bg-transparent"
+                      >
+                        <span
+                          className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-md border transition-colors duration-150"
+                          style={{ background: on ? "#7c3aed" : "transparent", borderColor: on ? "#7c3aed" : "#3b3b4d" }}
+                        >
+                          {on && <Check className="h-3 w-3" />}
+                        </span>
+                        <span className="flex-1 text-[13px] font-medium text-white/90">{b.label}</span>
+                        {disabled && <span className="text-[11px] text-white/40">not linked</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
           {card.tournament?.streamUrl && (
             <a

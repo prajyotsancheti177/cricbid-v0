@@ -17,6 +17,7 @@ import { getSocket } from "@/lib/socket";
 import logo from "@/assets/logo.webp";
 import apiConfig from "@/config/apiConfig";
 import { clearSession, jsonAuthHeaders } from "@/lib/auth";
+import { useVisibility, type ResourceKey } from "@/lib/visibility";
 
 // Public links shown in the main bar for everyone
 const PUBLIC_LINKS = [
@@ -26,36 +27,27 @@ const PUBLIC_LINKS = [
 ];
 
 // Admin/account links — tucked into the right-side account menu (and the mobile
-// menu). Built from the logged-in user's role.
-const buildAdminLinks = () => {
-  const links: { path: string; label: string }[] = [];
-  try {
-    const userStr = localStorage.getItem("user");
-    if (!userStr) return links;
-    const user = JSON.parse(userStr);
+// menu). Which ones a person gets is the Role visibility page's answer for
+// their role: a `player` gets none (no ceiling includes them), and a boss can
+// switch any of these off for a role without a deploy.
+const ADMIN_LINKS: { key: ResourceKey; path: string; label: string }[] = [
+  { key: "page.manageTournaments", path: "/tournaments/manage", label: "Manage Tournaments" },
+  { key: "page.addPlayer", path: "/add-player", label: "Add Player" },
+  { key: "page.bulkUpload", path: "/bulk-upload", label: "Bulk Upload" },
+  { key: "page.users", path: "/users", label: "Users" },
+  { key: "page.analytics", path: "/analytics", label: "Analytics" },
+  { key: "page.assistant", path: "/assistant", label: "Assistant" },
+  { key: "page.siteSettings", path: "/site-settings", label: "Site Settings" },
+  { key: "page.visibility", path: "/site-settings/visibility", label: "Role Visibility" },
+];
 
-    // Authenticated users manage tournaments
-    links.push({ path: "/tournaments/manage", label: "Manage Tournaments" });
-    links.push({ path: "/add-player", label: "Add Player" });
-
-    if (user.role === 'tournament_host' || user.role === 'super_user' || user.role === 'boss') {
-      links.push({ path: "/bulk-upload", label: "Bulk Upload" });
-    }
-    if (user.role === 'boss' || user.role === 'super_user') {
-      links.push({ path: "/users", label: "Users" });
-      links.push({ path: "/analytics", label: "Analytics" });
-      links.push({ path: "/assistant", label: "Assistant" });
-      links.push({ path: "/site-settings", label: "Site Settings" });
-    }
-  } catch {
-    // ignore localStorage errors
-  }
-  return links;
-};
+const buildAdminLinks = (can: (key: ResourceKey) => boolean | undefined) =>
+  ADMIN_LINKS.filter((link) => can(link.key) === true).map(({ path, label }) => ({ path, label }));
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hasLiveAuction, setHasLiveAuction] = useState(false);
+  const visibility = useVisibility();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -105,21 +97,27 @@ export const Navbar = () => {
     };
   }, [mobileMenuOpen]);
 
-  const handleLogout = () => {
+  /**
+   * @param everywhere - end every session this account has (lost phone,
+   *   shared device), not just this browser's
+   */
+  const handleLogout = (everywhere = false) => {
     // Track logout event before clearing user data
     const userStr = localStorage.getItem("user");
     if (userStr) {
       const user = JSON.parse(userStr);
-      trackEvent("logout", { userId: user._id, role: user.role });
+      trackEvent("logout", { userId: user._id, role: user.role, everywhere });
     }
 
-    // Tell the server first so the token stops working everywhere, then clear.
-    fetch(`${apiConfig.baseUrl}/api/user/logout`, { method: "POST", headers: jsonAuthHeaders() })
+    // Tell the server first so the token stops working, then clear.
+    fetch(`${apiConfig.baseUrl}/api/user/${everywhere ? "logout-all" : "logout"}`, { method: "POST", headers: jsonAuthHeaders() })
       .catch(() => { /* clearing locally still signs this browser out */ });
     clearSession();
     toast({
       title: "Logged Out",
-      description: "You have been successfully logged out.",
+      description: everywhere
+        ? "You have been signed out on every device."
+        : "You have been successfully logged out.",
     });
     setMobileMenuOpen(false);
     navigate("/tournaments"); // Redirect to public page instead of login
@@ -130,7 +128,9 @@ export const Navbar = () => {
       const userStr = localStorage.getItem("user");
       if (userStr) {
         const user = JSON.parse(userStr);
-        return user.name;
+        // A Google account may have no display name; the email still says
+        // who is signed in, and a null here showed "Login" to a signed-in user.
+        return user.name || user.email || null;
       }
     } catch {
       return null;
@@ -140,7 +140,7 @@ export const Navbar = () => {
 
   const userName = getUserName();
   const publicLinks = PUBLIC_LINKS;
-  const adminLinks = buildAdminLinks();
+  const adminLinks = buildAdminLinks(visibility.can);
   const mobileLinks = [...publicLinks, ...adminLinks];
 
   const handleNavClick = (path: string) => {
@@ -227,9 +227,12 @@ export const Navbar = () => {
                       </DropdownMenuItem>
                     ))}
                     {adminLinks.length > 0 && <DropdownMenuSeparator />}
-                    <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+                    <DropdownMenuItem onClick={() => handleLogout()} className="text-destructive focus:text-destructive">
                       <LogOut className="h-4 w-4 mr-2" />
                       Logout
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleLogout(true)} className="text-xs text-muted-foreground">
+                      Sign out of all devices
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -348,11 +351,17 @@ export const Navbar = () => {
                     </a>
                     */}
                     <button
-                      onClick={handleLogout}
+                      onClick={() => handleLogout()}
                       className="w-full px-4 py-3 rounded-lg font-medium text-left transition-all text-destructive hover:bg-destructive/10 flex items-center gap-2"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Logout</span>
+                    </button>
+                    <button
+                      onClick={() => handleLogout(true)}
+                      className="w-full px-4 py-2 rounded-lg text-sm text-left text-muted-foreground hover:bg-muted"
+                    >
+                      Sign out of all devices
                     </button>
                   </>
                 ) : (
