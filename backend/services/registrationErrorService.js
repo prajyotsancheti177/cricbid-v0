@@ -111,6 +111,10 @@ const record = async ({ req, code, message, source = 'server', httpStatus, tourn
         console.error(`[registration] could not store ${errorId}:`, dbErr.message);
     }
 
+    // Counted, not mailed one at a time: one duplicate name is a typo, five
+    // refusals in ten minutes is the form being broken for everyone.
+    alertService.onRegistrationError({ errorId, code, message, tournamentId, name }).catch(() => {});
+
     return errorId;
 };
 
