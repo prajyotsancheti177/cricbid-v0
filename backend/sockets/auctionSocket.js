@@ -8,6 +8,7 @@ const auctionRoomSessionService = require("../services/auctionRoomSessionService
 const whatsappService = require("../services/whatsappService");
 const prisma = require("../db/prisma");
 const { canViewTournament, canManageTournament, resolveOptionalUser } = require('../utils/tournamentAccess');
+const { playerWithoutPhone, teamWithoutPhones } = require('../utils/maskMobile');
 const eventService = require("../services/eventService");
 
 // Store interval IDs for viewer history sampling per tournament
@@ -143,7 +144,7 @@ module.exports = (io) => {
 
           const selRes = auctionStateManager.selectPlayer(tournamentId, nextPlayer, slabs);
           if (selRes.success) {
-            auctionNamespace.to(tournamentId).emit("auction:playerSelected", nextPlayer);
+            auctionNamespace.to(tournamentId).emit("auction:playerSelected", playerWithoutPhone(nextPlayer));
             auctionNamespace.to(tournamentId).emit("auction:state", selRes.state);
           } else {
             console.error("Failed to auto-select next player:", selRes.error);
@@ -624,7 +625,7 @@ module.exports = (io) => {
 
         if (selResult.success) {
           auctionNamespace.to(tournamentId).emit("auction:state", selResult.state);
-          auctionNamespace.to(tournamentId).emit("auction:playerSelected", player);
+          auctionNamespace.to(tournamentId).emit("auction:playerSelected", playerWithoutPhone(player));
 
           eventService.trackEvent({
             userId: null,
@@ -784,8 +785,8 @@ module.exports = (io) => {
 
         // Broadcast immediately for animation
         auctionNamespace.to(tournamentId).emit("auction:sold", {
-          player: result.player,
-          team: result.team,
+          player: playerWithoutPhone(result.player),
+          team: teamWithoutPhones(result.team),
           amount: result.amount
         });
 
@@ -910,7 +911,7 @@ module.exports = (io) => {
         }).catch(() => {});
 
         auctionNamespace.to(tournamentId).emit("auction:unsold", {
-          player: result.player
+          player: playerWithoutPhone(result.player)
         });
 
         try {

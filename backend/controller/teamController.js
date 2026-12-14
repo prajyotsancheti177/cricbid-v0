@@ -6,6 +6,7 @@
 const teamService = require("../services/teamService");
 const auctionStateManager = require("../services/auctionStateManager");
 const { sendSuccess, sendError } = require("../utils");
+const { playersForViewer } = require("../utils/maskMobile");
 const registrationErrors = require("../services/registrationErrorService");
 
 
@@ -83,7 +84,10 @@ const registerTeamPublic = async (req, res) => {
 const getTournamentTeamsReport = async (req, res) => {
     try {
         const report = await teamService.getTournamentTeamsReport(req.body.touranmentId)
-        return sendSuccess(res, 200, "Tournament Teams report", report)
+        return sendSuccess(res, 200, "Tournament Teams report", report.map((t) => ({
+            ...t,
+            teams: (t.teams || []).map((team) => ({ ...team, players: playersForViewer(req, team.players) })),
+        })))
     } catch (error) {
         return sendError(res, 400, "Failed to get tournamnet teams report!", error)
     }
@@ -92,7 +96,10 @@ const getTournamentTeamsReport = async (req, res) => {
 const getTeamReport = async (req, res) => {
     try {
         const report = await teamService.getTeamReport(req.body.teamId)
-        return sendSuccess(res, 200, "Team report", report)
+        return sendSuccess(res, 200, "Team report", report.map((team) => ({
+            ...team,
+            players: playersForViewer(req, team.players),
+        })))
     } catch (error) {
         return sendError(res, 400, "Failed to get  team report!", error)
     }

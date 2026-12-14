@@ -147,6 +147,8 @@ const requireTournamentVisible = async (req, res, next) => {
     try {
         const tournamentId = await tournamentIdFromRequest(req);
         const { userId, role } = await resolveOptionalUser(req);
+        // For handlers that show some fields only to hosts and admins.
+        req.viewerRole = role;
 
         if (await canViewTournament(userId, role, tournamentId)) return next();
 

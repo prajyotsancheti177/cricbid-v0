@@ -6,6 +6,7 @@ const tournamentService = require('../services/tournamentService');
 const googleService = require('../utils/googleService');
 const playerProfileService = require('../services/playerProfileService');
 const { sendSuccess, sendError } = require("../utils");
+const { playersForViewer } = require("../utils/maskMobile");
 const { buildColumnPlan, readPlayerValue } = require("../utils/sheetColumns");
 const eventService = require("../services/eventService");
 const playerHistoryService = require("../services/playerHistoryService");
@@ -221,7 +222,7 @@ const registerPlayerPublic = async (req, res) => {
 const allPlayerDetails = async (req, res) => {
     try {
         const playerDetails = await playersService.allPlayerDetails(req.body.touranmentId);
-        return sendSuccess(res, 200, "All player details fetched successfully!", playerDetails)
+        return sendSuccess(res, 200, "All player details fetched successfully!", playersForViewer(req, playerDetails))
     } catch (error) {
         return sendError(res, 400, "Failed to fetch player details!", error)
     }
@@ -230,7 +231,7 @@ const allPlayerDetails = async (req, res) => {
 const getPlayerDetail = async (req, res) => {
     try {
         const playerDetail = await playersService.getPlayerDetail(req.body.playerId);
-        return sendSuccess(res, 200, "Player detail fetched successfully!", playerDetail)
+        return sendSuccess(res, 200, "Player detail fetched successfully!", playersForViewer(req, playerDetail))
     } catch (error) {
         return sendError(res, 400, "Failed to fetch player detail!", error)
     }
@@ -424,7 +425,10 @@ const getOverlayStats = async (req, res) => {
             return sendError(res, 400, "Tournament ID is required!");
         }
         const stats = await playerService.getOverlayStats(tId);
-        return sendSuccess(res, 200, "Overlay stats fetched successfully!", stats);
+        return sendSuccess(res, 200, "Overlay stats fetched successfully!", {
+            topPlayers: playersForViewer(req, stats.topPlayers),
+            recentPlayers: playersForViewer(req, stats.recentPlayers),
+        });
     } catch (error) {
         return sendError(res, 400, "Failed to fetch overlay stats!", error);
     }

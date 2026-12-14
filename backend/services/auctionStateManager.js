@@ -7,6 +7,7 @@
 const crypto = require("crypto");
 const prisma = require("../db/prisma");
 const { computeMaxBiddableAmount, describeCategoryLimit } = require("./teamService");
+const { playerWithoutPhone, teamWithoutPhones } = require("../utils/maskMobile");
 
 // Store active auctions by tournamentId
 const activeAuctions = new Map();
@@ -170,7 +171,8 @@ const getAuctionState = (tournamentId) => {
     isActive: auction.isActive,
     auctionMode: auction.auctionMode,
     selectedCategory: auction.selectedCategory,
-    currentPlayer: auction.currentPlayer,
+    // Phone numbers are left out here: this state goes to every viewer.
+    currentPlayer: playerWithoutPhone(auction.currentPlayer),
     currentBid: auction.currentBid,
     leadingTeam: auction.leadingTeam,
     teamBids: auction.teamBids,
@@ -180,7 +182,7 @@ const getAuctionState = (tournamentId) => {
     // higher than the budget it had left.
     // The cap depends on who is on the block: winning a Female uses up a
     // Female slot, which changes what finishing the squad costs.
-    teams: (auction.teams || []).map((t) => {
+    teams: (auction.teams || []).map(teamWithoutPhones).map((t) => {
       // A team restored from a snapshot written before minBasePrice was carried
       // has nothing to reserve against; recomputing would reserve 0 and hand
       // out a cap that is too HIGH, so the stored figure is kept instead.
