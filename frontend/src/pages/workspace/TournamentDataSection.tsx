@@ -2,11 +2,21 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, FileDown, Upload, Loader2, LockKeyhole, Trophy, IdCard } from "lucide-react";
+import { Download, FileDown, Upload, Loader2, LockKeyhole, Trophy, IdCard, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { exportTeamsPdf } from "@/lib/exportTeamsPdf";
 import { exportAuctionReport } from "@/lib/exportAuctionReport";
-import { exportPlayerCardsPdf, type CardsGrouping, suggestIncludeUnsold } from "@/lib/exportPlayerCardsPdf";
+import {
+  exportPlayerCardsPdf,
+  renderPlayerSheetPreview,
+  getTemplateMeta,
+  type CardsGrouping,
+  type PlayerSheetTemplate,
+  suggestIncludeUnsold,
+} from "@/lib/exportPlayerCardsPdf";
+import { COMPACT_DENSITY, type CompactDensity } from "@/lib/playerSheetCompact";
+import PlayerSheetTemplatePicker from "@/components/export/PlayerSheetTemplatePicker";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -52,7 +62,14 @@ const TournamentDataSection = () => {
   // Player-cards layout options. Per-page matters for team sections (a squad
   // split across two pages is the thing to avoid); top-N for the ranked ones.
   const [cardsGrouping, setCardsGrouping] = useState<CardsGrouping>("team");
+  // Which layout is printed. "showcase" is the original design; "compact" is
+  // the print-first sheet that fits ~4x the players on a page.
+  const [cardsTemplate, setCardsTemplate] = useState<PlayerSheetTemplate>("showcase");
+  // Compact-template only: how tightly the rows pack.
+  const [cardsDensity, setCardsDensity] = useState<CompactDensity>("dense");
   const [cardsPerPage, setCardsPerPage] = useState("12");
+  const [sheetPreview, setSheetPreview] = useState<string | null>(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
   const [cardsTopN, setCardsTopN] = useState("5");
   // Ticked while the squads are still short of players — then the leftovers are
   // who is left to buy. Once every team is full it starts unticked. The host can
@@ -127,18 +144,74 @@ const TournamentDataSection = () => {
     }
   };
 
+  /**
+   * Switching template resets players-per-page to that layout's default.
+   *
+   * The two numbers are not comparable — 12 fills an A4 page of showcase cards
+   * and 48 fills one of compact rows — so carrying the old value across would
+   * silently produce a quarter-full page.
+   */
+  const handleTemplateChange = (next: PlayerSheetTemplate) => {
+    setCardsTemplate(next);
+    setCardsPerPage(String(
+      next === "compact" ? COMPACT_DENSITY[cardsDensity].perPage : getTemplateMeta(next).defaultPerPage
+    ));
+  };
+
+  const handleDensityChange = (next: CompactDensity) => {
+    setCardsDensity(next);
+    setCardsPerPage(String(COMPACT_DENSITY[next].perPage));
+  };
+
+  /** Options shared by the export and the preview, so the two cannot diverge. */
+  const cardsOptions = () => {
+    const meta = getTemplateMeta(cardsTemplate);
+    const fallbackPerPage = cardsTemplate === "compact"
+      ? COMPACT_DENSITY[cardsDensity].perPage
+      : meta.defaultPerPage;
+    const perPage = Math.min(
+      Math.max(parseInt(cardsPerPage, 10) || fallbackPerPage, 1),
+      meta.maxPerPage
+    );
+    const topN = Math.min(Math.max(parseInt(cardsTopN, 10) || 5, 1), 500);
+    // In the ranked groupings the section length is topN, not the per-page box,
+    // so the page cap is the template's own ceiling for those modes. 15 for the
+    // showcase cards is the long-standing value and is deliberately unchanged.
+    const topModeCap = cardsTemplate === "compact" ? perPage : 15;
+    return {
+      template: cardsTemplate,
+      density: cardsDensity,
+      // The tournament's own logo for the compact template's header. Stored in
+      // features.brandLogo (set on the countdown-overlay card), not a column.
+      brandLogo: (tournament?.features as { brandLogo?: string } | undefined)?.brandLogo || null,
+      grouping: cardsGrouping,
+      cardsPerPage: cardsGrouping === "team" ? perPage : Math.min(topN, topModeCap),
+      topN,
+      includeUnsold,
+    };
+  };
+
+  const handlePreviewPlayerCards = async () => {
+    setPreviewBusy(true);
+    try {
+      const url = await renderPlayerSheetPreview(
+        tournament.name || "Tournament",
+        tournament._id,
+        cardsOptions()
+      );
+      setSheetPreview(url);
+    } catch (e) {
+      toast({ title: "Error", description: e instanceof Error ? e.message : "Could not build the preview", variant: "destructive" });
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
   const handleExportPlayerCards = async () => {
     setCardsBusy(true);
     try {
-      const perPage = Math.min(Math.max(parseInt(cardsPerPage, 10) || 12, 1), 30);
-      const topN = Math.min(Math.max(parseInt(cardsTopN, 10) || 5, 1), 500);
-      await exportPlayerCardsPdf(tournament.name || "Tournament", tournament._id, {
-        grouping: cardsGrouping,
-        cardsPerPage: cardsGrouping === "team" ? perPage : Math.min(topN, 15),
-        topN,
-        includeUnsold,
-      });
-      toast({ title: "Downloaded", description: "Player cards PDF exported successfully" });
+      await exportPlayerCardsPdf(tournament.name || "Tournament", tournament._id, cardsOptions());
+      toast({ title: "Downloaded", description: "Player sheet PDF exported successfully" });
     } catch (e) {
       toast({ title: "Error", description: e instanceof Error ? e.message : "Failed to export player cards", variant: "destructive" });
     } finally {
@@ -221,12 +294,39 @@ const TournamentDataSection = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Player cards PDF</CardTitle>
-          <CardDescription>Export players as photo cards — by team, or as the top N in each category or across the tournament. Unsold players appear under "Available Players", so it works before the auction too.</CardDescription>
+          <CardTitle className="text-lg">Player sheet PDF</CardTitle>
+          <CardDescription>Export players as a printable sheet — by team, or as the top N in each category or across the tournament. Unsold players appear under "Available Players", so it works before the auction too.</CardDescription>
         </CardHeader>
         <CardContent>
           {isFeatureOn(tournament, "dataExport") ? (
-            <div className="space-y-4">
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <Label>Template</Label>
+                <PlayerSheetTemplatePicker
+                  value={cardsTemplate}
+                  onChange={handleTemplateChange}
+                  disabled={cardsBusy || previewBusy}
+                />
+              </div>
+
+              {cardsTemplate === "compact" && (
+                <div className="space-y-2 sm:max-w-xl">
+                  <Label>Rows per line</Label>
+                  <Select value={cardsDensity} onValueChange={(v) => handleDensityChange(v as CompactDensity)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {(Object.keys(COMPACT_DENSITY) as CompactDensity[]).map((k) => (
+                        <SelectItem key={k} value={k}>{COMPACT_DENSITY[k].label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Dense fits a 76-player list on one sheet; comfortable gives each row more
+                    room. Both carry the same five fields.
+                  </p>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:max-w-xl">
                 <div className="space-y-2">
                   <Label>Group players by</Label>
@@ -247,13 +347,14 @@ const TournamentDataSection = () => {
                       id="cardsPerPage"
                       type="number"
                       min={1}
-                      max={30}
+                      max={getTemplateMeta(cardsTemplate).maxPerPage}
                       value={cardsPerPage}
                       onChange={(e) => setCardsPerPage(e.target.value)}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Cards sit 3 to a row. Set this to your largest squad size so no team is
-                      split across two pages — 12 fills an A4 page exactly, higher makes it taller.
+                      {cardsTemplate === "compact"
+                        ? `Set this to your largest squad size so no team is split across two pages — ${COMPACT_DENSITY[cardsDensity].perPage} fills an A4 page exactly, higher makes it taller.`
+                        : "Cards sit 3 to a row. Set this to your largest squad size so no team is split across two pages — 12 fills an A4 page exactly, higher makes it taller."}
                     </p>
                   </div>
                 ) : (
@@ -298,10 +399,20 @@ const TournamentDataSection = () => {
                 </div>
               </div>
 
-              <Button onClick={handleExportPlayerCards} disabled={cardsBusy} variant="outline" className="gap-2">
-                {cardsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <IdCard className="h-4 w-4" />}
-                Export player cards
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={handleExportPlayerCards} disabled={cardsBusy || previewBusy} className="gap-2">
+                  {cardsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <IdCard className="h-4 w-4" />}
+                  Export player sheet
+                </Button>
+                <Button onClick={handlePreviewPlayerCards} disabled={cardsBusy || previewBusy} variant="outline" className="gap-2">
+                  {previewBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+                  Preview first page
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The preview is page 1 of the real file, built by the same code — so what you see is
+                what prints.
+              </p>
             </div>
           ) : <FeatureDisabled label="Data export" navigate={navigate} />}
         </CardContent>
@@ -340,6 +451,39 @@ const TournamentDataSection = () => {
           ) : <FeatureDisabled label="Google Sheets sync" navigate={navigate} />}
         </CardContent>
       </Card>
+
+      {/* First page of the real export, rendered by the export's own code. */}
+      <Dialog open={!!sheetPreview} onOpenChange={(open) => { if (!open) setSheetPreview(null); }}>
+        <DialogContent className="max-w-3xl p-0 overflow-hidden">
+          <DialogTitle className="sr-only">
+            {getTemplateMeta(cardsTemplate).name} — first page preview
+          </DialogTitle>
+          {sheetPreview && (
+            <img
+              src={sheetPreview}
+              alt={`First page of the ${getTemplateMeta(cardsTemplate).name} export`}
+              className="max-h-[80vh] w-full object-contain bg-muted"
+            />
+          )}
+          <div className="flex items-center justify-between gap-3 border-t border-border p-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold truncate">{getTemplateMeta(cardsTemplate).name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Page 1 of the file. Export to get every page.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              className="gap-2 shrink-0"
+              disabled={cardsBusy}
+              onClick={() => { setSheetPreview(null); handleExportPlayerCards(); }}
+            >
+              {cardsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <IdCard className="h-4 w-4" />}
+              Export this
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

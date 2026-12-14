@@ -1,5 +1,6 @@
 const prisma = require("../db/prisma");
 const { withPageLabels } = require("../utils/pageLabel");
+const alertService = require("./alertService");
 
 /**
  * Analytics counts real visitors only. Applied to every read query so bot
@@ -52,14 +53,21 @@ const isForeignKeyError = (error) => error && error.code === 'P2003';
 const trackEvent = async (eventData) => {
     const row = toEventRow(eventData);
 
-    try {
-        return await prisma.userEvent.create({ data: row });
-    } catch (error) {
-        if (!isForeignKeyError(error)) throw error;
+    // Alerting reads the created row, not the request, so it sees exactly what
+    // was stored. Fire-and-forget: it must never delay or fail an event write.
+    const created = await (async () => {
+        try {
+            return await prisma.userEvent.create({ data: row });
+        } catch (error) {
+            if (!isForeignKeyError(error)) throw error;
 
-        console.warn('[eventService] Dropping unresolvable userId/tournamentId on event');
-        return await prisma.userEvent.create({ data: withoutBrokenReferences(row) });
-    }
+            console.warn('[eventService] Dropping unresolvable userId/tournamentId on event');
+            return await prisma.userEvent.create({ data: withoutBrokenReferences(row) });
+        }
+    })();
+
+    alertService.onEvent(created).catch(() => {});
+    return created;
 };
 
 /**

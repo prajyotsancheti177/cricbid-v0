@@ -3,6 +3,16 @@ import html2canvas from "html2canvas";
 import apiConfig from "@/config/apiConfig";
 import { getSelectedTournamentId } from "@/lib/tournamentUtils";
 import { jsonAuthHeaders } from "@/lib/auth";
+import {
+  ensureCompactStylesInjected,
+  buildCompactPage,
+  getPartnerMark,
+  COMPACT_DENSITY,
+  densityPhotoAspect,
+  fitNames,
+  COMPACT_PAGE_BG,
+  type CompactDensity,
+} from "./playerSheetCompact";
 
 export interface RawPlayer {
   name?: string;
@@ -19,6 +29,47 @@ export interface RawPlayer {
   teamId?: string | { _id?: string };
   basePrice?: number;
 }
+
+/**
+ * Which player-sheet layout the PDF is built in.
+ *
+ *  - "showcase" is the original design, unchanged.
+ *  - "compact" is the print-first sheet: white page, five fields, ~4x the
+ *    players per page.
+ */
+export type PlayerSheetTemplate = "showcase" | "compact";
+
+export const PLAYER_SHEET_TEMPLATES: {
+  id: PlayerSheetTemplate;
+  name: string;
+  tagline: string;
+  /** Fields each row or card carries, in the order they are printed. */
+  fields: string[];
+  defaultPerPage: number;
+  maxPerPage: number;
+}[] = [
+  {
+    id: "showcase",
+    name: "Template 1 — Showcase cards",
+    tagline:
+      "The original design. Dark full-bleed page, large photo cards, every detail on each card.",
+    fields: ["Serial no.", "Name", "Photo", "Phone", "Category", "Age", "Skill", "Base / sold price"],
+    defaultPerPage: 12,
+    maxPerPage: 30,
+  },
+  {
+    id: "compact",
+    name: "Template 2 — Compact grid",
+    tagline:
+      "The CricBid theme, built for paper. Slim rows, both logos, roughly a quarter of the pages.",
+    fields: ["Serial no.", "Name", "Phone", "Skill", "Photo"],
+    defaultPerPage: COMPACT_DENSITY.dense.perPage,
+    maxPerPage: 96,
+  },
+];
+
+export const getTemplateMeta = (id: PlayerSheetTemplate) =>
+  PLAYER_SHEET_TEMPLATES.find((t) => t.id === id) ?? PLAYER_SHEET_TEMPLATES[0];
 
 const CARDS_PER_PAGE_DEFAULT = 12;
 const PAGE_WIDTH_PX = 794; // A4 @ 96dpi
@@ -282,6 +333,55 @@ function convertImgToBase64(url: string): Promise<string> {
   });
 }
 
+/**
+ * Converts a photo and crops it to a target aspect, anchored at the top.
+ *
+ * This is `object-fit: cover; object-position: top` done in a canvas, because
+ * html2canvas 1.4.1 implements neither: told to fill a 31x38 box, it stretches
+ * the source instead of cropping it, and every face on the sheet comes out
+ * squashed. Doing the crop before the markup ever sees the image means the
+ * element is simply drawing a picture that is already the right shape.
+ *
+ * Anchored at the top on purpose — these are portraits, and a centre crop of a
+ * full-length photo cuts the head off.
+ */
+function cropToAspect(url: string, aspect: number): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      try {
+        const sw = img.naturalWidth;
+        const sh = img.naturalHeight;
+        if (!sw || !sh) return resolve(url);
+
+        // Largest top-anchored rectangle of the wanted aspect that fits.
+        let cw = sw;
+        let ch = Math.round(sw / aspect);
+        if (ch > sh) {
+          ch = sh;
+          cw = Math.round(sh * aspect);
+        }
+        const sx = Math.round((sw - cw) / 2);
+        const sy = 0;
+
+        const OUT_W = 200;
+        const canvas = document.createElement("canvas");
+        canvas.width = OUT_W;
+        canvas.height = Math.round(OUT_W / aspect);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(url);
+        ctx.drawImage(img, sx, sy, cw, ch, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      } catch {
+        resolve(url);
+      }
+    };
+    img.onerror = () => resolve(url);
+    img.src = url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now();
+  });
+}
+
 function buildCard(player: RawPlayer, index: number): string {
   const name = escapeHtml(player.name || "Unknown Player");
   const mobile = player.mobile ? escapeHtml(player.mobile) : "—";
@@ -467,6 +567,16 @@ const SOLD_NO_TEAM_GROUP = "Sold Players";
 export type CardsGrouping = "team" | "category" | "overall";
 
 export interface PlayerCardsOptions {
+  /** Which layout to print. Defaults to the original "showcase" design. */
+  template?: PlayerSheetTemplate;
+  /**
+   * Fallback crest for the compact template's header, from
+   * Tournament.features.brandLogo. Team sections prefer the team's own logo;
+   * this covers the category and overall groupings, which have no team.
+   */
+  brandLogo?: string | null;
+  /** How tightly the compact template packs its rows. */
+  density?: CompactDensity;
   /** How the cards are grouped into sections, one section per page run. */
   grouping?: CardsGrouping;
   /** Cards on a single page. Raising it keeps a large squad on one page. */
@@ -541,7 +651,7 @@ async function fetchPlayers(tournamentId: string): Promise<RawPlayer[]> {
   return body.data ?? [];
 }
 
-async function fetchTeams(tournamentId: string): Promise<{ _id: string; name?: string }[]> {
+async function fetchTeams(tournamentId: string): Promise<{ _id: string; name?: string; logo?: string }[]> {
   const res = await fetch(`${apiConfig.baseUrl}/api/team/all`, {
     method: "POST",
     headers: jsonAuthHeaders(),
@@ -580,23 +690,28 @@ export async function suggestIncludeUnsold(
 }
 
 /**
- * Fetches every player in a tournament and generates a "player card" style PDF.
+ * Fetches, groups and lays the sheet out into an off-screen DOM tree.
  *
- * Grouping:
- *  - "team"     one section per team, ordered by what each player went for,
- *               with unsold players under "Available Players" so the export is
- *               useful before the auction too.
- *  - "category" one section per player category, each showing its top N.
- *  - "overall"  a single section with the tournament's top N.
+ * Shared by the PDF export and the on-screen preview so the two can never
+ * drift: whatever the preview shows is the first page of the file.
+ *
+ * The caller owns the returned element and must remove it from the document.
  */
-export async function exportPlayerCardsPdf(
+async function prepareSheet(
   tournamentName: string,
-  overrideTournamentId?: string,
-  options: PlayerCardsOptions = {}
-): Promise<void> {
+  overrideTournamentId: string | undefined,
+  options: PlayerCardsOptions
+): Promise<{ root: HTMLElement; pageBg: string }> {
+  const template: PlayerSheetTemplate = options.template || "showcase";
   const grouping: CardsGrouping = options.grouping || "team";
   const topN = Math.max(1, Number(options.topN) || 5);
-  const cardsPerPage = Math.max(1, Number(options.cardsPerPage) || CARDS_PER_PAGE_DEFAULT);
+  const meta = getTemplateMeta(template);
+  const density: CompactDensity = options.density || "dense";
+  const cardsPerPage = Math.max(
+    1,
+    Number(options.cardsPerPage) ||
+      (template === "compact" ? COMPACT_DENSITY[density].perPage : meta.defaultPerPage)
+  );
 
   const tournamentId = overrideTournamentId || getSelectedTournamentId();
   if (!tournamentId) {
@@ -669,7 +784,10 @@ export async function exportPlayerCardsPdf(
     throw new Error("No players found for this tournament");
   }
 
-  // Convert remote photo URLs to base64 up-front so html2canvas can render them cross-origin.
+  // Convert remote photo URLs to base64 up-front so html2canvas can render them
+  // cross-origin. The compact template crops to its photo box at the same
+  // time, because html2canvas cannot do it later (see cropToAspect).
+  const PHOTO_ASPECT = densityPhotoAspect(density);
   const allPlayers = groupedTeams.flatMap((t) => t.players);
   const BATCH_SIZE = 10;
   for (let i = 0; i < allPlayers.length; i += BATCH_SIZE) {
@@ -677,28 +795,76 @@ export async function exportPlayerCardsPdf(
     await Promise.all(
       batch.map(async (p) => {
         if (p.photo && !p.photo.startsWith("data:")) {
-          p.photo = await convertImgToBase64(p.photo);
+          p.photo = template === "compact"
+            ? await cropToAspect(p.photo, PHOTO_ASPECT)
+            : await convertImgToBase64(p.photo);
+        }
+      })
+    );
+  }
+
+  // Both stylesheets go in regardless of the chosen template: the badge
+  // calibration probe below is built from the showcase styles, and the compact
+  // sheet reuses the shift it measures.
+  // Crests and the partner lockup, for the compact template only. All three
+  // are allowed to fail: a sheet with no logo still prints, and a blocked S3
+  // image must not sink an export the host is waiting on.
+  const sectionLogos = new Map<string, string>();
+  let partnerMark: string | null = null;
+
+  if (template === "compact") {
+    partnerMark = (await getPartnerMark().catch(() => "")) || null;
+
+    // A team section is headed by that team's own crest. Tournament
+    // features.brandLogo is the fallback, and is in practice never set.
+    const fallback = options.brandLogo || null;
+    const teams = grouping === "team" ? await fetchTeams(tournamentId).catch(() => []) : [];
+    const wanted = new Map<string, string>();
+    for (const t of teams) {
+      if (t.name && t.logo) wanted.set(t.name, t.logo);
+    }
+    const sectionNames = groupedTeams.map((g) => g.name);
+    await Promise.all(
+      sectionNames.map(async (name) => {
+        const src = wanted.get(name) || fallback;
+        if (!src) return;
+        try {
+          sectionLogos.set(name, src.startsWith("data:") ? src : await convertImgToBase64(src));
+        } catch {
+          /* no crest for this section */
         }
       })
     );
   }
 
   ensureStylesInjected();
+  ensureCompactStylesInjected();
   const badgeShift = await calibrateBadgeText();
 
+  const rangeNoun = grouping === "team" ? "Team Players" : "Players";
   let pagesHtml = "";
   for (const team of groupedTeams) {
     for (let i = 0; i < team.players.length; i += cardsPerPage) {
       const chunk = team.players.slice(i, i + cardsPerPage);
-      pagesHtml += buildPage(
-        chunk, i, team.players.length, tournamentName, team.name,
-        grouping === "team" ? "Team Players" : "Players"
-      );
+      pagesHtml += template === "compact"
+        ? buildCompactPage(chunk, {
+            startIndex: i,
+            totalCount: team.players.length,
+            tournamentName,
+            sectionName: team.name,
+            rangeNoun: grouping === "team" ? "Players" : rangeNoun,
+            sectionLogo: sectionLogos.get(team.name) || null,
+            partnerMark,
+            density,
+          })
+        : buildPage(
+            chunk, i, team.players.length, tournamentName, team.name, rangeNoun
+          );
     }
   }
 
   const root = document.createElement("div");
-  root.className = "pcg-root";
+  root.className = template === "compact" ? "pcs-root" : "pcg-root";
   root.style.setProperty("--pcg-num-shift", `${badgeShift.toFixed(2)}px`);
   root.style.position = "fixed";
   root.style.top = "0";
@@ -706,6 +872,65 @@ export async function exportPlayerCardsPdf(
   root.style.zIndex = "-1";
   root.innerHTML = pagesHtml;
   document.body.appendChild(root);
+
+  // After layout, never before: this measures real boxes. Compact only —
+  // template 1's cards are a different stylesheet and are left alone.
+  if (template === "compact") fitNames(root);
+
+  return { root, pageBg: template === "compact" ? COMPACT_PAGE_BG : "#1a0a14" };
+}
+
+/**
+ * Renders the first page of the sheet to a PNG data URL, for the preview
+ * dialog on the export screen. Same code path as the export, so what it shows
+ * is literally page 1 of the PDF.
+ */
+export async function renderPlayerSheetPreview(
+  tournamentName: string,
+  overrideTournamentId?: string,
+  options: PlayerCardsOptions = {}
+): Promise<string> {
+  const { root, pageBg } = await prepareSheet(tournamentName, overrideTournamentId, options);
+  try {
+    await waitForImages(root);
+    await sleep(300);
+    const page = root.querySelector<HTMLElement>(".page");
+    if (!page) throw new Error("Nothing to preview");
+    const canvas = await html2canvas(page, {
+      scale: 1.5,
+      useCORS: true,
+      allowTaint: false,
+      imageTimeout: 8000,
+      backgroundColor: pageBg,
+      logging: false,
+    });
+    return canvas.toDataURL("image/png");
+  } finally {
+    document.body.removeChild(root);
+  }
+}
+
+/**
+ * Fetches every player in a tournament and generates the player-sheet PDF.
+ *
+ * Template:
+ *  - "showcase" the original design: dark page, large photo cards, 12 a page.
+ *  - "compact"  the print-first sheet: white page, slim rows, ~48 a page.
+ *
+ * Grouping:
+ *  - "team"     one section per team, ordered by what each player went for,
+ *               with unsold players under "Available Players" so the export is
+ *               useful before the auction too.
+ *  - "category" one section per player category, each showing its top N.
+ *  - "overall"  a single section with the tournament's top N.
+ */
+export async function exportPlayerCardsPdf(
+  tournamentName: string,
+  overrideTournamentId?: string,
+  options: PlayerCardsOptions = {}
+): Promise<void> {
+  const { root, pageBg } = await prepareSheet(tournamentName, overrideTournamentId, options);
+  const badgeShift = parseFloat(root.style.getPropertyValue("--pcg-num-shift")) || 0;
 
   try {
     await waitForImages(root);
@@ -724,7 +949,7 @@ export async function exportPlayerCardsPdf(
         useCORS: true,
         allowTaint: false,
         imageTimeout: 8000,
-        backgroundColor: "#1a0a14",
+        backgroundColor: pageBg,
         logging: false,
       });
 
@@ -754,7 +979,8 @@ export async function exportPlayerCardsPdf(
       subject: `Generated ${new Date().toISOString()} · badge shift ${badgeShift.toFixed(2)}px`,
     });
 
-    pdf.save(`${safeName}_player_cards.pdf`);
+    const suffix = options.template === "compact" ? "player_list" : "player_cards";
+    pdf.save(`${safeName}_${suffix}.pdf`);
   } finally {
     document.body.removeChild(root);
   }

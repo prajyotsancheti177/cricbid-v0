@@ -37,6 +37,28 @@ const isEnabled = async (tournamentId, templateKey) => {
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 const WA_URL = 'https://graph.facebook.com/v22.0/815105745024217/messages';
 
+/**
+ * Ask Meta whether our credential is still good, without sending anything.
+ *
+ * Used by the daily health job: a token that has lapsed is invisible until
+ * someone runs an auction, which is exactly when it is most expensive to find.
+ */
+const checkCredentials = async () => {
+  const base = WA_URL.replace(/\/messages$/, '');
+  try {
+    const r = await axios.get(base, { headers: { Authorization: `Bearer ${config.metaApiKey}` } });
+    return { ok: true, phone: r.data?.display_phone_number || null, name: r.data?.verified_name || null };
+  } catch (err) {
+    const e = err.response?.data?.error;
+    return {
+      ok: false,
+      status: err.response?.status || null,
+      error: e?.message || err.message,
+      code: e?.code ?? null,
+    };
+  }
+};
+
 const formatMobile = (mobile) => {
   const s = mobile.toString().trim();
   return s.startsWith('+') ? s : `+91${s}`;
@@ -428,6 +450,7 @@ const getAnnouncementRecipientCount = async ({ tournamentId }) => {
 };
 
 module.exports = {
+  checkCredentials,
   DEFAULT_WHATSAPP_CONFIG,
   getWhatsAppConfig,
   sendPlayerSoldNotification,

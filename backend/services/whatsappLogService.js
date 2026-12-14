@@ -2,6 +2,7 @@ const prisma = require("../db/prisma");
 // Deferred analytics aggregations below still use the Mongoose model
 // (getDailyWhatsAppStats, getWhatsAppSummary, getMessageTypeBreakdown).
 const WhatsAppLog = require("../models/whatsappLog");
+const alertService = require("./alertService");
 
 const serLog = (l) => (l ? { ...l, _id: l.id } : l);
 
@@ -28,6 +29,11 @@ const logMessage = async (logData) => {
             timestamp: logData.timestamp ? new Date(logData.timestamp) : new Date(),
         },
     });
+
+    // Every sender funnels through here, so this is the one place that sees
+    // every failure. Fire-and-forget: alerting must never delay or break a send.
+    alertService.onWhatsappLog(created).catch(() => {});
+
     return serLog(created);
 };
 

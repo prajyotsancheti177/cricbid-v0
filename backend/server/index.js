@@ -45,6 +45,9 @@ const { runOnce: runGeoCleanupOnce, scheduleGeoCleanup } = require("../jobs/geoC
 
 // Daily CricHeroes stats enrichment (06:00) — no-op unless enabled in .env
 const { scheduleCricHeroesSync } = require("../jobs/cricHeroesSync");
+const { runOnce: runWhatsappHealthOnce, scheduleWhatsappHealth } = require("../jobs/whatsappHealth");
+const { scheduleInfraHealth } = require("../jobs/infraHealth");
+const alertService = require("../services/alertService");
 
 // Use server.listen instead of app.listen for Socket.io
 server.listen(config.port, async () => {
@@ -58,6 +61,18 @@ server.listen(config.port, async () => {
     await auctionStateManager.restoreFromDatabase();
   } catch (err) {
     console.error("[auction] restore on boot failed:", err.message);
+    // Live auction state lives in memory; if it cannot be restored, the lot on
+    // the block at the last stop is gone and nobody would otherwise know.
+    alertService.notify({
+      key: 'auction-restore-failed',
+      subject: 'CricBid ALERT: auction state could not be restored on boot',
+      body:
+        `The backend restarted but failed to restore saved auction state.\n\n` +
+        `Error: ${err.message}\n` +
+        `At   : ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST\n\n` +
+        `Any auction that was mid-lot has lost the player on the block and the\n` +
+        `current bid. Check the auction room before resuming.\n`,
+    }).catch(() => {});
   }
 
   // Sample the live active-user count once a minute for the counter's sparkline
@@ -71,5 +86,23 @@ server.listen(config.port, async () => {
   // at startup — it is hundreds of outbound calls and a restart loop would
   // repeat them.
   scheduleCricHeroesSync();
+
+  // Catch a lapsed WhatsApp token at boot, then once a day after that.
+  runWhatsappHealthOnce();
+  scheduleWhatsappHealth();
+  scheduleInfraHealth();
+
+  // A restart is worth knowing about: live auction state is held in memory and
+  // does not survive one, and the auctioneer seat empties on every boot.
+  alertService.notify({
+    key: 'backend-restarted',
+    subject: 'CricBid: backend restarted',
+    body:
+      `The CricBid backend has started.\n\n` +
+      `At  : ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST\n` +
+      `Port: ${config.port}\n\n` +
+      `In-memory auction state was cleared and the auctioneer seat is now empty.\n` +
+      `If an auction was running, whoever was conducting it must claim the seat again.\n`,
+  }).catch(() => {});
 });
 
