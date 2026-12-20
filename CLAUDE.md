@@ -281,23 +281,30 @@ define (it has `start:dev`), so use the command above or the `backend` launch co
 
 ### The domain moved on 2026-12-20
 
-The site is **`cric-bid.com`** now. `cricbid.online` was not expiring (it runs to
+The site is **`cric-bid.com`**. `cricbid.online` was not expiring (it runs to
 2027-12-16) — the move was for renewal cost.
 
-Both hostnames currently serve the same build. `cricbid.online` has **not** been
-switched to a 301 yet, and must not be until `https://cric-bid.com` is added to
-the OAuth client's Authorised JavaScript origins in Google Cloud Console.
-Redirecting first would land every visitor on an origin Google refuses, and
-Google sign-in is how most player accounts get in.
+`cricbid.online` and `scoring.cricbid.online` now **301 to the new hostnames**,
+path preserved, one hop. Keep that domain renewed: it carries the search
+ranking and every link already handed out — OBS browser sources saved inside
+organisers' installs, WhatsApp template buttons, player-card share codes. The
+301 is what keeps those working, and a 301 needs the domain alive.
 
-Keep `cricbid.online` renewed regardless. It carries the search ranking and
-every link already handed out — saved OBS browser sources, WhatsApp template
-buttons, share codes. The 301 is what makes those keep working, and a 301 needs
-the domain alive.
+Two things in `sites-available/cricBid` are deliberate and easy to undo:
 
-nginx: `sites-enabled/cric-bid` and `sites-enabled/scoring-cric-bid` are
-symlinks; the older `sites-enabled/cricBid` is a **real file**, so editing
-`sites-available/cricBid` changes nothing live.
+- The redirect sits inside `location /`, **not** at server level. A top-level
+  `return 301` short-circuits location matching, including the one certbot
+  injects for the ACME challenge, so the cert could never renew — and an
+  expired cert turns every `https://` link in circulation into a certificate
+  warning rather than a redirect.
+- `/api` and `/socket.io` still **proxy** on the old hostnames rather than
+  redirecting. Meta delivers the WhatsApp webhook by POST to
+  `/api/whatsapp/incoming/webhook`, and webhook senders generally do not follow
+  redirects; a 301 also turns POST into GET.
+
+All four files in `sites-enabled/` are symlinks now. `cricBid` used to be a
+standalone real file that had drifted from its `sites-available` copy, so
+editing `sites-available/cricBid` changed nothing live. That is fixed.
 
 
 **There are multiple checkouts on the EC2 server. Only one is live.** Getting this
