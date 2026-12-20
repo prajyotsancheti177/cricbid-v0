@@ -23,7 +23,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const CANONICAL_ORIGIN = "https://cricbid.online";
+// Plain node, outside the vite alias pipeline, so this cannot import
+// src/config/siteConfig.ts. Keep it in step with SITE_ORIGIN there.
+const CANONICAL_ORIGIN = "https://cric-bid.com";
 
 /** Replace the first match, leaving the file untouched if the anchor is gone. */
 const swap = (html, pattern, replacement, label, warnings) => {

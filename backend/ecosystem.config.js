@@ -1,4 +1,4 @@
-// PM2 config for the LIVE cricbid.online deployment.
+// PM2 config for the LIVE cric-bid.com deployment.
 //
 // Production reality (verified on the EC2 box 2026-08-02):
 //   dir    /home/ubuntu/cricBid/cricbid-v0-sql   <- the live site

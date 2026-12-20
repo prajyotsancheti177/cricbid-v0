@@ -245,7 +245,7 @@ const guide: GuideDefinition = {
     summary: "Download the players CSV, share the auction report PDF, push everything to Google Sheets, and save or restore auction checkpoints from the Backups page.",
     group: "After the auction",
     audience: "Organiser",
-    url: "cricbid.online/tournament/jain-unity-cup/manage/data",
+    url: "cric-bid.com/tournament/jain-unity-cup/manage/data",
     duration: 49000,
     steps: [
         { at: 0, title: "Open Data & export", detail: "Every download for the tournament lives on this page." },

@@ -230,7 +230,7 @@ const guide: GuideDefinition = {
     summary: "Set up a new tournament in under a minute — name, teams, purse, squad size and category base prices — then open its workspace.",
     group: "Setup",
     audience: "Organiser",
-    url: "cricbid.online/tournaments/manage",
+    url: "cric-bid.com/tournaments/manage",
     duration: T.end,
     steps: [
         { at: 0, title: "Click Create Tournament", detail: "Manage Tournaments lists every tournament you run." },

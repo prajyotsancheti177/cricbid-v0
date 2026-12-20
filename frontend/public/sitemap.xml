@@ -2,7 +2,7 @@
 <!--
   Only pages that belong in search results, on the canonical host.
 
-  These used to be listed as https://www.cricbid.online/..., which 301s to the
+  These used to be listed as https://www.cric-bid.com/..., which 301s to the
   bare host — so every entry pointed at a redirect rather than at the page
   itself. The list must also stay in step with the allowlist in
   frontend/src/components/seo/RouteMeta.tsx: a URL that is noindex has no place
@@ -18,7 +18,7 @@
 
   <!-- Homepage — cricket auction software -->
   <url>
-    <loc>https://cricbid.online/</loc>
+    <loc>https://cric-bid.com/</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -26,7 +26,7 @@
 
   <!-- Interactive demo auction -->
   <url>
-    <loc>https://cricbid.online/demo</loc>
+    <loc>https://cric-bid.com/demo</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -34,7 +34,7 @@
 
   <!-- How-to guides -->
   <url>
-    <loc>https://cricbid.online/guides</loc>
+    <loc>https://cric-bid.com/guides</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -42,7 +42,7 @@
 
   <!-- Login -->
   <url>
-    <loc>https://cricbid.online/login</loc>
+    <loc>https://cric-bid.com/login</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -50,7 +50,7 @@
 
   <!-- Terms -->
   <url>
-    <loc>https://cricbid.online/terms</loc>
+    <loc>https://cric-bid.com/terms</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
@@ -58,7 +58,7 @@
 
   <!-- Privacy Policy -->
   <url>
-    <loc>https://cricbid.online/privacy-policy</loc>
+    <loc>https://cric-bid.com/privacy-policy</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
@@ -66,7 +66,7 @@
 
   <!-- Account deletion (required by the Play Store listing) -->
   <url>
-    <loc>https://cricbid.online/delete-account</loc>
+    <loc>https://cric-bid.com/delete-account</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
@@ -75,7 +75,7 @@
 
   <!-- Guide: Add players by hand or in bulk -->
   <url>
-    <loc>https://cricbid.online/guides/add-players</loc>
+    <loc>https://cric-bid.com/guides/add-players</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -83,7 +83,7 @@
 
   <!-- Guide: Set and change bid increment slabs -->
   <url>
-    <loc>https://cricbid.online/guides/bid-slabs</loc>
+    <loc>https://cric-bid.com/guides/bid-slabs</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -91,7 +91,7 @@
 
   <!-- Guide: Create a tournament -->
   <url>
-    <loc>https://cricbid.online/guides/create-tournament</loc>
+    <loc>https://cric-bid.com/guides/create-tournament</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -99,7 +99,7 @@
 
   <!-- Guide: Edit players in the player sheet -->
   <url>
-    <loc>https://cricbid.online/guides/edit-player</loc>
+    <loc>https://cric-bid.com/guides/edit-player</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -107,7 +107,7 @@
 
   <!-- Guide: Export results and restore backups -->
   <url>
-    <loc>https://cricbid.online/guides/export-data</loc>
+    <loc>https://cric-bid.com/guides/export-data</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -115,7 +115,7 @@
 
   <!-- Guide: How a player registers and pays -->
   <url>
-    <loc>https://cricbid.online/guides/player-registers</loc>
+    <loc>https://cric-bid.com/guides/player-registers</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -123,7 +123,7 @@
 
   <!-- Guide: Build the player registration form -->
   <url>
-    <loc>https://cricbid.online/guides/registration-form</loc>
+    <loc>https://cric-bid.com/guides/registration-form</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -131,7 +131,7 @@
 
   <!-- Guide: Run the bidding -->
   <url>
-    <loc>https://cricbid.online/guides/run-bidding</loc>
+    <loc>https://cric-bid.com/guides/run-bidding</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -139,7 +139,7 @@
 
   <!-- Guide: Share the live auction and OBS overlays -->
   <url>
-    <loc>https://cricbid.online/guides/share-live</loc>
+    <loc>https://cric-bid.com/guides/share-live</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -147,7 +147,7 @@
 
   <!-- Guide: Register teams -->
   <url>
-    <loc>https://cricbid.online/guides/team-registration</loc>
+    <loc>https://cric-bid.com/guides/team-registration</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -155,7 +155,7 @@
 
   <!-- Guide: Top up a team's budget -->
   <url>
-    <loc>https://cricbid.online/guides/top-up-budget</loc>
+    <loc>https://cric-bid.com/guides/top-up-budget</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -163,7 +163,7 @@
 
   <!-- Guide: Unsell a sold player -->
   <url>
-    <loc>https://cricbid.online/guides/unsell-player</loc>
+    <loc>https://cric-bid.com/guides/unsell-player</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

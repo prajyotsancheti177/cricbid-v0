@@ -254,7 +254,7 @@ const guide: GuideDefinition = {
     summary: "Sort the player sheet by any column and fix details right in the grid — serial numbers stay unique and every change saves on its own.",
     group: "Setup",
     audience: "Organiser",
-    url: "cricbid.online/tournament/jain-unity-cup/manage/sheet",
+    url: "cric-bid.com/tournament/jain-unity-cup/manage/sheet",
     duration: T.end,
     steps: [
         { at: 0, title: "Open Player sheet", detail: "Every player in one grid, sorted by serial number to start." },

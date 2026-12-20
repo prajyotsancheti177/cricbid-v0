@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from "@/config/siteConfig";
+
 export default function DeleteAccount() {
   return (
     <div className="min-h-screen bg-[#0E0E15] text-gray-200">
@@ -56,7 +58,7 @@ export default function DeleteAccount() {
         <div className="p-4 bg-white/5 border border-white/10 rounded-xl text-sm text-gray-300 space-y-1">
           <p className="text-white font-semibold">Contact</p>
           <p>Email: <a href="mailto:prajyotsancheti177@gmail.com" className="text-[#6B26D9] underline">prajyotsancheti177@gmail.com</a></p>
-          <p>Website: <a href="https://cricbid.online" className="text-[#6B26D9] underline">https://cricbid.online</a></p>
+          <p>Website: <a href={SITE_ORIGIN} className="text-[#6B26D9] underline">{SITE_ORIGIN}</a></p>
         </div>
 
         <p className="text-xs text-gray-500 pt-4 border-t border-white/10">

@@ -18,6 +18,7 @@ import logo from "@/assets/logo.webp";
 import apiConfig from "@/config/apiConfig";
 import { clearSession, jsonAuthHeaders } from "@/lib/auth";
 import { useVisibility, type ResourceKey } from "@/lib/visibility";
+import { SCORING_ORIGIN } from "@/config/siteConfig";
 
 // Public links shown in the main bar for everyone
 const PUBLIC_LINKS = [
@@ -193,7 +194,7 @@ export const Navbar = () => {
             {/* Cric Scoring button — commented out for now
             {userName && (
               <a
-                href="https://scoring.cricbid.online"
+                href={SCORING_ORIGIN}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-green-500/15 text-green-400 hover:bg-green-500/25 border border-green-500/30 transition-all whitespace-nowrap"
@@ -341,7 +342,7 @@ export const Navbar = () => {
                     </div>
                     {/* Cric Scoring link — commented out for now
                     <a
-                      href="https://scoring.cricbid.online"
+                      href={SCORING_ORIGIN}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-left text-green-400 bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 mb-2"

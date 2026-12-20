@@ -268,7 +268,7 @@ const guide: GuideDefinition = {
     summary: "Sold someone by mistake? Change their Auction Status from the Players page — the team gets its points back and the player returns to the pool.",
     group: "Auction night",
     audience: "Organiser",
-    url: "cricbid.online/tournament/jain-unity-cup/manage/players",
+    url: "cric-bid.com/tournament/jain-unity-cup/manage/players",
     duration: DURATION,
     steps: [
         { at: 0, title: "Open Players in the workspace", detail: "Every player is listed with their auction status." },

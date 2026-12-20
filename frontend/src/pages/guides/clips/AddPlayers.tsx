@@ -245,7 +245,7 @@ const guide: GuideDefinition = {
     summary: "Add a single player with the Add player form, or fill the sample CSV and upload a whole list at once from Bulk upload.",
     group: "Setup",
     audience: "Organiser",
-    url: "cricbid.online/tournament/jain-unity-cup/manage/add-player",
+    url: "cric-bid.com/tournament/jain-unity-cup/manage/add-player",
     duration: T.end,
     steps: [
         { at: 0, title: "Open Add player", detail: "It's in the tournament sidebar, for one player at a time." },

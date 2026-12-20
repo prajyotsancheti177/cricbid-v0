@@ -14,7 +14,7 @@
  *   node scripts/agentRunner.cjs --stub     no Claude; canned plan, for wiring tests
  *
  * Environment:
- *   CRICBID_API          default https://cricbid.online
+ *   CRICBID_API          default https://cric-bid.com
  *   AGENT_RUNNER_TOKEN   shared secret, same value as the server's
  *   AGENT_REPO_DIR       checkout Claude Code works in (default: this repo)
  *   CLAUDE_BIN           default "claude"
@@ -25,7 +25,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const API = (process.env.CRICBID_API || "https://cricbid.online").replace(/\/$/, "");
+const API = (process.env.CRICBID_API || "https://cric-bid.com").replace(/\/$/, "");
 const TOKEN = process.env.AGENT_RUNNER_TOKEN;
 const REPO = process.env.AGENT_REPO_DIR || path.resolve(__dirname, "../..");
 /**

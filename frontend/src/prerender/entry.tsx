@@ -7,6 +7,7 @@ import GuidesPage from "@/pages/guides/GuidesPage";
 import GuideClipPage from "@/pages/guides/GuideClipPage";
 import { GUIDES } from "@/pages/guides/registry";
 import { PAGE_META, type PageMeta } from "@/lib/pageMeta";
+import { SITE_ORIGIN } from "@/config/siteConfig";
 
 /**
  * Build-time rendering for the pages that are meant to rank.
@@ -32,7 +33,7 @@ import { PAGE_META, type PageMeta } from "@/lib/pageMeta";
  * The pages to pre-render. The head text comes from src/lib/pageMeta.ts, which
  * the page components read too — one string, two consumers, no drift.
  */
-const ORIGIN = "https://cricbid.online";
+const ORIGIN = SITE_ORIGIN;
 
 /** Home > Guides > this page, as a real trail rather than the homepage's. */
 const breadcrumb = (trail: Array<{ name: string; path: string }>) => ({

@@ -206,7 +206,7 @@ const guide: GuideDefinition = {
     summary: "Credit a team extra points from Top up balance — the credit is logged with a note, and their remaining purse and max bid rise by the same amount in the live auction.",
     group: "Auction night",
     audience: "Organiser",
-    url: "cricbid.online/tournament/6650c1f2a9e4b7d3c8f01a2b/manage/top-up",
+    url: "cric-bid.com/tournament/6650c1f2a9e4b7d3c8f01a2b/manage/top-up",
     duration: DURATION,
     steps: [
         { at: 0, title: "Open Top up balance", detail: "Use it when an owner pays you for extra points outside the app." },

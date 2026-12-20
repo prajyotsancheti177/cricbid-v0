@@ -122,7 +122,7 @@ const soldCardLink = async ({ playerId }) => {
     });
     if (!player) return null;
     const code = await playerCardService.ensureShareCode(playerId, player.shareCode);
-    return code ? `https://cricbid.online/c/${code}` : null;
+    return code ? `${config.appUrl}/c/${code}` : null;
   } catch (err) {
     console.error('[WhatsApp] could not resolve a card link:', err.message);
     return null;
@@ -156,7 +156,7 @@ const sendPlayerSoldNotification = async (playerData) => {
     // browser link in the message today.
     // Card link first; the tournament page is the fallback if no card can be made.
     const cardLink = await soldCardLink({ playerId });
-    const tournamentLink = tournamentId ? `https://cricbid.online/tournament/${tournamentId}` : null;
+    const tournamentLink = tournamentId ? `${config.appUrl}/tournament/${tournamentId}` : null;
     const tournamentParam = cardLink
       ? `${tournamentName || 'Tournament'}. Your player card: ${cardLink}`
       : tournamentLink
