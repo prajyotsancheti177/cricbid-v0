@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
+import { SITE_ORIGIN } from "@/config/siteConfig";
+
 /**
  * Per-route canonical and robots tags.
  *
  * This is a single-page app: every URL is served the same index.html, so until
  * now every page on the site carried the homepage's canonical
- * (`https://www.cricbid.online/`). That tells Google the registration form, the
+ * (`https://www.cric-bid.com/`). That tells Google the registration form, the
  * demo and the guides are all duplicates of the front page — which is why they
  * were not being indexed on their own.
  *
@@ -24,7 +26,7 @@ import { useLocation } from "react-router-dom";
  */
 
 /** www 301s to the bare host, so that is what every tag must say. */
-const CANONICAL_ORIGIN = "https://cricbid.online";
+const CANONICAL_ORIGIN = SITE_ORIGIN;
 
 /** Exact paths that belong in search results. */
 const INDEXABLE_EXACT = new Set([

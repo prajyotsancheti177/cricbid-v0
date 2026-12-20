@@ -271,7 +271,7 @@ const guide: GuideDefinition = {
     summary: "Decide how much each bid raises the price at every price range — before the auction in Settings, or live mid-auction without stopping.",
     group: "Setup",
     audience: "Organiser",
-    url: "cricbid.online/tournament/vidarbha-premier-league/manage/settings",
+    url: "cric-bid.com/tournament/vidarbha-premier-league/manage/settings",
     duration: T.end,
     steps: [
         { at: 0, title: "Open Settings and click Edit details", detail: "Bid slabs live in the tournament's details, alongside budget and categories." },

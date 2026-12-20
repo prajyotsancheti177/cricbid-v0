@@ -28,30 +28,30 @@ afterwards, and each sold player gets a shareable card.
 
 ## Pages
 
-- [Home](https://cricbid.online/): what the product does, pricing and FAQ.
-- [Live demo](https://cricbid.online/demo): a real auction replayed bid by bid,
+- [Home](https://cric-bid.com/): what the product does, pricing and FAQ.
+- [Live demo](https://cric-bid.com/demo): a real auction replayed bid by bid,
   no sign-up required.
-- [Guides](https://cricbid.online/guides): short step-by-step walkthroughs of
+- [Guides](https://cric-bid.com/guides): short step-by-step walkthroughs of
   every task an organiser performs.
 
 ## Guides
 
-- [Create a tournament](https://cricbid.online/guides/create-tournament)
-- [Set and change bid increment slabs](https://cricbid.online/guides/bid-slabs)
-- [Build a player registration form](https://cricbid.online/guides/registration-form)
-- [How a player registers](https://cricbid.online/guides/player-registers)
-- [Register a team](https://cricbid.online/guides/team-registration)
-- [Top up a team's balance](https://cricbid.online/guides/top-up-budget)
-- [Run the bidding](https://cricbid.online/guides/run-bidding)
-- [Unsell a player](https://cricbid.online/guides/unsell-player)
-- [Edit a player](https://cricbid.online/guides/edit-player)
-- [Add players in bulk](https://cricbid.online/guides/add-players)
-- [Share the auction live](https://cricbid.online/guides/share-live)
-- [Export the results](https://cricbid.online/guides/export-data)
+- [Create a tournament](https://cric-bid.com/guides/create-tournament)
+- [Set and change bid increment slabs](https://cric-bid.com/guides/bid-slabs)
+- [Build a player registration form](https://cric-bid.com/guides/registration-form)
+- [How a player registers](https://cric-bid.com/guides/player-registers)
+- [Register a team](https://cric-bid.com/guides/team-registration)
+- [Top up a team's balance](https://cric-bid.com/guides/top-up-budget)
+- [Run the bidding](https://cric-bid.com/guides/run-bidding)
+- [Unsell a player](https://cric-bid.com/guides/unsell-player)
+- [Edit a player](https://cric-bid.com/guides/edit-player)
+- [Add players in bulk](https://cric-bid.com/guides/add-players)
+- [Share the auction live](https://cric-bid.com/guides/share-live)
+- [Export the results](https://cric-bid.com/guides/export-data)
 
 ## Notes for agents
 
 - Tournament, auction, registration and overlay URLs are per-tournament links
   meant for the people running or playing in that tournament. They are marked
   `noindex` and are not part of the public documentation.
-- The canonical host is `https://cricbid.online` (the `www` host redirects to it).
+- The canonical host is `https://cric-bid.com` (the `www` host redirects to it).

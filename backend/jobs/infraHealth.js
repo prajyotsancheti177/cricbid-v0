@@ -16,6 +16,7 @@ const { execFile } = require("child_process");
 const tls = require("tls");
 const prisma = require("../db/prisma");
 const alertService = require("../services/alertService");
+const config = require("../config");
 
 const DISK_WARN_PCT = 80;
 const SHEETS_STALE_DAYS = 30;
@@ -96,7 +97,7 @@ async function checkSheetsSync() {
 }
 
 /** TLS certificate expiry for the public host. */
-function checkCertificate(host = 'cricbid.online') {
+function checkCertificate(host = new URL(config.appUrl).hostname) {
     return new Promise((resolve) => {
         const socket = tls.connect({ host, port: 443, servername: host, timeout: 10000 }, () => {
             const cert = socket.getPeerCertificate();

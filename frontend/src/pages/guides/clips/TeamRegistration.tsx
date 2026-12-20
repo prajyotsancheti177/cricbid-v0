@@ -42,7 +42,7 @@ const LOGO_IN = { x: 380, y: 522 };
 const SUBMIT_BTN = { x: 640, y: 608 };
 
 const RegistrationScreen = ({ t }: SceneProps) => {
-    const link = "cricbid.online/team-register/6650c1f2a9e4b7d3c8f01a2b";
+    const link = "cric-bid.com/team-register/6650c1f2a9e4b7d3c8f01a2b";
     const LinkRow = ({ label, url, top, spot }: { label: string; url: string; top: number; spot?: boolean }) => (
         <div className="absolute flex items-center justify-between gap-3 rounded-lg border border-border px-3"
             style={{ left: 64, width: 922, top, height: 60 }}>
@@ -78,7 +78,7 @@ const RegistrationScreen = ({ t }: SceneProps) => {
                 <div className="absolute rounded-xl border border-border bg-card" style={{ left: 40, width: 970, top: 290, height: 250 }} />
                 <p className="absolute text-lg font-semibold" style={{ left: 64, top: 310 }}>Shareable links</p>
                 <p className="absolute text-sm text-muted-foreground" style={{ left: 64, top: 340 }}>Send these to players and team owners to self-register.</p>
-                <LinkRow label="Player registration link" url="cricbid.online/register/public/6650c1f2a9e4b7d3c8f01a2b" top={380} />
+                <LinkRow label="Player registration link" url="cric-bid.com/register/public/6650c1f2a9e4b7d3c8f01a2b" top={380} />
                 <LinkRow label="Team registration link" url={link} top={450} spot={between(t, 3000, T_COPY + 100)} />
             </div>
             <FakeToast show={between(t, T_COPY + 100, T_PUBLIC - 200)} title="Copied!" description="Team registration link copied to clipboard" />
@@ -204,7 +204,7 @@ const guide: GuideDefinition = {
     summary: "Share the team registration link so owners sign up their own team with a name, owner details and logo — it appears under Teams straight away with the full tournament purse.",
     group: "Registration",
     audience: "Organiser",
-    url: "cricbid.online/team-register/6650c1f2a9e4b7d3c8f01a2b",
+    url: "cric-bid.com/team-register/6650c1f2a9e4b7d3c8f01a2b",
     duration: DURATION,
     steps: [
         { at: 0, title: "Open Registration in your workspace", detail: "Shareable links live here while public team registration is on in Settings." },

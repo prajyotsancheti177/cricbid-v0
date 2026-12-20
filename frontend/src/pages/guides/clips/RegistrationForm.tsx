@@ -50,7 +50,7 @@ const T = {
 };
 
 const PAY_TEXT = "Registration fee ₹500. Scan the QR to pay, then upload the screenshot below.";
-const LINK = "https://cricbid.online/register/public/cm8x2k1vq0001jain";
+const LINK = "https://cric-bid.com/register/public/cm8x2k1vq0001jain";
 
 // Dialog geometry (stage px).
 const DLG = { left: 250, top: 24, width: 1004, height: 700 };
@@ -417,7 +417,7 @@ const Section = ({ t }: { t: number }) => {
                 <p className="text-sm text-muted-foreground">Send these to players and team owners to self-register.</p>
                 {[
                     { label: "Player registration link", link: LINK, top: 84 },
-                    { label: "Team registration link", link: "https://cricbid.online/team-register/cm8x2k1vq0001jain", top: 148 },
+                    { label: "Team registration link", link: "https://cric-bid.com/team-register/cm8x2k1vq0001jain", top: 148 },
                 ].map((r, i) => (
                     <div key={r.label} className={cn("absolute flex items-center justify-between rounded-lg border px-3", i === 0 && copied ? "border-primary bg-primary/5" : "border-border")}
                         style={{ left: 24, top: r.top, width: 938, height: 56 }}>
@@ -467,7 +467,7 @@ const guide: GuideDefinition = {
     summary: "Choose which fields players fill in, add your own dropdown question, require a photo, add your payment QR and fee, then copy the public link to share.",
     group: "Registration",
     audience: "Organiser",
-    url: "cricbid.online/tournament/jain-unity-cup/manage/registration",
+    url: "cric-bid.com/tournament/jain-unity-cup/manage/registration",
     duration: T.end,
     steps: [
         { at: 0, title: "Open Registration and click Customize registration form", detail: "It lives in the tournament workspace sidebar." },

@@ -3,7 +3,7 @@ import { io, Socket } from "socket.io-client";
 
 const SOCKET_BASE = import.meta.env.DEV
   ? "http://localhost:3001"
-  : (import.meta.env.VITE_API_URL || "https://cricbid.online");
+  : (import.meta.env.VITE_API_URL || "https://cric-bid.com");
 
 /**
  * Joins the scoring socket room for a match and invokes onUpdate whenever a

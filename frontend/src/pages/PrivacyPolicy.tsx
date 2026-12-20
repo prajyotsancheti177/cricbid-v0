@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from "@/config/siteConfig";
+
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-[#0E0E15] text-gray-200">
@@ -149,7 +151,7 @@ export default function PrivacyPolicy() {
           <div className="mt-3 p-4 bg-white/5 rounded-lg border border-white/10 space-y-1 text-gray-300 text-sm">
             <p><strong className="text-white">CricBid</strong></p>
             <p>Email: <a href="mailto:prajyotsancheti177@gmail.com" className="text-[#6B26D9] underline">prajyotsancheti177@gmail.com</a></p>
-            <p>Website: <a href="https://cricbid.online" className="text-[#6B26D9] underline">https://cricbid.online</a></p>
+            <p>Website: <a href={SITE_ORIGIN} className="text-[#6B26D9] underline">{SITE_ORIGIN}</a></p>
           </div>
         </Section>
 

@@ -279,7 +279,7 @@ const Scene = ({ t }: SceneProps) => (
         {/* Side notes */}
         <div className="absolute w-[340px] text-right" style={{ left: 60, top: 300 }}>
             <p className="text-sm uppercase tracking-wider text-muted-foreground">Shared link</p>
-            <p className="mt-2 font-mono text-sm text-foreground/80">cricbid.online/register/public/…</p>
+            <p className="mt-2 font-mono text-sm text-foreground/80">cric-bid.com/register/public/…</p>
             <p className="mt-4 text-sm text-muted-foreground">No app to install — it opens in the phone's browser.</p>
         </div>
         <div className="absolute w-[330px]" style={{ left: 890, top: 300 }}>
@@ -292,7 +292,7 @@ const Scene = ({ t }: SceneProps) => (
         <div className="absolute overflow-hidden rounded-[28px] bg-background" style={SCREEN}>
             <div className="absolute inset-x-0 top-0 flex h-11 items-center gap-2 border-b border-border bg-muted/60 px-3">
                 <span className="text-[11px] font-semibold">9:41</span>
-                <div className="flex-1 truncate rounded-full bg-background px-3 py-1 text-center font-mono text-[11px] text-muted-foreground">cricbid.online/register/public/…</div>
+                <div className="flex-1 truncate rounded-full bg-background px-3 py-1 text-center font-mono text-[11px] text-muted-foreground">cric-bid.com/register/public/…</div>
                 <User className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <Page t={t} />
@@ -311,7 +311,7 @@ const guide: GuideDefinition = {
     summary: "A player opens the shared link on their phone, fills in their details and photo, pays the fee with the organiser's QR, uploads the payment screenshot and submits.",
     group: "Registration",
     audience: "Player",
-    url: "cricbid.online/register/public/cm8x2k1vq0001jain",
+    url: "cric-bid.com/register/public/cm8x2k1vq0001jain",
     duration: T.end,
     steps: [
         { at: 0, title: "Open the registration link on your phone", detail: "Login / Create Profile is optional — sign in with Google to auto-fill the form next time." },

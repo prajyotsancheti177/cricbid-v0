@@ -118,6 +118,7 @@ const initials = (name: string | null) =>
 // reading stylesheets, and a cross-origin stylesheet cannot be read.
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/700-italic.css";
+import { SITE_DOMAIN } from "@/config/siteConfig";
 
 /**
  * Shrink the name for long words so it always fits its box. `fits` is how many
@@ -169,7 +170,7 @@ const PlayerCard = () => {
 
   const theme = THEMES[0];
   const size = square ? SQUARE : STORY;
-  const shortUrl = card ? `cricbid.online/c/${card.shareCode}` : "";
+  const shortUrl = card ? `${SITE_DOMAIN}/c/${card.shareCode}` : "";
   const fullUrl = card ? `${window.location.origin}/c/${card.shareCode}` : "";
 
   /** Rasterise the card at 2x, which is 1080px wide — the size every app wants. */

@@ -312,7 +312,7 @@ const guide: GuideDefinition = {
     summary: "Host the live auction: bring up the next player, tap team tiles to bid, undo a slip, and close each lot as Sold! or Unsold.",
     group: "Auction night",
     audience: "Organiser",
-    url: "cricbid.online/auction/room/jain-unity-cup",
+    url: "cric-bid.com/auction/room/jain-unity-cup",
     duration: DURATION,
     steps: [
         { at: 0, title: "Start the auction as host", detail: "Open the live auction room from the Auction section and tap Start Auction as Host." },

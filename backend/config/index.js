@@ -10,7 +10,7 @@ module.exports = {
     // login.
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
     // Where to send the browser back to after Google's redirect-mode sign-in.
-    appUrl: (process.env.APP_URL || 'https://cricbid.online').replace(/\/$/, ''),
+    appUrl: (process.env.APP_URL || 'https://cric-bid.com').replace(/\/$/, ''),
     /**
      * Which devices use redirect-mode Google sign-in instead of the popup.
      *

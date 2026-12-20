@@ -16,7 +16,7 @@ import { clearSession, jsonAuthHeaders, storeSession, takeGoogleRedirectState } 
  * What to say for each sign-in failure code. The redirect callback reports
  * failures as `?error=<CODE>` and only codes are ever rendered from the URL:
  * the page used to print whatever text the link carried, so anyone could send
- * a cricbid.online/login link with their own words ("call this number…") on it.
+ * a cric-bid.com/login link with their own words ("call this number…") on it.
  */
 const SIGN_IN_ERRORS: Record<string, string> = {
   CSRF: "That sign-in could not be verified. Please try again.",

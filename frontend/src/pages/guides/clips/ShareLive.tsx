@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
  *   overlay:layout_change, but no frontend screen emits it today.
  */
 
-const ROOM = "cricbid.online/auction/room/jain-unity-cup";
-const HUD_URL = "https://cricbid.online/overlay/jain-unity-cup/camera-hud";
+const ROOM = "cric-bid.com/auction/room/jain-unity-cup";
+const HUD_URL = "https://cric-bid.com/overlay/jain-unity-cup/camera-hud";
 const leader = TEAMS[0];
 
 const Box = ({ x, y, w, h, show, r = "rounded-xl" }: { x: number; y: number; w: number; h: number; show: boolean; r?: string }) => (
@@ -252,7 +252,7 @@ const guide: GuideDefinition = {
     summary: "Send the room link so people watch on their phones, then add CricBid's Camera HUD or Fullscreen overlay to OBS and stream the auction to YouTube.",
     group: "Auction night",
     audience: "Organiser",
-    url: "cricbid.online/auction",
+    url: "cric-bid.com/auction",
     duration: 46000,
     steps: [
         { at: 0, title: "Open Live Auctions", detail: "Every running auction is listed with its live viewer count." },
