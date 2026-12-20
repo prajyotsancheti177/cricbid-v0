@@ -21,7 +21,7 @@ async function createBossUser() {
   try {
     // Connect to MongoDB
     const mongoUri = process.env.MONGO_DB_URI || 'mongodb://127.0.0.1:27017/auctioner';
-    console.log('\n🔌 Connecting to MongoDB...', mongoUri);
+    console.log('\n🔌 Connecting to MongoDB...');
     await mongoose.connect(mongoUri);
     console.log('✅ Connected to MongoDB\n');
 
