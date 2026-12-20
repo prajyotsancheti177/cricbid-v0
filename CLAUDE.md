@@ -19,7 +19,7 @@ refactors. Only open the repo when you need detail neither covers.
 | `frontend/` | Main app: tournaments, workspace, auction room, overlays, player cards, admin | React 18 + Vite + TS, shadcn/ui + Tailwind | 8080 |
 | `scoring/` | Scorer app: tournament picker, matches, points, stats, scorer panel | React 19 + Vite + TS, Tailwind, oxlint | 5173 |
 | `cricbook/` | Venue/court booking app (Venue, Court, Booking) | React 19 + Vite + TS, Tailwind, oxlint | 5174 |
-| `mobile/` | Expo shell — **stub** (`App.tsx` is 20 lines) | React Native / Expo | 8081 |
+| `mobile/` | Android app: activity dashboard + notifications, tournaments, auction room | React Native / Expo SDK 54 | 8081 |
 | `shared/` | `visibility-manifest.json` (read by backend and frontend) | JSON | |
 | `docs/` | Architecture, target design, feature write-ups (see `docs/ARCHITECTURE.md` §9 for which are current) | | |
 | `scripts/` | `deploy-ec2.sh` — older deploy script; **use the `cricbid-deploy` skill instead** | | |
@@ -140,6 +140,21 @@ presetRandomOrder, …), `whatsappConfig`, `playerSheetConfig`.
 - **Site settings / visibility** (`/api/site-settings`, `/api/visibility`).
 - **Telemetry:** `eventService.trackEvent` → `user_event`; `presenceService` live counts;
   `geoService` + `IpGeoCache`.
+- **Activity feed** (`/api/activity`, admin-only): `activityService` shapes the domain
+  events already in `user_event` — `tournament_created`, `team_created`, `player_created`
+  (tagged `public_form` vs manual), `auction_started/ended`, `auction_player_sold`
+  (carries `finalPrice`) — into a feed, and computes auction spend, top sale, team
+  purses and registration counts. Nothing new is instrumented; the events were always
+  written and simply had no reader. `activityBus.publish` is called from
+  `eventService.trackEvent` beside `alertService.onEvent` and fans out to the
+  **`activity` socket room** (default namespace, `sockets/activitySocket.js`), which
+  checks boss/super_user on join. High-volume events are deliberately excluded —
+  `auction_bid_placed` alone was 9,631 rows in 90 days.
+
+  The purse figures also flag **limit breaches**, because the auction enforces neither:
+  `computeMaxBiddableAmount` is advisory and `placeBid` never rejects an over-cap bid,
+  and squad size is unchecked. Both have happened in production (one team 100 Pts over
+  its purse, four teams at 11 players against a limit of 10).
 
 ### Integrations
 
@@ -188,6 +203,46 @@ against a relative `/api` (Vite proxy, see port note). Routes: `/` tournament pi
 `/t/:tid/{matches,points,stats}`, `/match/:matchId/:tab` match centre, `/login`, and the
 protected `/schedule-builder` and `/score/:matchId`. Backs onto `/api/match` and
 `/api/scoring`. Deployed at `scoring.cric-bid.com`.
+
+## Android app (`mobile/`)
+
+Expo SDK 54, React Native 0.81, TypeScript. Built and sideloaded **locally** — there is
+no EAS account and no Firebase project.
+
+- Entry `App.tsx`: bottom tabs (Activity, Tournaments, Live, Account) inside a native
+  stack (tournament/team/player detail, auction room), gated on `AuthProvider`.
+- `src/lib/api.ts` — `post()` and `get()` against `/api`, session token in
+  `x-session-token`, `{ success, message, data }` unwrapped. `API_BASE` defaults to
+  `https://cric-bid.com`; override with `EXPO_PUBLIC_API_URL`.
+- `src/lib/socket.ts` — two sockets: the auction one on `/auction`, and
+  `getActivitySocket()` on the **default** namespace for the `activity` room.
+- `src/lib/notifications.ts` — **local** notifications raised by an
+  `expo-background-task` poll of `/api/activity/feed`, not remote push. Android decides
+  when that runs and the floor is ~15 minutes, so a milestone arrives within about a
+  quarter of an hour rather than instantly. Only milestones and record-beating sales
+  notify; ordinary sales and registrations never do. While the app is open the socket
+  makes all of this moot.
+  Instant push would need FCM — a Firebase project, `google-services.json` and a server
+  key. The server hook already exists (`activityBus.publish`), so only the transport is
+  missing.
+
+**Build and install** (Android SDK at `~/Library/Android/sdk`, Java 17, no Android Studio
+needed):
+
+```bash
+cd mobile && npx expo prebuild --platform android && cd android && ./gradlew assembleRelease
+```
+
+`/android` and `/ios` are gitignored generated folders — `prebuild --clean` is safe.
+Release is signed with the generated debug keystore, which is fine for sideloading and
+not fine for Play.
+
+**Dependency trap:** `@expo/vector-icons` declares `expo-font` as a *peer* (`>=14.0.4`)
+with no hard dependency, so npm auto-installs the newest match — 58.x — which hoists over
+Expo 54's `expo-font@14`. Autolinking then reads a publication block with no `version`
+field and Gradle fails with *"Field 'version' is required ... Publication"*. Keeping
+`expo-font` as an explicit dependency pinned to the SDK's version is what holds the
+dedupe. `expo install --fix` does **not** catch this.
 
 ## Auth — read before touching anything security-adjacent
 

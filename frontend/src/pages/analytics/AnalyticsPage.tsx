@@ -13,8 +13,10 @@ import AuctionsTab from "./tabs/AuctionsTab";
 import ComparisonTab from "./tabs/ComparisonTab";
 import GeoTab from "./tabs/GeoTab";
 import WhatsAppTab from "./tabs/WhatsAppTab";
+import ActivityTab from "./tabs/ActivityTab";
 
 const TABS = [
+    { value: "activity", label: "Activity" },
     { value: "traffic", label: "Traffic" },
     { value: "day-on-day", label: "Day-on-Day" },
     { value: "auctions", label: "Auctions" },
@@ -134,6 +136,12 @@ const AnalyticsPage = () => {
                     </div>
                 ) : (
                     <>
+                        {/* Self-fetching: it is live and must not wait on the
+                            date-range queries the other tabs share. */}
+                        <TabsContent value="activity">
+                            <ActivityTab />
+                        </TabsContent>
+
                         <TabsContent value="traffic">
                             <TrafficTab data={analytics} />
                         </TabsContent>

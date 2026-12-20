@@ -20,7 +20,7 @@ const DEFAULTS: AnalyticsFilters = {
     days: "30",
     granularity: "day",
     deviceType: "all",
-    tab: "traffic",
+    tab: "activity",
 };
 
 export const useAnalyticsFilters = () => {

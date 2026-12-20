@@ -21,6 +21,7 @@ const cricHeroesRouter = require('./cricHeroesRoutes');
 const plannerRouter = require('./plannerRoutes');
 const playerCardRouter = require('./playerCardRoutes');
 const visibilityRouter = require('./visibilityRoutes');
+const activityRouter = require('./activityRoutes');
 
 // Mount routes with their base paths
 router.use("/user", userRouter);
@@ -42,5 +43,6 @@ router.use("/cricheroes", cricHeroesRouter);
 router.use("/planner", plannerRouter);
 router.use("/player-card", playerCardRouter);
 router.use("/visibility", visibilityRouter);
+router.use("/activity", activityRouter);
 
 module.exports = router;

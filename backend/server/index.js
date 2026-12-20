@@ -40,6 +40,13 @@ initAuctionSockets(io);
 const initScoringSockets = require("../sockets/scoringSocket");
 initScoringSockets(io);
 
+// Live site activity for the admin dashboard and the Android app. The room
+// is admin-only and checks that on join; activityBus publishes into it from
+// eventService, which has no req of its own.
+const initActivitySockets = require("../sockets/activitySocket");
+initActivitySockets(io);
+require("../services/activityBus").setIO(io);
+
 // Import and initialize ip_geo_cache TTL cleanup job
 const { runOnce: runGeoCleanupOnce, scheduleGeoCleanup } = require("../jobs/geoCleanup");
 

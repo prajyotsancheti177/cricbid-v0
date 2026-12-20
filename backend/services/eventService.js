@@ -1,6 +1,7 @@
 const prisma = require("../db/prisma");
 const { withPageLabels } = require("../utils/pageLabel");
 const alertService = require("./alertService");
+const activityBus = require("./activityBus");
 
 /**
  * Analytics counts real visitors only. Applied to every read query so bot
@@ -67,6 +68,7 @@ const trackEvent = async (eventData) => {
     })();
 
     alertService.onEvent(created).catch(() => {});
+    activityBus.publish(created);
     return created;
 };
 
