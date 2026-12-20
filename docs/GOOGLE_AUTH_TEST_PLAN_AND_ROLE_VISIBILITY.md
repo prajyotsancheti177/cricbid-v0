@@ -26,7 +26,7 @@ is used on desktop. **Redirect** is used on mobile by default: Google POSTs to
 
 | # | Risk | Severity | Where |
 |---|---|---|---|
-| R1 | **Testing "locally" means testing production.** `backend/.env` points `DATABASE_URL` at the production Supabase DB, and `frontend/.env` points `VITE_API_URL` at `https://cricbid.online`. A local Google sign-in test creates real rows in production. | Blocker for testing | `backend/.env`, `frontend/.env` |
+| R1 | **Testing "locally" means testing production.** `backend/.env` points `DATABASE_URL` at the production Supabase DB, and `frontend/.env` points `VITE_API_URL` at `https://cric-bid.com`. A local Google sign-in test creates real rows in production. | Blocker for testing | `backend/.env`, `frontend/.env` |
 | R2 | **Mobile player sign-in from the registration form is very likely broken.** On phones the button uses redirect mode. Redirect mode always returns to `/login`, never to `/register/:id`, and stores only `cricbid_session_token`. `PlayerProfileModal` reads only `cricbid_player_token`, so the player is sent to `/tournaments`. When they go back, they are asked to sign in again: a loop. | High (most users are players on phones) | `GoogleSignInButton.tsx:132-153`, `Login.tsx:93`, `PlayerProfileModal.tsx:46` |
 | R3 | **In-app browsers (WhatsApp / Instagram / Facebook) are not handled.** Google refuses OAuth in embedded webviews (`403 disallowed_useragent`), and registration links are shared on WhatsApp. Today the user just gets a Google error page. | High (real-world) | `GoogleSignInButton.tsx` |
 | R4 | **super_user can create a `boss`.** `POST /api/user/create` passes `req.body` straight to `createUser`. The permission check runs only `if (createdBy)`, so if `createdBy` is omitted there is no check, and `role: 'boss'` is accepted. | High (privilege escalation, not reachable by `player`) | `userController.js:7`, `userService.js:65-87` |
@@ -64,7 +64,7 @@ is used on desktop. **Redirect** is used on mobile by default: Google POSTs to
 
 | Piece | File | Notes |
 |---|---|---|
-| Config | `backend/config/index.js` | `GOOGLE_CLIENT_ID` (sign-in off when unset), `APP_URL` (default `https://cricbid.online`), `GOOGLE_REDIRECT_MODE` = `mobile` (default) / `true` / `false` |
+| Config | `backend/config/index.js` | `GOOGLE_CLIENT_ID` (sign-in off when unset), `APP_URL` (default `https://cric-bid.com`), `GOOGLE_REDIRECT_MODE` = `mobile` (default) / `true` / `false` |
 | Public config endpoint | `GET /api/player-profile/auth-config` → `playerProfileController.authConfig` | Returns `googleClientId`, `googleEnabled`, `googleRedirectUri` (`${APP_URL}/api/user/google-callback`, or null when mode is `false`), `googleRedirectOn` |
 | Core verify + find/link/create | `userService.loginWithGoogle` (`userService.js:213`) | `OAuth2Client.verifyIdToken` (signature, `aud`, `iss`, `exp`, ±300 s skew), requires `email_verified === true`, looks up by `googleSub`, then by lowercased email, then creates |
 | Popup endpoint (admin login page) | `POST /api/user/google-login` | Returns serialized user + `sessionToken` |
@@ -125,7 +125,7 @@ mode always ends on `/login`. That is the root of R2.
 ### 2.1 Why "local" is not safe as configured
 
 - `backend/.env` → `DATABASE_URL` = production Supabase pooler. Every local sign-in writes to prod.
-- `frontend/.env` → `VITE_API_URL=https://cricbid.online`. The local UI talks to the **prod API**.
+- `frontend/.env` → `VITE_API_URL=https://cric-bid.com`. The local UI talks to the **prod API**.
 - `backend/.env` has no `APP_URL`, so redirect mode defaults to the **production** callback URL.
 - `MONGO_DB_URI` is also connected at boot (`db/index.js`), probably production Mongo too.
 
@@ -169,8 +169,8 @@ origin added to the dev client, or a staging host.
 - Only read-only probes on prod (see the `cricbid` skill's `references/production.md`).
   Clean up test rows with the ship → dry-run → `--confirm` pattern, after a snapshot.
 - Production Google client checklist (Cloud Console, verify by eye):
-  - JS origins include `https://cricbid.online` (and `https://www.cricbid.online` if served).
-  - Redirect URIs include `https://cricbid.online/api/user/google-callback`.
+  - JS origins include `https://cric-bid.com` (and `https://www.cric-bid.com` if served).
+  - Redirect URIs include `https://cric-bid.com/api/user/google-callback`.
   - Consent screen is **In production**, not Testing. In Testing, only listed test users can sign in.
 - `timedatectl` on the EC2 box should show `System clock synchronized: yes` (case L1).
 
@@ -213,7 +213,7 @@ config or browser, so must be observed.
 | A3 | Wrong client ID (another project's) | Set a valid-looking but different ID | GIS error `invalid_client` / origin mismatch; `error_callback` message shown | L | ⚠️ |
 | A4 | Origin not registered | Serve frontend on an unlisted port | Google shows "origin not allowed"; app shows the generic error | L | ⚠️ |
 | A5 | Redirect URI not registered | `GOOGLE_REDIRECT_MODE=true`, URI absent from the client | Google `redirect_uri_mismatch` page; user stuck on Google | L/P | ⚠️ this is why `mobile` must not be on without registration |
-| A6 | `APP_URL` wrong / trailing slash | Set `APP_URL=https://cricbid.online/` | Trailing slash stripped; callback URL correct | L | ✅ |
+| A6 | `APP_URL` wrong / trailing slash | Set `APP_URL=https://cric-bid.com/` | Trailing slash stripped; callback URL correct | L | ✅ |
 | A7 | Consent screen in "Testing" | Sign in with an account not on the test-user list | "Access blocked" from Google | P (console) | ⚠️ must be "In production" |
 | A8 | GIS script blocked (ad-blocker, network) | Block `accounts.google.com/gsi/client` | `error` "Could not load Google sign-in"; password form still usable | L | ✅ |
 

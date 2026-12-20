@@ -36,7 +36,7 @@ or run the backend with `PORT=3001` when developing them.
 ## Local development is wired to production — read this first
 
 `backend/.env` `DATABASE_URL` points at the **production** database, and `frontend/.env`
-`VITE_API_URL` is `https://cricbid.online`. Running the local backend or frontend as-is reads
+`VITE_API_URL` is `https://cric-bid.com`. Running the local backend or frontend as-is reads
 and writes production. For experiments use the isolated local databases (`cricbid_test`,
 `cricbid_auth_test` on local Postgres) via the `backend-authtest` launch config, which
 overrides the env (dotenv and Vite do not override variables already set in the shell).
@@ -159,7 +159,7 @@ presetRandomOrder, …), `whatsappConfig`, `playerSheetConfig`.
 
 - `src/App.tsx` is the route map — read it first for any UI question. Routes are lazy-split.
 - Alias `@/` → `frontend/src`.
-- API base: `src/config/apiConfig.ts` → `VITE_API_URL`, defaulting to `https://cricbid.online`.
+- API base: `src/config/apiConfig.ts` → `VITE_API_URL`, defaulting to `https://cric-bid.com`.
 - Socket: `src/lib/socket.ts` singleton connecting to `${baseUrl}/auction`, sending the session
   token in `auth.token`. Hooks: `useAuctionSocket.ts`, `useOverlaySocket.ts`.
 - Auth client: `src/lib/auth.ts` (localStorage keys `cricbid_session_token`,
@@ -187,7 +187,7 @@ Independent from `frontend/` — React 19, Vite, oxlint, plain `fetch` in `src/l
 against a relative `/api` (Vite proxy, see port note). Routes: `/` tournament picker,
 `/t/:tid/{matches,points,stats}`, `/match/:matchId/:tab` match centre, `/login`, and the
 protected `/schedule-builder` and `/score/:matchId`. Backs onto `/api/match` and
-`/api/scoring`. Deployed at `scoring.cricbid.online`.
+`/api/scoring`. Deployed at `scoring.cric-bid.com`.
 
 ## Auth — read before touching anything security-adjacent
 
@@ -279,6 +279,27 @@ define (it has `start:dev`), so use the command above or the `backend` launch co
 
 ## Production — verified on the box 2026-08-02
 
+### The domain moved on 2026-12-20
+
+The site is **`cric-bid.com`** now. `cricbid.online` was not expiring (it runs to
+2027-12-16) — the move was for renewal cost.
+
+Both hostnames currently serve the same build. `cricbid.online` has **not** been
+switched to a 301 yet, and must not be until `https://cric-bid.com` is added to
+the OAuth client's Authorised JavaScript origins in Google Cloud Console.
+Redirecting first would land every visitor on an origin Google refuses, and
+Google sign-in is how most player accounts get in.
+
+Keep `cricbid.online` renewed regardless. It carries the search ranking and
+every link already handed out — saved OBS browser sources, WhatsApp template
+buttons, share codes. The 301 is what makes those keep working, and a 301 needs
+the domain alive.
+
+nginx: `sites-enabled/cric-bid` and `sites-enabled/scoring-cric-bid` are
+symlinks; the older `sites-enabled/cricBid` is a **real file**, so editing
+`sites-available/cricBid` changes nothing live.
+
+
 **There are multiple checkouts on the EC2 server. Only one is live.** Getting this
 wrong means deploying to a directory nobody is serving, or restarting the wrong app.
 
@@ -296,8 +317,8 @@ Host: `ubuntu@ec2-13-234-118-199.ap-south-1.compute.amazonaws.com`
 nginx serves the built assets directly out of the live repo — there is no separate
 web root, so a rebuild is all that's needed:
 
-- `cricbid.online` → `cricbid-v0-sql/frontend/dist`
-- `scoring.cricbid.online` → `cricbid-v0-sql/scoring/dist` — **the scoring app is
+- `cric-bid.com` → `cricbid-v0-sql/frontend/dist`
+- `scoring.cric-bid.com` → `cricbid-v0-sql/scoring/dist` — **the scoring app is
   deployed too.** It is not in the npm workspace, so it needs its own
   `npm install && npm run build`; easy to forget.
 - `/api` and `/socket.io/` → `localhost:3002`

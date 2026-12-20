@@ -11,7 +11,7 @@
   {"query": "i need a bulk delete option in the player sheet with a confirm step", "should_trigger": true, "note": "feature work in a known file"},
 
   {"query": "deploy the current branch to production", "should_trigger": false, "note": "near-miss: cricbid-deploy owns running a deploy"},
-  {"query": "push this and make it live on cricbid.online", "should_trigger": false, "note": "near-miss: same, cricbid-deploy"},
+  {"query": "push this and make it live on cric-bid.com", "should_trigger": false, "note": "near-miss: same, cricbid-deploy"},
   {"query": "whats the difference between prisma migrate dev and migrate deploy", "should_trigger": false, "note": "near-miss: general prisma, not this codebase"},
   {"query": "how do i hide the up down arrows on a number input in css", "should_trigger": false, "note": "near-miss: we did this here, but the question is generic css"},
   {"query": "explain how google sheets api service account auth works", "should_trigger": false, "note": "near-miss: general API question"},

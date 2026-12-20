@@ -53,7 +53,7 @@ All the best for the upcoming matches. View the full results at the link below.
 **Button:** Call To Action → Visit Website
 - Button text: `View Results`
 - URL type: Dynamic
-- URL: `https://cricbid.online/tournament/{{1}}`
+- URL: `https://cric-bid.com/tournament/{{1}}`
 
 ---
 
@@ -92,7 +92,7 @@ All the best for the tournament! 🎉
 **Button:** Call To Action → Visit Website
 - Button text: `View Squad`
 - URL type: Dynamic
-- URL: `https://cricbid.online/tournament/{{1}}`
+- URL: `https://cric-bid.com/tournament/{{1}}`
 
 ---
 

@@ -14,8 +14,8 @@ Diagrams are Mermaid (render on GitHub and in most Markdown viewers).
 ```mermaid
 flowchart LR
   subgraph Clients
-    W[cricbid.online<br/>frontend/ React 18]
-    S[scoring.cricbid.online<br/>scoring/ React 19]
+    W[cric-bid.com<br/>frontend/ React 18]
+    S[scoring.cric-bid.com<br/>scoring/ React 19]
     B[cricbook/ React 19<br/>venue booking]
     O[OBS browser sources<br/>/overlay/:id/*]
   end
@@ -302,7 +302,7 @@ sequenceDiagram
   EC2->>EC2: build frontend (+ scoring if changed)
   EC2->>PM: pm2 restart server-sql --update-env
   PM->>PM: boot → restoreFromDatabase()
-  Mac->>EC2: curl cricbid.online, check bundle strings
+  Mac->>EC2: curl cric-bid.com, check bundle strings
 ```
 
 The skill is the runbook (`.claude/skills/cricbid-deploy/SKILL.md`), including rollback.

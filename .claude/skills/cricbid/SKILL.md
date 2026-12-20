@@ -1,6 +1,6 @@
 ---
 name: cricbid
-description: Working context for the CricBid cricket auction platform in this repo — the codebase map, how production actually behaves, and the traps that have already cost hours of debugging. Use it for any work on this repo or on cricbid.online: players, teams, tournaments, the live auction room, the player sheet, registration forms, Google Sheets export, analytics, OBS overlays; anything in them that looks broken or behaves surprisingly; any question about the production database; and especially before exploring the codebase or querying production just to orient yourself, since reading this is cheaper and already correct. To actually run a deploy use the cricbid-deploy skill instead; this one covers everything around one, including data migrations and changing production data safely.
+description: Working context for the CricBid cricket auction platform in this repo — the codebase map, how production actually behaves, and the traps that have already cost hours of debugging. Use it for any work on this repo or on cric-bid.com: players, teams, tournaments, the live auction room, the player sheet, registration forms, Google Sheets export, analytics, OBS overlays; anything in them that looks broken or behaves surprisingly; any question about the production database; and especially before exploring the codebase or querying production just to orient yourself, since reading this is cheaper and already correct. To actually run a deploy use the cricbid-deploy skill instead; this one covers everything around one, including data migrations and changing production data safely.
 ---
 
 # CricBid
@@ -21,7 +21,7 @@ specific ways this codebase has surprised people.
 | Repo | `~/Projects/Cricbid`, branch **`sql-migration`** (not `main` — main is far behind) |
 | Backend | `backend/` — Node CJS, Express 5, Prisma/Postgres, Socket.io. Port 3002 in prod |
 | Frontend | `frontend/` — React 18 + Vite + TS, shadcn/ui + Tailwind |
-| Live site | **cricbid.online**, nginx serves `frontend/dist` straight out of the deployed repo |
+| Live site | **cric-bid.com**, nginx serves `frontend/dist` straight out of the deployed repo |
 | Scale | ~15 tournaments, ~2,500 players, real auctions running on it |
 
 Backend layering is strict: `routes/ → controller/ → services/ → db/prisma.js`.

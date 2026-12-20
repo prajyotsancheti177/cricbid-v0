@@ -1,6 +1,6 @@
 ---
 name: cricbid-deploy
-description: Push local CricBid commits to GitHub, then sync them to the production EC2 server and restart PM2 so changes are live on cricbid.online. Use when the user says "deploy", "cricbid deploy", "push and deploy", "ship this", "update the server", or "make it live".
+description: Push local CricBid commits to GitHub, then sync them to the production EC2 server and restart PM2 so changes are live on cric-bid.com. Use when the user says "deploy", "cricbid deploy", "push and deploy", "ship this", "update the server", or "make it live".
 ---
 
 # CricBid deploy
@@ -31,8 +31,8 @@ Every ssh call: `ssh -i "$SSH_KEY" "$SSH_HOST"`.
 
 - **The live site is `cricbid-v0-sql` on branch `sql-migration`.** Not `main`.
 - nginx serves the built assets straight from the repo — no separate web root:
-  - `cricbid.online` → `$REMOTE_DIR/frontend/dist`
-  - `scoring.cricbid.online` → `$REMOTE_DIR/scoring/dist` — **the scoring app is
+  - `cric-bid.com` → `$REMOTE_DIR/frontend/dist`
+  - `scoring.cric-bid.com` → `$REMOTE_DIR/scoring/dist` — **the scoring app is
     deployed**, so it must be rebuilt when `scoring/` changes.
 - `/api` and `/socket.io/` proxy to `localhost:3002`.
 - **`~/cricBid/cricbid-v0` + pm2 app `server` are the legacy Mongo deployment.**
@@ -157,15 +157,15 @@ intended here" gates. Everything else proceeds unattended.
    - `pm2 list` → `server-sql` is `online` with a fresh (seconds-old) uptime.
    - `pm2 logs server-sql --lines 30 --nostream` → no boot errors; expect
      "Server listening on port 3002" and "DB connected successfully."
-   - `curl -s -o /dev/null -w '%{http_code}' https://cricbid.online/` → 200.
-   - If `scoring/` was rebuilt, also curl `https://scoring.cricbid.online/`.
+   - `curl -s -o /dev/null -w '%{http_code}' https://cric-bid.com/` → 200.
+   - If `scoring/` was rebuilt, also curl `https://scoring.cric-bid.com/`.
    - **Prove the change is actually in the served bundle** — a 200 only means
      nginx is serving *something*. Pick a string the change added or removed,
      then grep the live JS for it:
 
      ```bash
-     BUNDLE=$(curl -s https://cricbid.online/ | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
-     curl -s "https://cricbid.online$BUNDLE" | grep -c "<string you expect gone/present>"
+     BUNDLE=$(curl -s https://cric-bid.com/ | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+     curl -s "https://cric-bid.com$BUNDLE" | grep -c "<string you expect gone/present>"
      ```
 
      Also grep a string that should still be there, so a failed build that served

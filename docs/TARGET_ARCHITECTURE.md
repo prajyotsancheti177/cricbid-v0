@@ -121,7 +121,7 @@ release.
 
 | # | Step | Verify |
 |---|---|---|
-| 4.1 | CORS allow-list (`cricbid.online`, `scoring.`, `cricbook` host, localhost in dev) for REST and Socket.io; lower JSON limit to what uploads need | OBS overlays and all three apps still connect |
+| 4.1 | CORS allow-list (`cric-bid.com`, `scoring.`, `cricbook` host, localhost in dev) for REST and Socket.io; lower JSON limit to what uploads need | OBS overlays and all three apps still connect |
 | 4.2 | Close auth test-plan items R2, R4, R5, R7 | Auth harness cases pass |
 | 4.3 | Hash session tokens at rest (store SHA-256, compare on lookup); one-time re-login or dual-read window | Existing sessions keep working through the window |
 | 4.4 | `touranmentId` → `tournamentId`: add column + dual-write, API returns both, frontend switches, then stop writing old, then drop. Five deploys over weeks | Each step deploys independently; old clients keep working until the last step |
