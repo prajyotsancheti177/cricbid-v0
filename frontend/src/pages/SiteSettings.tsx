@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import apiConfig from "@/config/apiConfig";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { jsonAuthHeaders } from "@/lib/auth";
+import { AuctionRoomConfigCard } from "@/components/site-settings/AuctionRoomConfigCard";
 
 const getUser = () => {
   try { return JSON.parse(localStorage.getItem("user") || "null"); } catch { return null; }
@@ -105,6 +106,9 @@ const SiteSettingsPage = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Boss only: the API refuses any other role, this just hides the card. */}
+      {getUser()?.role === "boss" && <AuctionRoomConfigCard />}
 
       <Link to="/site-settings/visibility" className="block mt-4">
         <Card className="hover:border-primary/50 transition-colors">

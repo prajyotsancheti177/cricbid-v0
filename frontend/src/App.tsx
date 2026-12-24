@@ -38,7 +38,9 @@ import Home from "./pages/Home";
  * Suspense fallback to destroy.
  */
 const GuideVideosPage = lazy(() => import("./pages/guides/GuideVideosPage"));
-const Auction = lazy(() => import("./pages/Auction"));
+// The room a tournament gets (classic or broadcast) is chosen by the boss; the
+// switch resolves it and lazy-loads only that room.
+const AuctionRoomSwitch = lazy(() => import("./pages/AuctionRoomSwitch"));
 const LiveAuctionLobby = lazy(() => import("./pages/LiveAuctionLobby"));
 const Teams = lazy(() => import("./pages/Teams"));
 const TeamDetail = lazy(() => import("./pages/TeamDetail"));
@@ -69,10 +71,10 @@ const AssistantRequests = lazy(() => import("./pages/AssistantRequests"));
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const CameraHudOverlay = lazy(() => import("./pages/overlays/CameraHudOverlay"));
-const FullscreenOverlay = lazy(() => import("./pages/overlays/FullscreenOverlay"));
 const SplitScreenOverlay = lazy(() => import("./pages/overlays/SplitScreenOverlay"));
 const CountdownOverlay = lazy(() => import("./pages/overlays/CountdownOverlay"));
-const BroadcastOverlay = lazy(() => import("./pages/overlays/BroadcastOverlay"));
+// Fullscreen and strip follow the tournament's room choice (classic or broadcast).
+const OverlayLookSwitch = lazy(() => import("./pages/OverlayLookSwitch"));
 const OwnerPlanner = lazy(() => import("./pages/OwnerPlanner"));
 const PlannerLinks = lazy(() => import("./pages/PlannerLinks"));
 const PlayerCard = lazy(() => import("./pages/PlayerCard"));
@@ -251,12 +253,12 @@ const App = () => (
 
             {/* Overlay Routes — No Navbar, standalone for OBS Browser Source */}
             <Route path="/overlay/:tournamentId/camera-hud" element={<CameraHudOverlay />} />
-            <Route path="/overlay/:tournamentId/fullscreen" element={<FullscreenOverlay />} />
+            <Route path="/overlay/:tournamentId/fullscreen" element={<OverlayLookSwitch layout="fullscreen" />} />
             <Route path="/overlay/:tournamentId/split-screen" element={<SplitScreenOverlay />} />
             {/* Pre-show holding card: "Auction is starting in MM:SS" */}
             <Route path="/overlay/:tournamentId/countdown" element={<CountdownOverlay />} />
             {/* Television-style bottom strip, for a full-bleed camera feed */}
-            <Route path="/overlay/:tournamentId/broadcast" element={<BroadcastOverlay />} />
+            <Route path="/overlay/:tournamentId/broadcast" element={<OverlayLookSwitch layout="strip" />} />
 
             {/* Shareable player card — public by design, opened from the sold
                 WhatsApp message. /c/ is the short form printed on the image;
@@ -337,7 +339,7 @@ const App = () => (
 
               {/* Public Auction Routes */}
               <Route path="/auction" element={<LiveAuctionLobby />} />
-              <Route path="/auction/room/:tournamentId" element={<Auction />} />
+              <Route path="/auction/room/:tournamentId" element={<AuctionRoomSwitch />} />
               <Route
                 path="/users"
                 element={

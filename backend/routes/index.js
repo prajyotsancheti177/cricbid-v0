@@ -22,6 +22,7 @@ const plannerRouter = require('./plannerRoutes');
 const playerCardRouter = require('./playerCardRoutes');
 const visibilityRouter = require('./visibilityRoutes');
 const activityRouter = require('./activityRoutes');
+const auctionRoomConfigRouter = require('./auctionRoomConfigRoutes');
 
 // Mount routes with their base paths
 router.use("/user", userRouter);
@@ -44,5 +45,6 @@ router.use("/planner", plannerRouter);
 router.use("/player-card", playerCardRouter);
 router.use("/visibility", visibilityRouter);
 router.use("/activity", activityRouter);
+router.use("/auction-room-config", auctionRoomConfigRouter);
 
 module.exports = router;
