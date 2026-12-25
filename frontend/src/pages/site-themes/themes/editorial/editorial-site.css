@@ -1,0 +1,224 @@
+/* Editorial site pages. Builds on the auction room's editorial.css (scoped
+   .th-editorial); everything here is scoped .th-editorial.st-ed. */
+
+.th-editorial.st-ed {
+  /* Small text on paper: 0.68 ink clears 4.5:1 (0.56 does not). */
+  --st-mute: rgba(13, 13, 13, 0.68);
+  --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-x: clip;
+}
+
+.st-ed ::selection {
+  background: var(--ed-accent);
+  color: var(--ed-ink);
+}
+
+.st-ed .st-mute {
+  color: var(--st-mute);
+}
+
+.st-ed button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.st-ed :focus-visible {
+  outline: 3px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+/* ── Photo: duotone frame sized from its own width ───────────────────── */
+.st-ed .ed-duo {
+  container-type: inline-size;
+  height: 100%;
+  width: 100%;
+}
+.st-ed .st-initials {
+  font-size: 54cqw;
+  font-weight: 900;
+  font-stretch: 74%;
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  color: var(--ed-ink);
+  opacity: 1;
+  padding: 7%;
+}
+
+/* ── Masthead nav ────────────────────────────────────────────────────── */
+.st-ed .st-navlink {
+  position: relative;
+}
+.st-ed .st-navlink .st-u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ed-ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s var(--st-ease);
+}
+.st-ed .st-navlink:hover .st-u {
+  transform: scaleX(1);
+}
+.st-ed .st-navlink[aria-current="page"] .st-u {
+  transform: scaleX(1);
+  background: var(--ed-accent);
+}
+
+/* ── Hover grammar: an orange rule draws under, an arrow advances ────── */
+.st-ed .st-hoverbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--ed-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.4s var(--st-ease);
+  pointer-events: none;
+}
+.st-ed .st-hover:hover .st-hoverbar,
+.st-ed .st-hover:focus-visible .st-hoverbar {
+  transform: scaleX(1);
+}
+.st-ed .st-arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--st-ease);
+}
+.st-ed .st-hover:hover .st-arrow,
+.st-ed .st-hover:focus-visible .st-arrow {
+  transform: translateX(8px);
+}
+.st-ed .st-shift {
+  transition: transform 0.45s var(--st-ease);
+}
+.st-ed .st-hover:hover .st-shift {
+  transform: translateX(10px);
+}
+.st-ed .st-zoom {
+  transition: transform 0.7s var(--st-ease);
+}
+.st-ed .st-hover:hover .st-zoom {
+  transform: scale(1.045);
+}
+
+/* ── Fill grammar: ink rises from the bottom (the auction's leading tile) ─ */
+.st-ed .st-fillable {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.25s ease;
+}
+.st-ed .st-fillable > .st-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ed-ink);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.38s var(--st-ease);
+  pointer-events: none;
+}
+.st-ed .st-fillable:hover,
+.st-ed .st-fillable:focus-visible,
+.st-ed .st-fillable.is-on {
+  color: var(--ed-paper);
+  --st-mute: rgba(242, 239, 233, 0.72);
+  --ed-hair: rgba(242, 239, 233, 0.24);
+}
+.st-ed .st-fillable:hover > .st-fill,
+.st-ed .st-fillable:focus-visible > .st-fill,
+.st-ed .st-fillable.is-on > .st-fill {
+  transform: scaleY(1);
+}
+/* The accent variant: fills orange, text stays ink. */
+.st-ed .st-fillable.st-fill-accent > .st-fill {
+  background: var(--ed-accent);
+}
+.st-ed .st-fillable.st-fill-accent:hover,
+.st-ed .st-fillable.st-fill-accent:focus-visible {
+  color: var(--ed-ink);
+  --st-mute: rgba(13, 13, 13, 0.8);
+}
+
+/* ── Inputs ──────────────────────────────────────────────────────────── */
+.st-ed .st-input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid var(--ed-ink);
+  border-radius: 0;
+  padding: 6px 0 8px;
+  color: var(--ed-ink);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.st-ed .st-input::placeholder {
+  color: rgba(13, 13, 13, 0.4);
+}
+.st-ed .st-input:focus,
+.st-ed .st-input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--ed-accent);
+}
+.st-ed .st-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ── Bars ────────────────────────────────────────────────────────────── */
+.st-ed .st-bar {
+  position: relative;
+  overflow: hidden;
+  background: var(--ed-hair);
+}
+.st-ed .st-bar > i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 0 50%;
+}
+
+/* Unsold: a rule struck through the surname. */
+.st-ed .st-strike {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  top: 46%;
+  height: max(3px, 0.08em);
+  background: var(--ed-ink);
+  pointer-events: none;
+}
+
+/* Squad cells: one per slot. */
+.st-ed .st-cells {
+  display: grid;
+  gap: 3px;
+}
+.st-ed .st-cells > i {
+  display: block;
+  height: 100%;
+  border: 1.5px solid currentColor;
+  opacity: 0.3;
+}
+.st-ed .st-cells > i.on {
+  background: currentColor;
+  opacity: 1;
+}
+
+.st-ed .st-panel::-webkit-scrollbar {
+  width: 8px;
+}
+.st-ed .st-panel::-webkit-scrollbar-thumb {
+  background: var(--ed-hair);
+}
+
+.st-ed .st-tabs {
+  scrollbar-width: none;
+}
+.st-ed .st-tabs::-webkit-scrollbar {
+  display: none;
+}

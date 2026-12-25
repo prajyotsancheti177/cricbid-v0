@@ -22,9 +22,14 @@ const ThemeGallery = () => (
             bids, a SOLD and an UNSOLD. The original Classic room is unchanged and stays available.
           </p>
         </div>
-        <Link to="/site-settings" className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/10">
-          Assign on Site Settings →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/site-themes" className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+            Page themes →
+          </Link>
+          <Link to="/site-settings" className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+            Assign on Site Settings →
+          </Link>
+        </div>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

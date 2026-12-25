@@ -1,0 +1,343 @@
+/*
+ * Aurora site pages. Builds on the auction room's aurora.css (imported by
+ * ui.tsx): the sky, .aur-glass, .aur-chip, .aur-eyebrow, .aur-bar and the
+ * fonts come from there. Everything added here is scoped under .th-aurora.aus
+ * and keyframes are prefixed aurorasite- because all themes share a document.
+ */
+
+.th-aurora.aus {
+  --aur-ink-2: rgba(226, 232, 255, 0.74);
+  --aur-ink-3: rgba(226, 232, 255, 0.6);
+  position: relative;
+  min-height: 100vh;
+  background: #04060d;
+  overflow-x: clip;
+}
+
+.th-aurora.aus .aus-ink2 {
+  color: var(--aur-ink-2);
+}
+
+.th-aurora.aus .aus-ink3 {
+  color: var(--aur-ink-3);
+}
+
+.th-aurora.aus ::selection {
+  background: rgba(var(--aur-teal), 0.35);
+}
+
+/* Focus: a soft teal halo, never the browser default. */
+.th-aurora.aus button:focus-visible,
+.th-aurora.aus input:focus-visible {
+  outline: 2px solid rgba(var(--aur-teal), 0.85);
+  outline-offset: 3px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+.th-aurora.aus .aus-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--aur-ink-2);
+  transition: color 0.5s, background-color 0.5s;
+  white-space: nowrap;
+}
+
+.th-aurora.aus .aus-nav-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.th-aurora.aus .aus-nav-btn[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.th-aurora.aus .aus-nav-btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: rgb(var(--aur-teal));
+  box-shadow: 0 0 10px rgba(var(--aur-teal), 0.9);
+}
+
+@media (max-width: 420px) {
+  .th-aurora.aus .aus-nav-btn {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+/* ── Cards (no backdrop filter: there are dozens of them) ───────────── */
+
+.th-aurora.aus .aus-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.022) 72%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 30px 60px -38px rgba(0, 0, 0, 0.85);
+  color: inherit;
+  text-align: left;
+  transition:
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.7s,
+    box-shadow 0.7s;
+}
+
+.th-aurora.aus .aus-card-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(var(--c, var(--aur-teal)), 0.2), transparent 70%);
+}
+
+@media (hover: hover) {
+  .th-aurora.aus button.aus-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(var(--c, var(--aur-teal)), 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 40px 80px -40px rgba(var(--c, var(--aur-teal)), 0.55);
+  }
+
+  .th-aurora.aus button.aus-card:hover .aus-card-glow {
+    opacity: 1;
+  }
+
+  .th-aurora.aus button.aus-card:hover .aus-zoom {
+    transform: scale(1.045);
+  }
+}
+
+.th-aurora.aus button.aus-card:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+.th-aurora.aus .aus-zoom {
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The denser panel for the player sheet, over the page content. */
+.th-aurora.aus .aus-sheet {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(160deg, rgba(24, 30, 58, 0.86) 0%, rgba(10, 14, 30, 0.9) 55%, rgba(16, 20, 42, 0.9) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 40px 120px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* Small frosted label over a photo. */
+.th-aurora.aus .aus-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 9, 20, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #eef2ff;
+  white-space: nowrap;
+}
+
+/* ── Controls ────────────────────────────────────────────────────────── */
+
+.th-aurora.aus .aus-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(4, 7, 18, 0.45);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+
+.th-aurora.aus .aus-field:focus-within {
+  border-color: rgba(var(--aur-teal), 0.6);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(var(--aur-teal), 0.12);
+}
+
+.th-aurora.aus .aus-field input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  color: #fff;
+}
+
+.th-aurora.aus .aus-field input:focus-visible {
+  outline: none;
+}
+
+.th-aurora.aus .aus-field input::placeholder {
+  color: var(--aur-ink-3);
+}
+
+.th-aurora.aus .aus-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(4, 7, 18, 0.4);
+}
+
+.th-aurora.aus .aus-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aur-ink-2);
+  white-space: nowrap;
+  transition: color 0.5s, background-color 0.5s, box-shadow 0.5s;
+}
+
+.th-aurora.aus .aus-seg-btn:hover {
+  color: #fff;
+}
+
+.th-aurora.aus .aus-seg-btn[aria-pressed="true"] {
+  color: #fff;
+  background: linear-gradient(150deg, rgba(var(--aur-teal), 0.26), rgba(var(--aur-violet), 0.24));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.th-aurora.aus .aus-seg-btn .aus-count {
+  font-family: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--aur-ink-3);
+}
+
+.th-aurora.aus .aus-seg-btn[aria-pressed="true"] .aus-count {
+  color: #ccfbf1;
+}
+
+/* Primary action: a luminous aurora edge on dark glass. */
+.th-aurora.aus .aus-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  white-space: nowrap;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s, background-color 0.6s;
+}
+
+.th-aurora.aus .aus-btn-primary {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(20, 28, 56, 0.96), rgba(9, 12, 28, 0.96)) padding-box,
+    linear-gradient(120deg, rgb(var(--aur-teal)), rgb(var(--aur-violet)) 55%, rgb(var(--aur-rose))) border-box;
+  box-shadow: 0 10px 40px -12px rgba(var(--aur-teal), 0.55);
+}
+
+.th-aurora.aus .aus-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.th-aurora.aus .aus-btn .aus-arrow {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .th-aurora.aus .aus-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .th-aurora.aus .aus-btn-primary:hover {
+    box-shadow: 0 16px 50px -12px rgba(var(--aur-teal), 0.75);
+  }
+
+  .th-aurora.aus .aus-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .th-aurora.aus .aus-btn:hover .aus-arrow,
+  .th-aurora.aus button:hover > .aus-cta .aus-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.th-aurora.aus .aus-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--aur-ink-2);
+  transition: color 0.5s;
+}
+
+.th-aurora.aus .aus-link:hover {
+  color: #fff;
+}
+
+.th-aurora.aus .aus-link .aus-arrow {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.th-aurora.aus .aus-link:hover .aus-arrow-l {
+  transform: translateX(-4px);
+}
+
+.th-aurora.aus .aus-link:hover .aus-arrow-r {
+  transform: translateX(4px);
+}
+
+.th-aurora.aus .aus-float {
+  animation: aurorasite-float 9s ease-in-out infinite;
+}
+
+@keyframes aurorasite-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}

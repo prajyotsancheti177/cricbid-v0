@@ -1,0 +1,1110 @@
+import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import type { Player } from "@/types/auction";
+import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
+import { Emblem, posOf, tierOf, tierVars, type Tier } from "../../../auction-themes/themes/cardpack/Card";
+import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
+import { STATE_LABEL, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import "./cardpack-site.css";
+
+/**
+ * CARD PACK — the public pages as a trading-card collection.
+ *
+ * Velvet stage, spotlight and the auction room's rarity tiers (Icon =
+ * Legendary gold, A = Epic purple, B = Rare blue, C = Common silver).
+ * Tournaments are sealed booster packs (the live one glows gold under spinning
+ * rays), players are foil trading cards that flip in from their backs and
+ * tilt under the pointer, teams are ring binders whose pockets fill as the
+ * squad grows, and a player's details open as a pulled card with a SOLD stamp
+ * in the buyer's colour.
+ */
+
+const FONTS = ["Teko:wght@400;500;600;700", "Barlow+Condensed:wght@500;600;700;800", "Barlow:wght@400;500;600;700"];
+const EASE_OUT: [number, number, number, number] = [0.2, 0.8, 0.2, 1];
+const EASE_FLIP: [number, number, number, number] = [0.3, 1.35, 0.45, 1];
+
+const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+const inkOn = (hex: string) => {
+  const [r, g, b] = rgb(hex).split(",").map((v) => parseInt(v, 10) / 255);
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.6 ? "#14061f" : "#ffffff";
+};
+const teamVars = (colour: string): CSSProperties =>
+  ({ "--cp-c": colour, "--cp-c-rgb": rgb(colour), "--cp-c-ink": inkOn(colour) }) as CSSProperties;
+
+const hash = (s: string) => {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+};
+const RATING: Record<Tier["id"], number> = { legendary: 89, epic: 83, rare: 77, common: 70 };
+const ratingOf = (p: SitePlayer, t: Tier) => RATING[t.id] + (hash(p.name) % 5);
+const catLabel = (c: string) => (c.length <= 2 ? `Cat ${c}` : c);
+const catTier = (cat: string, base: number) => tierOf({ playerCategory: cat, basePrice: base } as unknown as Player);
+const nameSize = (name: string) => {
+  const n = name.length;
+  return n <= 12 ? "2.3em" : n <= 16 ? "1.95em" : n <= 20 ? "1.7em" : "1.55em";
+};
+
+const STATUS: Record<TournamentStatus, { label: string; word: string; ray: string }> = {
+  live: { label: "Auction live", word: "Opening", ray: "#f5c451" },
+  upcoming: { label: "Upcoming", word: "Sealed", ray: "#c084fc" },
+  completed: { label: "Completed", word: "Complete", ray: "#cbd5e1" },
+};
+const rayVars = (status: TournamentStatus) => ({ "--cps-ray": rgb(STATUS[status].ray) }) as CSSProperties;
+
+/* ── Small pieces ─────────────────────────────────────────────────────── */
+
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </svg>
+);
+const CloseIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);
+
+const StatusChip = ({ status }: { status: TournamentStatus }) => (
+  <span className={cx("cps-status", `is-${status}`)}>
+    <i className="cps-livedot" aria-hidden />
+    {STATUS[status].label}
+  </span>
+);
+
+const SectionHead = ({ title, note, action }: { title: string; note?: string; action?: ReactNode }) => (
+  <div className="cps-sechead">
+    <h2 className="cps-h2">
+      <i className="cps-gem" aria-hidden />
+      {title}
+    </h2>
+    {note && <span className="cps-secnote">{note}</span>}
+    <span className="cps-secrule" aria-hidden />
+    {action}
+  </div>
+);
+
+const PageTitle = ({ eyebrow, title, sub, motionOn }: { eyebrow: string; title: string; sub?: string; motionOn: boolean }) => (
+  <motion.header
+    className="cps-title"
+    initial={motionOn ? { opacity: 0, y: 18 } : false}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.5, ease: EASE_OUT }}
+  >
+    <div className="cps-eyebrow">{eyebrow}</div>
+    <h1 className="cps-h1">{title}</h1>
+    {sub && <p className="cps-sub">{sub}</p>}
+  </motion.header>
+);
+
+const Plate = ({ items, cols, style }: { items: { k: string; v: ReactNode }[]; cols?: number; style?: CSSProperties }) => (
+  <dl className="cps-plate" style={{ ...style, ...({ "--cols": cols ?? items.length } as CSSProperties) }}>
+    {items.map((it) => (
+      <div key={it.k}>
+        <dt>{it.k}</dt>
+        <dd>{it.v}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const Pts = ({ n, helpers }: { n: number; helpers: SiteHelpers }) => (
+  <>
+    {helpers.formatPts(n)}
+    <small>Pts</small>
+  </>
+);
+
+const Progress = ({ label, value, of, motionOn }: { label: string; value: number; of: number; motionOn: boolean }) => {
+  const p = of > 0 ? Math.min(1, value / of) : 0;
+  return (
+    <div className="cps-prog">
+      <div className="cps-prog-top">
+        <span>{label}</span>
+        <span>
+          <b>{value}</b> / {of}
+        </span>
+      </div>
+      <div className="cps-prog-track" role="img" aria-label={`${value} of ${of}`}>
+        <motion.div
+          className="cps-prog-fill"
+          initial={motionOn ? { scaleX: 0 } : false}
+          animate={{ scaleX: p }}
+          transition={{ delay: 0.3, duration: 0.9, ease: EASE_OUT }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const CatChips = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }) => (
+  <div className="cps-cats">
+    {t.playerCategories.map((c) => {
+      const base = t.categoryBasePrices[c] ?? 0;
+      return (
+        <span key={c} className="cps-cat" style={tierVars(catTier(c, base))}>
+          <i className="cps-gem" aria-hidden />
+          {catLabel(c)}
+          <small>· {helpers.formatPts(base)} Pts</small>
+        </span>
+      );
+    })}
+  </div>
+);
+
+const Crest = ({ team, helpers, size }: { team: SiteTeam; helpers: SiteHelpers; size: number }) => (
+  <span className="cps-crest" style={{ ...teamVars(helpers.teamColour(team)), width: size, height: size, fontSize: size * 0.3 }} aria-hidden>
+    <i className="cps-crest-gem" />
+    <b>{team.short}</b>
+  </span>
+);
+
+const Pockets = ({ n, max, big }: { n: number; max: number; big?: boolean }) => (
+  <div className={cx("cps-pockets", big && "is-big")} role="img" aria-label={`${n} of ${max} squad slots filled`}>
+    {Array.from({ length: max }, (_, i) => (
+      <i key={i} className={i < n ? "is-on" : undefined} />
+    ))}
+  </div>
+);
+
+/* ── Sealed pack ──────────────────────────────────────────────────────── */
+
+const crimp = (() => {
+  const teeth = 16;
+  const top: string[] = [];
+  const bot: string[] = [];
+  for (let i = 0; i <= teeth * 2; i++) {
+    const x = ((i / (teeth * 2)) * 100).toFixed(2);
+    top.push(`${x}% ${i % 2 ? "2.2%" : "0%"}`);
+    bot.unshift(`${x}% ${i % 2 ? "97.8%" : "100%"}`);
+  }
+  return `polygon(${[...top, ...bot].join(",")})`;
+})();
+
+const Pack = ({ t, float }: { t: SiteTournament; float?: boolean }) => (
+  <div className="cps-packbox" aria-hidden>
+    <div className={cx("cps-packfloat", float && "is-float")}>
+      <div className={cx("cps-pack", `is-${t.status}`)} style={{ clipPath: crimp, WebkitClipPath: crimp }}>
+        <div className="cps-pack-crimp is-t" />
+        <div className="cps-pack-crimp is-b" />
+        <div className="cps-pack-swirl" />
+        <Emblem className="cps-pack-emblem" />
+        <div className="cps-pack-band">
+          <span>{STATUS[t.status].word}</span>
+        </div>
+        <div className="cps-pack-name">{t.name}</div>
+        <div className="cps-pack-small">{t.playerCount} cards inside</div>
+        <div className="cps-foil cps-foil-auto">
+          <div className="cps-foil-band" />
+        </div>
+        <div className="cps-gloss" />
+      </div>
+    </div>
+  </div>
+);
+
+const Rays = () => (
+  <>
+    <div className="cps-rays" aria-hidden>
+      <div className="cps-rays-spin" />
+    </div>
+    <div className="cps-floor" aria-hidden />
+  </>
+);
+
+/* ── Trading card ─────────────────────────────────────────────────────── */
+
+const CardBack = () => (
+  <div className="cps-card cps-back">
+    <div className="cps-card-in cps-back-in">
+      <div className="cps-back-lattice" />
+      <div className="cps-back-ring" />
+      <Emblem className="cps-back-emblem" />
+      <div className="cps-back-word">CricBid</div>
+      <div className="cps-gloss" />
+    </div>
+  </div>
+);
+
+const CardFace = ({ p, helpers }: { p: SitePlayer; helpers: SiteHelpers }) => {
+  const tier = tierOf(p);
+  const photo = helpers.photoUrl(p);
+  const sold = p.state === "sold";
+  return (
+    <div className={cx("cps-card", `cps-t-${tier.id}`, p.state === "unsold" && "is-unsold")} style={tierVars(tier)}>
+      <div className="cps-card-in">
+        <div className="cps-card-burst" />
+        <div className="cps-card-pattern" />
+        <div className={cx("cps-cphoto", !photo && "is-empty")}>
+          {!photo && <Emblem className="cps-cphoto-mark" />}
+          <PlayerPhoto player={p} src={photo} masked={false} initialsClassName="cps-initials" />
+        </div>
+        <div className="cps-ratecol" aria-hidden>
+          <b className="cps-rating">{ratingOf(p, tier)}</b>
+          <span className="cps-pos">{posOf(p.skill)}</span>
+          <i className="cps-raterule" />
+          <i className="cps-gem" />
+        </div>
+        <span className="cps-serial">
+          <span className="cps-sr">Serial </span>#{p.auctionSerialNumber}
+        </span>
+        <div className="cps-namebar">
+          <div className="cps-cname" style={{ fontSize: nameSize(p.name) }}>
+            {p.name}
+          </div>
+          <i className="cps-namerule" aria-hidden />
+          <div className="cps-csub">
+            {p.skill} · {catLabel(p.playerCategory)}
+          </div>
+        </div>
+        <div className={cx("cps-band", `is-${p.state}`)} style={sold ? teamVars(helpers.teamColour(p.teamName)) : undefined}>
+          {sold ? (
+            <>
+              <span className="cps-band-k">{p.teamName}</span>
+              <span className="cps-band-v">
+                <b>{helpers.formatPts(p.amtSold ?? 0)}</b> Pts
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="cps-band-k">{STATE_LABEL[p.state]}</span>
+              <span className="cps-band-v">
+                Base <b>{helpers.formatPts(p.basePrice)}</b> Pts
+              </span>
+            </>
+          )}
+        </div>
+        <div className="cps-foil">
+          <div className="cps-foil-band" />
+        </div>
+        <div className="cps-gloss" />
+      </div>
+    </div>
+  );
+};
+
+/** The card starts face-down and flips to its face. */
+const FlipIn = ({ children, motionOn, delay }: { children: ReactNode; motionOn: boolean; delay: number }) => (
+  <div className="cps-flip">
+    <motion.div
+      className="cps-flipper"
+      initial={motionOn ? { rotateY: 180 } : false}
+      animate={{ rotateY: 0 }}
+      transition={{ delay, duration: 0.65, ease: EASE_FLIP }}
+    >
+      <div className="cps-side">{children}</div>
+      <div className="cps-side cps-side-back" aria-hidden>
+        <CardBack />
+      </div>
+    </motion.div>
+  </div>
+);
+
+/** Pointer tilt + foil follow, written straight to CSS variables (no re-render). */
+const tiltHandlers = (on: boolean) =>
+  on
+    ? {
+        onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+          if (e.pointerType !== "mouse") return;
+          const el = e.currentTarget;
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          const y = (e.clientY - r.top) / r.height;
+          el.style.setProperty("--rx", `${((0.5 - y) * 14).toFixed(2)}deg`);
+          el.style.setProperty("--ry", `${((x - 0.5) * 16).toFixed(2)}deg`);
+          el.style.setProperty("--mx", x.toFixed(3));
+        },
+        onPointerLeave: (e: ReactPointerEvent<HTMLElement>) => {
+          const el = e.currentTarget;
+          el.style.removeProperty("--rx");
+          el.style.removeProperty("--ry");
+          el.style.removeProperty("--mx");
+        },
+      }
+    : {};
+
+const PlayerCard = ({ p, helpers, motionOn, i }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; i: number }) => (
+  <motion.div
+    initial={motionOn ? { opacity: 0, y: 26 } : false}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: Math.min(i, 18) * 0.035, duration: 0.4, ease: EASE_OUT }}
+  >
+    <button type="button" className="cps-cardbtn" onClick={() => helpers.openPlayer(p)} {...tiltHandlers(motionOn)}>
+      <div className="cps-tilt">
+        <div className="cps-cardbox">
+          <FlipIn motionOn={motionOn} delay={0.15 + Math.min(i, 18) * 0.045}>
+            <CardFace p={p} helpers={helpers} />
+          </FlipIn>
+        </div>
+      </div>
+    </button>
+  </motion.div>
+);
+
+/* ── Player panel ─────────────────────────────────────────────────────── */
+
+const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (p) closeRef.current?.focus({ preventScroll: true });
+  }, [p]);
+  const close = () => helpers.openPlayer(null);
+  const tier = p ? tierOf(p) : null;
+  const sold = p?.state === "sold";
+  return (
+    <AnimatePresence>
+      {p && tier && (
+        <motion.div
+          key="cps-overlay"
+          className="cps-overlay"
+          style={tierVars(tier)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          onClick={close}
+        >
+          <div className="cps-overlay-rays" aria-hidden>
+            <motion.div
+              style={{ position: "absolute", inset: 0 }}
+              initial={motionOn ? { scale: 0.3, opacity: 0 } : false}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.7, ease: "easeOut" }}
+            >
+              <div className="cps-rays-spin" />
+            </motion.div>
+          </div>
+          <motion.div
+            key={p._id}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${p.name}, player card`}
+            className="cps-panel"
+            style={sold ? teamVars(helpers.teamColour(p.teamName)) : undefined}
+            onClick={(e) => e.stopPropagation()}
+            initial={motionOn ? { opacity: 0, y: 36, scale: 0.96 } : false}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, transition: { duration: 0.18 } }}
+            transition={{ duration: 0.38, ease: EASE_OUT }}
+          >
+            <button ref={closeRef} type="button" className="cps-close" onClick={close} aria-label="Close player card">
+              <CloseIcon />
+            </button>
+            <div className="cps-panel-card">
+              <div className="cps-cardbox">
+                <FlipIn motionOn={motionOn} delay={0.2}>
+                  <CardFace p={p} helpers={helpers} />
+                </FlipIn>
+              </div>
+            </div>
+            <div className="cps-panel-info">
+              <div className="cps-chips">
+                <span className="cps-chip cps-chip-tier">
+                  <i className="cps-gem" aria-hidden />
+                  {tier.label}
+                </span>
+                <span className="cps-chip">No. {p.auctionSerialNumber}</span>
+                <span className="cps-chip">{catLabel(p.playerCategory)}</span>
+              </div>
+              <h2 className="cps-pname">{p.name}</h2>
+              <p className="cps-pmeta">
+                {p.skill} · {p.age} yrs · {p.city}
+              </p>
+              <dl className="cps-pgrid">
+                <div>
+                  <dt>Batting</dt>
+                  <dd>{p.battingStyle}</dd>
+                </div>
+                <div>
+                  <dt>Bowling</dt>
+                  <dd>{p.bowlingStyle}</dd>
+                </div>
+                <div className="is-wide">
+                  <dt>Form</dt>
+                  <dd>{p.form}</dd>
+                </div>
+              </dl>
+              <div className={cx("cps-outcome", `is-${p.state}`)}>
+                <motion.div
+                  className="cps-stamp"
+                  initial={motionOn ? { scale: 1.9, opacity: 0, rotate: -6 } : { rotate: -6 }}
+                  animate={{ scale: 1, opacity: 1, rotate: -6 }}
+                  transition={{ delay: 0.8, type: "spring", stiffness: 420, damping: 17 }}
+                >
+                  <span className="cps-stamp-word">{sold ? "Sold" : p.state === "unsold" ? "Unsold" : "Yet to bid"}</span>
+                  {sold && <span className="cps-stamp-team">{p.teamName}</span>}
+                </motion.div>
+                <div>
+                  <span className="cps-k">{sold ? "Winning bid" : "Base price"}</span>
+                  <span className="cps-outcome-num">
+                    {helpers.formatPts(sold ? (p.amtSold ?? 0) : p.basePrice)}
+                    <small>Pts</small>
+                  </span>
+                  <div className="cps-outcome-line">
+                    {sold
+                      ? `Sold to ${p.teamName} for ${helpers.formatPts(p.amtSold ?? 0)} Pts`
+                      : p.state === "unsold"
+                        ? "Went unsold at auction"
+                        : "Not called yet — waiting in the deck"}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+/* ── Shell ────────────────────────────────────────────────────────────── */
+
+type NavKey = "tournaments" | "players" | "teams";
+const NAV: [NavKey, string][] = [
+  ["tournaments", "Tournaments"],
+  ["players", "Players"],
+  ["teams", "Teams"],
+];
+
+const Shell = ({ props, active, children }: { props: PageProps; active: NavKey; children: ReactNode }) => {
+  useGoogleFonts(FONTS);
+  const { helpers, motionOn } = props;
+  return (
+    <div className={cx("ths-cardpack", !motionOn && "cps-still")}>
+      <div className="cps-bg" aria-hidden>
+        <div className="cps-curtains" />
+        <div className="cps-spot" />
+        <div className="cps-vignette" />
+      </div>
+      <header className="cps-head">
+        <div className="cps-wrap cps-head-in">
+          <button type="button" className="cps-brand" onClick={helpers.go.tournaments} aria-label="CricBid home: all tournaments">
+            <span className="cps-brand-gem" aria-hidden />
+            <span className="cps-brand-text">
+              <span className="cps-brand-name">CricBid</span>
+              <span className="cps-brand-sub">Card collection</span>
+            </span>
+          </button>
+          <nav className="cps-nav" aria-label="Main">
+            {NAV.map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                className={cx("cps-navbtn", active === k && "is-on")}
+                aria-current={active === k ? "page" : undefined}
+                onClick={() => helpers.go[k]()}
+              >
+                <i className="cps-navgem" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="cps-wrap cps-main">{children}</main>
+      <PlayerPanel {...props} />
+    </div>
+  );
+};
+
+const Empty = ({ title, text, action }: { title: string; text: string; action?: ReactNode }) => (
+  <div className="cps-empty">
+    <Emblem />
+    <h3>{title}</h3>
+    <p>{text}</p>
+    {action}
+  </div>
+);
+
+/* ── Tournaments ──────────────────────────────────────────────────────── */
+
+const FeaturedSet = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean }) => (
+  <motion.section
+    className="cps-feature"
+    style={rayVars(t.status)}
+    aria-label={`Featured: ${t.name}`}
+    initial={motionOn ? { opacity: 0, y: 24 } : false}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.1, duration: 0.55, ease: EASE_OUT }}
+  >
+    <div className="cps-stage cps-feature-stage">
+      <Rays />
+      <button type="button" className="cps-packbtn" onClick={() => helpers.go.tournament(t._id)} aria-label={`Open ${t.name}`}>
+        <Pack t={t} float />
+      </button>
+    </div>
+    <div className="cps-feature-info">
+      <div className="cps-chips">
+        <StatusChip status={t.status} />
+        <span className="cps-chip">Auction {helpers.formatDate(t.auctionDate)}</span>
+      </div>
+      <div className="cps-feature-kicker">Pack opening now</div>
+      <h2 className="cps-feature-name">{t.name}</h2>
+      <p className="cps-meta">
+        <b>{t.venue}</b>, {t.city} · Hosted by {t.hostName}
+      </p>
+      <Plate
+        items={[
+          { k: "Teams", v: t.noOfTeams },
+          { k: "Budget / team", v: <Pts n={t.totalBudget} helpers={helpers} /> },
+          { k: "Players / team", v: `${t.minPlayersPerTeam}–${t.maxPlayersPerTeam}` },
+          { k: "Spent so far", v: <Pts n={t.totalSpent} helpers={helpers} /> },
+        ]}
+      />
+      <Progress label="Cards pulled (sold / registered)" value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
+      <CatChips t={t} helpers={helpers} />
+      <div className="cps-ctas">
+        <button type="button" className="cps-btn cps-btn-gold" onClick={() => helpers.go.tournament(t._id)}>
+          Enter the tournament <span aria-hidden>→</span>
+        </button>
+      </div>
+    </div>
+  </motion.section>
+);
+
+const SetTile = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean; i: number }) => (
+  <motion.article
+    style={rayVars(t.status)}
+    initial={motionOn ? { opacity: 0, y: 26 } : false}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.25 + i * 0.07, duration: 0.45, ease: EASE_OUT }}
+  >
+    <button type="button" className="cps-set-btn" onClick={() => helpers.go.tournament(t._id)}>
+      <div className="cps-set-pack">
+        <Pack t={t} />
+      </div>
+      <div className="cps-set-info">
+        <div className="cps-set-top">
+          <StatusChip status={t.status} />
+          <span className="cps-set-date">{helpers.formatDate(t.auctionDate)}</span>
+        </div>
+        <h3 className="cps-set-name">{t.name}</h3>
+        <div className="cps-set-where">
+          {t.city} · {t.hostName}
+        </div>
+      </div>
+      <div className="cps-set-foot">
+        <dl className="cps-set-stats">
+          <div>
+            <dt>Teams</dt>
+            <dd>{t.noOfTeams}</dd>
+          </div>
+          <div>
+            <dt>Budget</dt>
+            <dd>
+              {helpers.formatPts(t.totalBudget)}
+              <small>Pts</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Squad</dt>
+            <dd>
+              {t.minPlayersPerTeam}–{t.maxPlayersPerTeam}
+            </dd>
+          </div>
+        </dl>
+        <CatChips t={t} helpers={helpers} />
+        <Progress label={t.status === "upcoming" ? "Registered · none sold yet" : "Sold / registered"} value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
+      </div>
+    </button>
+  </motion.article>
+);
+
+const Tournaments = (props: PageProps) => {
+  const { data, helpers, motionOn } = props;
+  const featured = data.tournaments.find((t) => t.status === "live") ?? null;
+  const rest = data.tournaments.filter((t) => t !== featured);
+  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").length;
+  const completed = data.tournaments.filter((t) => t.status === "completed").length;
+  return (
+    <Shell props={props} active="tournaments">
+      <PageTitle
+        eyebrow={`${data.tournaments.length} tournaments · ${upcoming} sealed · ${completed} complete`}
+        title="Tournaments"
+        sub="Every tournament is a set of cards. Open one to see its players, its teams and who pulled whom."
+        motionOn={motionOn}
+      />
+      {featured && <FeaturedSet t={featured} helpers={helpers} motionOn={motionOn} />}
+      <section className="cps-sec" aria-label="All tournaments">
+        <SectionHead title={featured ? "The collection" : "All tournaments"} note={`${rest.length} sets`} />
+        <div className="cps-sets">
+          {rest.map((t, i) => (
+            <SetTile key={t._id} t={t} helpers={helpers} motionOn={motionOn} i={i} />
+          ))}
+        </div>
+      </section>
+    </Shell>
+  );
+};
+
+/* ── Tournament ───────────────────────────────────────────────────────── */
+
+const TeamSleeve = ({ team, helpers, motionOn, i }: { team: SiteTeam; helpers: SiteHelpers; motionOn: boolean; i: number }) => (
+  <motion.div
+    initial={motionOn ? { opacity: 0, y: 18 } : false}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.2 + i * 0.05, duration: 0.4, ease: EASE_OUT }}
+  >
+    <button type="button" className="cps-sleeve" style={teamVars(helpers.teamColour(team))} onClick={() => helpers.go.team(team._id)}>
+      <span className="cps-sheen" aria-hidden />
+      <span className="cps-sleeve-r1">
+        <Crest team={team} helpers={helpers} size={40} />
+        <span className="cps-sleeve-name">{team.name}</span>
+      </span>
+      <span className="cps-sleeve-r2">
+        <span>Spent</span>
+        <span>
+          <b>{helpers.formatPts(team.totalSpent)}</b> Pts
+        </span>
+      </span>
+      <Pockets n={team.players.length} max={team.maxPlayersPerTeam} />
+    </button>
+  </motion.div>
+);
+
+const Tournament = (props: PageProps) => {
+  const { data, helpers, motionOn } = props;
+  const t = data.tournament;
+  const topBuys = [...data.players]
+    .filter((p) => p.state === "sold")
+    .sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0))
+    .slice(0, 5);
+  return (
+    <Shell props={props} active="tournaments">
+      <button type="button" className="cps-back" onClick={helpers.go.tournaments}>
+        <span aria-hidden>←</span> All tournaments
+      </button>
+      <section className="cps-thero" style={rayVars(t.status)}>
+        <motion.div
+          className="cps-stage cps-thero-stage"
+          initial={motionOn ? { opacity: 0, scale: 0.9 } : false}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
+        >
+          <Rays />
+          <Pack t={t} float />
+        </motion.div>
+        <motion.div
+          className="cps-thero-info"
+          initial={motionOn ? { opacity: 0, y: 20 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.5, ease: EASE_OUT }}
+        >
+          <div className="cps-chips">
+            <StatusChip status={t.status} />
+            <span className="cps-chip">{t.city}</span>
+          </div>
+          <h1 className="cps-tname">{t.name}</h1>
+          <dl className="cps-facts">
+            <div>
+              <dt>Auction date</dt>
+              <dd>{helpers.formatDate(t.auctionDate)}</dd>
+            </div>
+            <div>
+              <dt>Hosted by</dt>
+              <dd>{t.hostName}</dd>
+            </div>
+            <div>
+              <dt>Venue</dt>
+              <dd>{t.venue}</dd>
+            </div>
+            <div>
+              <dt>City</dt>
+              <dd>{t.city}</dd>
+            </div>
+          </dl>
+          <Plate
+            cols={5}
+            items={[
+              { k: "Teams", v: t.noOfTeams },
+              { k: "Budget / team", v: <Pts n={t.totalBudget} helpers={helpers} /> },
+              { k: "Players / team", v: `${t.minPlayersPerTeam}–${t.maxPlayersPerTeam}` },
+              { k: "Sold / reg.", v: `${t.soldCount} / ${t.playerCount}` },
+              { k: "Total spent", v: <Pts n={t.totalSpent} helpers={helpers} /> },
+            ]}
+          />
+          <Progress label="Cards pulled" value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
+          <div className="cps-ctas">
+            <button type="button" className="cps-btn cps-btn-gold" onClick={helpers.go.players}>
+              Open the player binder <span aria-hidden>→</span>
+            </button>
+            <button type="button" className="cps-btn cps-btn-ghost" onClick={helpers.go.teams}>
+              Team binders
+            </button>
+          </div>
+        </motion.div>
+      </section>
+
+      <section className="cps-sec" aria-label="Categories and base prices">
+        <SectionHead title="Rarity table" note="Category · base price" />
+        <div className="cps-rarity-grid">
+          {t.playerCategories.map((c, i) => {
+            const base = t.categoryBasePrices[c] ?? 0;
+            const tier = catTier(c, base);
+            const n = data.players.filter((p) => p.playerCategory === c).length;
+            return (
+              <motion.div
+                key={c}
+                className="cps-rarity"
+                style={tierVars(tier)}
+                initial={motionOn ? { opacity: 0, rotateY: 70 } : false}
+                animate={{ opacity: 1, rotateY: 0 }}
+                transition={{ delay: 0.3 + i * 0.08, duration: 0.55, ease: EASE_FLIP }}
+              >
+                <div className="cps-rarity-in">
+                  <div className="cps-rarity-tier">
+                    <i className="cps-gem" aria-hidden />
+                    {tier.label}
+                  </div>
+                  <div className="cps-rarity-cat">{catLabel(c)}</div>
+                  <div className="cps-rarity-price">
+                    {helpers.formatPts(base)}
+                    <small>Pts base</small>
+                  </div>
+                  <div className="cps-rarity-count">{n} cards in this set</div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </section>
+
+      {topBuys.length > 0 && (
+        <section className="cps-sec" aria-label="Top buys">
+          <SectionHead
+            title="Top pulls"
+            note="Biggest buys so far"
+            action={
+              <button type="button" className="cps-link" onClick={helpers.go.players}>
+                All players <span aria-hidden>→</span>
+              </button>
+            }
+          />
+          <div className="cps-pulls">
+            {topBuys.map((p, i) => (
+              <div key={p._id} className="cps-pull">
+                <div className="cps-pull-rank">#{i + 1} pull</div>
+                <PlayerCard p={p} helpers={helpers} motionOn={motionOn} i={i} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="cps-sec" aria-label="Teams">
+        <SectionHead
+          title="Team binders"
+          note={`${data.teams.length} teams`}
+          action={
+            <button type="button" className="cps-link" onClick={helpers.go.teams}>
+              All teams <span aria-hidden>→</span>
+            </button>
+          }
+        />
+        <div className="cps-sleeves">
+          {data.teams.map((team, i) => (
+            <TeamSleeve key={team._id} team={team} helpers={helpers} motionOn={motionOn} i={i} />
+          ))}
+        </div>
+      </section>
+    </Shell>
+  );
+};
+
+/* ── Players ──────────────────────────────────────────────────────────── */
+
+const STATES = ["all", "sold", "unsold", "remaining"] as const;
+
+const Players = (props: PageProps) => {
+  const { data, helpers, motionOn } = props;
+  const f = usePlayerFilters(data.players);
+  const t = data.tournament;
+  const clear = () => {
+    f.setQuery("");
+    f.setCategory("all");
+    f.setState("all");
+  };
+  return (
+    <Shell props={props} active="players">
+      <PageTitle eyebrow={t.name} title="Player binder" sub={`${data.players.length} cards in the set. Tap any card to turn it over.`} motionOn={motionOn} />
+      <div className="cps-controls">
+        <label className="cps-search">
+          <span className="cps-sr">Search players</span>
+          <SearchIcon />
+          <input
+            type="search"
+            value={f.query}
+            onChange={(e) => f.setQuery(e.target.value)}
+            placeholder="Search name, skill, city, team or serial no."
+            aria-label="Search players by name, skill, city, team or serial number"
+          />
+        </label>
+        <div className="cps-filter-row" role="group" aria-label="Category">
+          <span className="cps-filter-label">Rarity</span>
+          <button type="button" className={cx("cps-gemchip", f.category === "all" && "is-on")} aria-pressed={f.category === "all"} onClick={() => f.setCategory("all")}>
+            All
+          </button>
+          {t.playerCategories.map((c) => {
+            const tier = catTier(c, t.categoryBasePrices[c] ?? 0);
+            return (
+              <button
+                key={c}
+                type="button"
+                className={cx("cps-gemchip", f.category === c && "is-on")}
+                style={tierVars(tier)}
+                aria-pressed={f.category === c}
+                onClick={() => f.setCategory(c)}
+              >
+                <i className="cps-gem" aria-hidden />
+                {catLabel(c)}
+              </button>
+            );
+          })}
+        </div>
+        <div className="cps-tabs" role="group" aria-label="Auction state">
+          {STATES.map((s) => (
+            <button key={s} type="button" className={cx("cps-tab", f.state === s && "is-on")} aria-pressed={f.state === s} onClick={() => f.setState(s)}>
+              <span>{s === "all" ? "All" : STATE_LABEL[s]}</span>
+              <b>{f.counts[s]}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+      {f.filtered.length ? (
+        <>
+          <p className="cps-count" aria-live="polite">
+            Showing <b>{f.filtered.length}</b> of {data.players.length} cards
+          </p>
+          <div className="cps-grid">
+            {f.filtered.map((p, i) => (
+              <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} i={i} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <Empty
+          title="No cards match"
+          text="Nothing in this binder fits that search and filter. Try another name, or clear the filters."
+          action={
+            <button type="button" className="cps-btn cps-btn-ghost" onClick={clear}>
+              Clear filters
+            </button>
+          }
+        />
+      )}
+    </Shell>
+  );
+};
+
+/* ── Teams ────────────────────────────────────────────────────────────── */
+
+const Binder = ({ team, helpers, motionOn, i }: { team: SiteTeam; helpers: SiteHelpers; motionOn: boolean; i: number }) => {
+  const top = team.topBuy;
+  const tier = top ? tierOf(top) : null;
+  return (
+    <motion.div
+      initial={motionOn ? { opacity: 0, y: 24 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 + Math.min(i, 12) * 0.06, duration: 0.45, ease: EASE_OUT }}
+    >
+      <button type="button" className="cps-binder" style={teamVars(helpers.teamColour(team))} onClick={() => helpers.go.team(team._id)}>
+        <span className="cps-sheen" aria-hidden />
+        <span className="cps-rings" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="cps-binder-top">
+          <Crest team={team} helpers={helpers} size={54} />
+          <span className="cps-binder-id">
+            <span className="cps-binder-name" style={{ display: "block" }}>
+              {team.name}
+            </span>
+            <span className="cps-binder-owner" style={{ display: "block" }}>
+              Owner · {team.owner.name}
+            </span>
+          </span>
+        </span>
+        <span className="cps-binder-money">
+          <span>
+            <span className="cps-k">Purse left</span>
+            <span className="cps-big">
+              {helpers.formatPts(team.remainingBudget)}
+              <small>Pts</small>
+            </span>
+          </span>
+          <span>
+            <span className="cps-k" style={{ textAlign: "right" }}>
+              Spent
+            </span>
+            <span className="cps-mid">
+              {helpers.formatPts(team.totalSpent)}
+              <small>Pts</small>
+            </span>
+          </span>
+        </span>
+        <span className="cps-squadline">
+          <span className="cps-k">Squad</span>
+          <span>
+            <b>{team.players.length}</b> <span className="cps-k" style={{ display: "inline" }}>/ {team.maxPlayersPerTeam}</span>
+          </span>
+        </span>
+        <Pockets n={team.players.length} max={team.maxPlayersPerTeam} />
+        <span className="cps-topbuy">
+          {top && tier ? (
+            <>
+              <span className="cps-avatar" style={tierVars(tier)}>
+                <PlayerPhoto player={top} src={helpers.photoUrl(top)} masked={false} initialsClassName="cps-avatar-ini" />
+              </span>
+              <span className="cps-topbuy-text">
+                <span className="cps-k">Top pull</span>
+                <span className="cps-topbuy-name" style={{ display: "block" }}>
+                  {top.name}
+                </span>
+              </span>
+              <span className="cps-topbuy-price">{helpers.formatPts(top.amtSold ?? 0)}</span>
+            </>
+          ) : (
+            <span className="cps-topbuy-none">No pulls yet — the binder is empty</span>
+          )}
+        </span>
+      </button>
+    </motion.div>
+  );
+};
+
+const Teams = (props: PageProps) => {
+  const { data, helpers, motionOn } = props;
+  const s = useTeamSearch(data.teams);
+  return (
+    <Shell props={props} active="teams">
+      <PageTitle eyebrow={data.tournament.name} title="Team binders" sub={`${data.teams.length} teams, each filling a binder of ${data.tournament.maxPlayersPerTeam} pockets.`} motionOn={motionOn} />
+      <div className="cps-controls cps-teamsearch">
+        <label className="cps-search">
+          <span className="cps-sr">Search teams</span>
+          <SearchIcon />
+          <input
+            type="search"
+            value={s.query}
+            onChange={(e) => s.setQuery(e.target.value)}
+            placeholder="Search teams, owners or players"
+            aria-label="Search teams, owners or players"
+          />
+        </label>
+      </div>
+      {s.filtered.length ? (
+        <div className="cps-binders">
+          {s.filtered.map((team, i) => (
+            <Binder key={team._id} team={team} helpers={helpers} motionOn={motionOn} i={i} />
+          ))}
+        </div>
+      ) : (
+        <Empty
+          title="No binders match"
+          text="No team, owner or player fits that search."
+          action={
+            <button type="button" className="cps-btn cps-btn-ghost" onClick={() => s.setQuery("")}>
+              Clear search
+            </button>
+          }
+        />
+      )}
+    </Shell>
+  );
+};
+
+/* ── Team ─────────────────────────────────────────────────────────────── */
+
+const Team = (props: PageProps) => {
+  const { data, helpers, motionOn } = props;
+  const t = data.team;
+  const open = Math.max(0, t.maxPlayersPerTeam - t.players.length);
+  return (
+    <Shell props={props} active="teams">
+      <button type="button" className="cps-back" onClick={helpers.go.teams}>
+        <span aria-hidden>←</span> Back to teams
+      </button>
+      <motion.section
+        className="cps-teamhero"
+        style={teamVars(helpers.teamColour(t))}
+        initial={motionOn ? { opacity: 0, y: 22 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+      >
+        <div className="cps-teamhero-rays" aria-hidden>
+          <div className="cps-rays-spin" />
+        </div>
+        <motion.div
+          initial={motionOn ? { rotate: -90, scale: 0.4, opacity: 0 } : false}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          transition={{ delay: 0.15, type: "spring", stiffness: 220, damping: 14 }}
+        >
+          <Crest team={t} helpers={helpers} size={120} />
+        </motion.div>
+        <div className="cps-teamhero-info">
+          <div className="cps-eyebrow">Team binder · {data.tournament.name}</div>
+          <h1 className="cps-teamname">{t.name}</h1>
+          <dl className="cps-owner">
+            <div>
+              <dt>Owner</dt>
+              <dd>{t.owner.name}</dd>
+            </div>
+            <div>
+              <dt>Mobile</dt>
+              <dd>{t.owner.mobile}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{t.owner.email}</dd>
+            </div>
+          </dl>
+        </div>
+      </motion.section>
+
+      <div className="cps-teamstats" style={teamVars(helpers.teamColour(t))}>
+        <Plate
+          items={[
+            { k: "Spent", v: <Pts n={t.totalSpent} helpers={helpers} /> },
+            { k: "Purse left", v: <Pts n={t.remainingBudget} helpers={helpers} /> },
+            { k: "Squad", v: `${t.players.length} / ${t.maxPlayersPerTeam}` },
+            { k: "Slots open", v: open },
+          ]}
+        />
+        <Pockets n={t.players.length} max={t.maxPlayersPerTeam} big />
+        <span className="cps-sr">{Math.round(squadFill(t) * 100)}% of the squad filled</span>
+      </div>
+
+      <section className="cps-sec" aria-label="Squad">
+        <SectionHead title="The squad" note={t.players.length ? `${t.players.length} cards · by price` : "No cards yet"} />
+        {t.players.length ? (
+          <div className="cps-grid">
+            {t.players.map((p, i) => (
+              <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} i={i} />
+            ))}
+          </div>
+        ) : (
+          <Empty title="An empty binder" text="This team hasn't pulled a card yet. Players appear here as soon as they're bought." />
+        )}
+      </section>
+
+      {open > 0 && (
+        <section className="cps-sec" aria-label="Open slots">
+          <SectionHead title="Open pockets" note={`${open} slots to fill`} />
+          <div className="cps-slots" aria-hidden>
+            {Array.from({ length: open }, (_, i) => (
+              <div key={i} className="cps-slot">
+                <Emblem />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </Shell>
+  );
+};
+
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+export default theme;

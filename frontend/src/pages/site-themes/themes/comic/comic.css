@@ -1,0 +1,237 @@
+/* Comic site theme. Every selector is scoped under .sc-comic; keyframes are prefixed sc-comic-.
+   Same language as the comic auction room: newsprint, ink panels, Ben-Day dots, bursts. */
+
+.sc-comic {
+  --ink: #111111;
+  --paper: #f7edd3;
+  --yellow: #fde047;
+  --red: #ef3b2d;
+  --cyan: #22d3ee;
+  --blue: #1d4ed8;
+  color: var(--ink);
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.sc-comic .cm-sfx {
+  font-family: "Bangers", "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif;
+  letter-spacing: 0.035em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-comic .cm-cap {
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* Newsprint page with fine Ben-Day dots */
+.sc-comic.cm-paper,
+.sc-comic .cm-paper {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.09) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(239, 59, 45, 0.06) 1px, transparent 1.5px);
+  background-size: 7px 7px, 7px 7px;
+  background-position: 0 0, 3.5px 3.5px;
+}
+
+/* Panels: thick ink border, hard offset shadow */
+.sc-comic .cm-panel:not(.absolute):not(.fixed),
+.sc-comic .cm-panel-sm:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.sc-comic .cm-panel {
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.sc-comic .cm-panel-sm {
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Halftone overlays */
+.sc-comic .cm-dots {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.22) 1.4px, transparent 1.9px);
+  background-size: 8px 8px;
+}
+.sc-comic .cm-dots-soft {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.1) 1.4px, transparent 1.9px);
+  background-size: 8px 8px;
+}
+.sc-comic .cm-dots-light {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.32) 1.8px, transparent 2.3px);
+  background-size: 10px 10px;
+}
+.sc-comic .cm-dots-big {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.18) 3px, transparent 3.6px);
+  background-size: 14px 14px;
+}
+.sc-comic .cm-fade-tl {
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
+  mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
+}
+.sc-comic .cm-fade-br {
+  -webkit-mask-image: linear-gradient(315deg, #000 0%, transparent 60%);
+  mask-image: linear-gradient(315deg, #000 0%, transparent 60%);
+}
+.sc-comic .cm-fade-b {
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 70%);
+  mask-image: linear-gradient(0deg, #000 0%, transparent 70%);
+}
+
+/* Caption box ("MEANWHILE...") */
+.sc-comic .cm-caption {
+  display: inline-block;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.22em 0.7em 0.16em;
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* Speech balloon body; the tail is an SVG child */
+.sc-comic .cm-speech {
+  position: relative;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 1.6em;
+  padding: 0.55em 1.1em 0.5em;
+  box-shadow: 3px 3px 0 rgba(17, 17, 17, 0.9);
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* Ink outline around lettering */
+.sc-comic .cm-stroke-sm {
+  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 1.5px 1.5px var(--ink),
+    -1.5px -1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px 1.5px var(--ink), 3px 3px 0 var(--ink);
+}
+.sc-comic .cm-stroke {
+  text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 2.2px 2.2px var(--ink),
+    -2.2px -2.2px var(--ink), 2.2px -2.2px var(--ink), -2.2px 2.2px var(--ink), 6px 6px 0 var(--ink);
+}
+
+.sc-comic .cm-photo {
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--cyan);
+  overflow: hidden;
+}
+.sc-comic .cm-photo:not(.absolute) {
+  position: relative;
+}
+
+.sc-comic .cm-clamp2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.sc-comic .cm-hatch {
+  background-image: repeating-linear-gradient(-45deg, rgba(17, 17, 17, 0.14) 0 3px, transparent 3px 8px);
+}
+
+/* Buttons and inputs */
+.sc-comic button {
+  cursor: pointer;
+}
+.sc-comic button:focus-visible,
+.sc-comic input:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 3px;
+}
+.sc-comic .cm-input {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: #fff;
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sc-comic .cm-input::placeholder {
+  color: #5b5b5b;
+  font-style: italic;
+}
+
+/* Pressable chip (tabs, filters, nav): sinks into its shadow when pressed */
+.sc-comic .cm-chip {
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.12s;
+}
+.sc-comic .cm-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.sc-comic .cm-chip:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Ambient motion: few elements, long periods, transform only */
+.sc-comic .cm-spin {
+  animation: sc-comic-spin 90s linear infinite;
+  transform-origin: 50% 50%;
+}
+.sc-comic .cm-bob {
+  animation: sc-comic-bob 4.5s ease-in-out infinite;
+}
+.sc-comic .cm-wobble {
+  animation: sc-comic-wobble 2.6s ease-in-out infinite;
+}
+.sc-comic.cm-still .cm-spin,
+.sc-comic.cm-still .cm-bob,
+.sc-comic.cm-still .cm-wobble,
+.sc-comic .cm-still .cm-spin,
+.sc-comic .cm-still .cm-bob,
+.sc-comic .cm-still .cm-wobble {
+  animation: none;
+}
+
+@keyframes sc-comic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sc-comic-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+@keyframes sc-comic-wobble {
+  0%,
+  100% {
+    transform: rotate(-7deg) scale(1);
+  }
+  50% {
+    transform: rotate(-3deg) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-comic .cm-spin,
+  .sc-comic .cm-bob,
+  .sc-comic .cm-wobble {
+    animation: none;
+  }
+  .sc-comic .cm-chip {
+    transition: none;
+  }
+}

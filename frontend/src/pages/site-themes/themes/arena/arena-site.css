@@ -1,0 +1,185 @@
+/* Arena site theme — esports championship look for the public pages.
+   Every selector is scoped under .st-arena so it never meets another theme. */
+
+.st-arena {
+  --lime: #a3e635;
+  --lime-rgb: 163, 230, 53;
+  --panel: #12151a;
+  --panel-2: #181c22;
+  --dim: rgba(226, 232, 240, 0.66);
+  --faint: rgba(226, 232, 240, 0.5);
+  color: #f1f5f9;
+  font-family: "Chakra Petch", "Rajdhani", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(120% 70% at 75% -10%, rgba(var(--lime-rgb), 0.07), transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(56, 189, 248, 0.05), transparent 60%),
+    linear-gradient(180deg, #0c0f13 0%, #08090c 100%);
+  background-attachment: fixed;
+}
+
+.st-arena .a-display {
+  font-family: "Russo One", "Chakra Petch", "Arial Black", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.st-arena .a-num {
+  font-family: "Saira Condensed", "Chakra Petch", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.st-arena .a-label {
+  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+/* ── Textures ────────────────────────────────────────────────────────── */
+
+.st-arena .a-hexgrid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z M28 64.7 L28 97' fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+}
+.st-arena .a-hexgrid-fade {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 25%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 25%, transparent 85%);
+}
+.st-arena .a-scanlines {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+}
+.st-arena .a-stripes {
+  background-image: repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 22px);
+}
+
+.st-arena .a-drift {
+  animation: st-arena-drift 16s ease-in-out infinite alternate;
+}
+@keyframes st-arena-drift {
+  from { transform: translate3d(-6%, 0, 0) rotate(-8deg); opacity: 0.55; }
+  to { transform: translate3d(6%, 3%, 0) rotate(-8deg); opacity: 1; }
+}
+
+/* ── Shapes ──────────────────────────────────────────────────────────── */
+
+.st-arena .a-chamfer {
+  clip-path: polygon(var(--c, 14px) 0, 100% 0, 100% calc(100% - var(--c, 14px)), calc(100% - var(--c, 14px)) 100%, 0 100%, 0 var(--c, 14px));
+}
+.st-arena .a-chamfer-r {
+  clip-path: polygon(0 0, calc(100% - var(--c, 14px)) 0, 100% var(--c, 14px), 100% 100%, var(--c, 14px) 100%, 0 calc(100% - var(--c, 14px)));
+}
+.st-arena .a-slant {
+  clip-path: polygon(var(--s, 12px) 0, 100% 0, calc(100% - var(--s, 12px)) 100%, 0 100%);
+}
+.st-arena .a-slant-l {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--s, 12px)) 100%, 0 100%);
+}
+.st-arena .a-hex {
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+/* ── Chevron stream ──────────────────────────────────────────────────── */
+
+.st-arena .a-chevrons {
+  position: relative;
+  overflow: hidden;
+}
+.st-arena .a-chevrons > .a-chev-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background-image: linear-gradient(135deg, transparent 0 40%, currentColor 40% 55%, transparent 55% 100%),
+    linear-gradient(45deg, transparent 0 40%, currentColor 40% 55%, transparent 55% 100%);
+  background-size: var(--chev, 16px) 50%;
+  background-position: 0 0, 0 100%;
+  background-repeat: repeat-x;
+  animation: st-arena-chev 7s linear infinite;
+}
+.st-arena .a-chevrons.a-rev > .a-chev-track {
+  animation-direction: reverse;
+}
+@keyframes st-arena-chev {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.st-arena .a-live-dot {
+  animation: st-arena-blink 2.4s steps(2, jump-none) infinite;
+}
+@keyframes st-arena-blink {
+  0%, 60% { opacity: 1; }
+  80% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* The live main-event frame: a lime light runs along its top edge. */
+.st-arena .a-runner {
+  animation: st-arena-runner 4.5s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes st-arena-runner {
+  0% { transform: translate3d(-100%, 0, 0); }
+  60%, 100% { transform: translate3d(400%, 0, 0); }
+}
+
+/* ── Interaction ─────────────────────────────────────────────────────── */
+
+.st-arena button,
+.st-arena input {
+  -webkit-tap-highlight-color: transparent;
+}
+.st-arena button:focus-visible,
+.st-arena input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.st-arena input:focus-visible {
+  outline-offset: 0;
+}
+
+.st-arena .a-hover .a-lift {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s;
+}
+.st-arena .a-hover:hover .a-lift,
+.st-arena .a-hover:focus-visible .a-lift {
+  transform: translate3d(0, -4px, 0);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+}
+.st-arena .a-hover .a-sweep {
+  transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  opacity: 0;
+}
+.st-arena:not(.a-still) .a-hover:hover .a-sweep {
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.2s;
+  transform: translate3d(420%, 0, 0) skewX(-18deg);
+  opacity: 1;
+}
+.st-arena .a-hover .a-go {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+}
+.st-arena .a-hover:hover .a-go {
+  transform: translate3d(4px, 0, 0);
+  color: var(--lime);
+}
+
+/* Motion off: nothing loops, nothing travels. */
+.st-arena.a-still *,
+.st-arena.a-still {
+  animation: none !important;
+}
+.st-arena.a-still .a-hover .a-lift {
+  transition: none;
+}
+.st-arena.a-still .a-hover:hover .a-lift {
+  transform: none;
+}
+
+.st-arena .a-noscroll {
+  scrollbar-width: none;
+}
+.st-arena .a-noscroll::-webkit-scrollbar {
+  display: none;
+}
+.st-arena .a-search::placeholder {
+  color: rgba(226, 232, 240, 0.45);
+}

@@ -1,0 +1,159 @@
+/* Trailer site theme. Every selector is scoped under .ths, every keyframe is trailer-site-*. */
+
+.ths {
+  --ths-amber: #f59e0b;
+  --ths-ember: #ff8a3d;
+  --ths-gold: #ffd27a;
+  --ths-cream: #fbf4e8;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.ths .ths-display {
+  font-family: "Bebas Neue", "Oswald", Impact, "Arial Narrow Bold", "Arial Narrow", sans-serif;
+  font-weight: 400;
+}
+.ths .ths-title {
+  font-family: "Cinzel", "Trajan Pro", "Times New Roman", Georgia, serif;
+}
+
+.ths .ths-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.ths .ths-name {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Film grain: one oversized noise layer, moved only by translate. */
+.ths .ths-grain {
+  position: absolute;
+  inset: -240px;
+  background-size: 260px 260px;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.ths .ths-grain--live {
+  animation: trailer-site-grain 4s steps(1, end) infinite;
+}
+@keyframes trailer-site-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  8% { transform: translate3d(-70px, 40px, 0); }
+  16% { transform: translate3d(50px, -90px, 0); }
+  24% { transform: translate3d(-120px, -30px, 0); }
+  32% { transform: translate3d(90px, 110px, 0); }
+  40% { transform: translate3d(-30px, 150px, 0); }
+  48% { transform: translate3d(140px, -60px, 0); }
+  56% { transform: translate3d(-160px, 80px, 0); }
+  64% { transform: translate3d(20px, -140px, 0); }
+  72% { transform: translate3d(110px, 30px, 0); }
+  80% { transform: translate3d(-90px, -120px, 0); }
+  88% { transform: translate3d(60px, 160px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Anamorphic streak drifting across the frame. */
+.ths .ths-drift {
+  animation: trailer-site-drift 20s ease-in-out infinite alternate;
+}
+@keyframes trailer-site-drift {
+  from { transform: translate3d(-8%, 0, 0) scaleX(0.92); }
+  to { transform: translate3d(8%, 0, 0) scaleX(1.08); }
+}
+
+/* The slow camera push-in. */
+.ths .ths-pushin {
+  animation: trailer-site-pushin 14s ease-in-out infinite alternate;
+  transform-origin: 50% 55%;
+}
+@keyframes trailer-site-pushin {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+/* Key light breathing. */
+.ths .ths-breathe {
+  animation: trailer-site-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes trailer-site-breathe {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* The red "recording / live" dot. */
+.ths .ths-live-dot {
+  animation: trailer-site-live 1.6s ease-in-out infinite;
+}
+@keyframes trailer-site-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Focus: an amber hairline, like a projector gate. */
+.ths :focus-visible {
+  outline: 2px solid var(--ths-amber);
+  outline-offset: 3px;
+}
+.ths .ths-inset-focus:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Cards: a slow push-in on the photo and a flare sweep on hover. */
+.ths .ths-photo {
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ths .ths-sweep {
+  transform: translate3d(-130%, 0, 0);
+  opacity: 0;
+}
+.ths.ths--motion .ths-hover:hover .ths-photo,
+.ths.ths--motion .ths-hover:focus-visible .ths-photo {
+  transform: scale(1.07);
+}
+.ths.ths--motion .ths-hover:hover .ths-sweep,
+.ths.ths--motion .ths-hover:focus-visible .ths-sweep {
+  transform: translate3d(130%, 0, 0);
+  opacity: 1;
+  transition: transform 1s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.2s ease;
+}
+.ths .ths-hover {
+  transition: box-shadow 300ms ease, background-color 300ms ease;
+}
+.ths .ths-hover:hover {
+  box-shadow: 0 0 0 1px rgba(255, 190, 120, 0.4), 0 18px 50px -18px rgba(255, 138, 61, 0.35);
+}
+
+.ths .ths-link {
+  transition: color 160ms ease;
+}
+.ths .ths-link:hover {
+  color: #fff;
+}
+
+.ths .ths-btn {
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.ths input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Poster photos fade into the frame on the right (side-by-side layouts). */
+.ths .ths-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 60%, transparent 100%);
+}
+@media (max-width: 767px) {
+  .ths .ths-fade-right {
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  }
+}
+
+.ths .ths-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}

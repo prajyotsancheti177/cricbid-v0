@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import NumberFlow from "@number-flow/react";
 import confetti from "canvas-confetti";
 import type { Player } from "@/types/auction";
 import { cn } from "@/lib/utils";
+import { frameFace, useFaceBox } from "./faceFocus";
 
 /**
  * Small building blocks any theme may use. All optional; a theme can draw
@@ -29,6 +30,10 @@ export const RollingNumber = ({
 /**
  * A player's photo with the privacy blur applied, or their initials when
  * there is no photo. Fills its parent: give the parent a size.
+ *
+ * When the face would be small in this frame (a full-length shot in a circle
+ * or thumbnail), the photo zooms in on it; see faceFocus.ts. Until the face
+ * is found, or when it cannot be, the photo is the usual cover crop.
  */
 export const PlayerPhoto = ({
   player,
@@ -44,23 +49,58 @@ export const PlayerPhoto = ({
   className?: string;
   imgClassName?: string;
   initialsClassName?: string;
-}) => (
-  <div className={cn("relative h-full w-full overflow-hidden", className)}>
-    {src ? (
-      <img
-        src={src}
-        alt={player.name}
-        draggable={false}
-        className={cn("h-full w-full object-cover object-top", imgClassName)}
-        style={masked ? { filter: "blur(24px)", transform: "scale(1.15)" } : undefined}
-      />
-    ) : (
-      <div className={cn("flex h-full w-full items-center justify-center font-black uppercase opacity-40", initialsClassName)}>
-        {initials(player.name)}
-      </div>
-    )}
-  </div>
-);
+}) => {
+  const face = useFaceBox(src);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [natural, setNatural] = useState<{ src: string; w: number; h: number } | null>(null);
+  const readNatural = useCallback(() => {
+    const img = imgRef.current;
+    if (img && src && img.complete && img.naturalWidth > 0) {
+      const next = { src, w: img.naturalWidth, h: img.naturalHeight };
+      setNatural((n) => (n && n.src === next.src && n.w === next.w && n.h === next.h ? n : next));
+    }
+  }, [src]);
+  useLayoutEffect(readNatural, [readNatural, face]);
+
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el || !face) return;
+    const measure = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      setFrame((f) => (f && f.w === w && f.h === h ? f : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [face]);
+
+  const framed = face && frame && natural && natural.src === src ? frameFace(frame.w, frame.h, natural.w, natural.h, face) : null;
+  const blur: CSSProperties | undefined = masked ? { filter: "blur(24px)", transform: "scale(1.15)" } : undefined;
+
+  return (
+    <div ref={frameRef} className={cn("relative h-full w-full overflow-hidden", className)}>
+      {src ? (
+        <img
+          src={src}
+          alt={player.name}
+          draggable={false}
+          ref={imgRef}
+          onLoad={readNatural}
+          className={cn("h-full w-full object-cover object-top", imgClassName)}
+          style={framed || blur ? { ...framed, ...blur } : undefined}
+        />
+      ) : (
+        <div className={cn("flex h-full w-full items-center justify-center font-black uppercase opacity-40", initialsClassName)}>
+          {initials(player.name)}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const initials = (name: string) =>
   (name || "?")

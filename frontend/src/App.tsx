@@ -78,6 +78,8 @@ const OverlayLookSwitch = lazy(() => import("./pages/OverlayLookSwitch"));
 // Theme review: a pretend auction per theme, no server involved.
 const ThemeGallery = lazy(() => import("./pages/auction-themes/ThemeGallery"));
 const ThemePreview = lazy(() => import("./pages/auction-themes/ThemePreview"));
+const SiteThemeGallery = lazy(() => import("./pages/site-themes/SiteThemeGallery"));
+const SiteThemePreview = lazy(() => import("./pages/site-themes/SiteThemePreview"));
 const OwnerPlanner = lazy(() => import("./pages/OwnerPlanner"));
 const PlannerLinks = lazy(() => import("./pages/PlannerLinks"));
 const PlayerCard = lazy(() => import("./pages/PlayerCard"));
@@ -266,6 +268,8 @@ const App = () => (
             {/* Auction theme review — unlisted, noindex, demo data only */}
             <Route path="/auction-themes" element={<ThemeGallery />} />
             <Route path="/auction-themes/:themeId/:view" element={<ThemePreview />} />
+            <Route path="/site-themes" element={<SiteThemeGallery />} />
+            <Route path="/site-themes/:themeId/:page" element={<SiteThemePreview />} />
 
             {/* Shareable player card — public by design, opened from the sold
                 WhatsApp message. /c/ is the short form printed on the image;
