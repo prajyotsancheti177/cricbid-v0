@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FC } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Grid3x3 } from "lucide-react";
-import { PAGE_LABEL, SITE_PAGES, type SitePage, type SitePlayer } from "./contract";
+import { PREVIEW_PAGE_LABEL, PREVIEW_PAGES, type PreviewPage, type RegForm, type RegisterProps, type SitePlayer } from "./contract";
 import { SITE_DEMO } from "./demo/siteDemo";
 import { SITE_DEMO_BIG, SITE_DEMO_SPARSE } from "./demo/siteDemoVariants";
+import { regDemoBig, regDemoForm, regDemoSparse, useDemoRegistration, type RegDemoState } from "./demo/regDemo";
 import { buildHelpers } from "./kit";
 import { THEMES, themeMeta, useSiteTheme } from "./registry";
 
@@ -15,11 +16,12 @@ import { THEMES, themeMeta, useSiteTheme } from "./registry";
  *
  *   ?chrome=0   hide the review bar (press H to toggle)
  *   ?motion=0   preview with motion off
- *   ?data=sparse|big   stress data (see demo/siteDemoVariants.ts)
+ *   ?data=sparse|big   stress data (see demo/siteDemoVariants.ts, demo/regDemo.ts)
+ *   ?state=done|error|closed   the registration form opened on that state
  */
 const SiteThemePreview = () => {
   const { themeId = "", page: rawPage = "tournaments" } = useParams();
-  const page = (SITE_PAGES.includes(rawPage as SitePage) ? rawPage : "tournaments") as SitePage;
+  const page = (PREVIEW_PAGES.includes(rawPage as PreviewPage) ? rawPage : "tournaments") as PreviewPage;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -48,7 +50,7 @@ const SiteThemePreview = () => {
   }, [page, themeId]);
 
   const to = useCallback(
-    (theme: string, p: SitePage) => navigate({ pathname: `/site-themes/${theme}/${p}`, search: params.toString() ? `?${params}` : "" }),
+    (theme: string, p: PreviewPage) => navigate({ pathname: `/site-themes/${theme}/${p}`, search: params.toString() ? `?${params}` : "" }),
     [navigate, params],
   );
 
@@ -78,13 +80,27 @@ const SiteThemePreview = () => {
   const i = THEMES.findIndex((t) => t.id === themeId);
   const prev = THEMES[(i - 1 + THEMES.length) % THEMES.length];
   const next = THEMES[(i + 1) % THEMES.length];
-  const Page = module
+  const Page = module && page !== "register"
     ? { tournaments: module.Tournaments, tournament: module.Tournament, players: module.Players, teams: module.Teams, team: module.Team }[page]
     : null;
+  const stateParam = params.get("state");
 
   return (
     <MotionConfig reducedMotion={motionOn ? "never" : "always"}>
-      {loading || !Page ? (
+      {page === "register" ? (
+        loading ? (
+          <div className="min-h-screen bg-black" />
+        ) : (
+          <RegisterPreview
+            key={`${themeId}-${params.get("data") ?? ""}-${stateParam ?? ""}`}
+            Register={module?.Register}
+            themeName={meta.name}
+            dataKey={params.get("data")}
+            state={stateParam}
+            pageProps={{ data, helpers, selectedPlayer: selected, motionOn }}
+          />
+        )
+      ) : loading || !Page ? (
         <div className="min-h-screen bg-black" />
       ) : (
         <Page key={`${themeId}-${page}-${params.get("data") ?? ""}`} data={data} helpers={helpers} selectedPlayer={selected} motionOn={motionOn} />
@@ -106,9 +122,9 @@ const SiteThemePreview = () => {
             <ChevronRight className="h-4 w-4" />
           </button>
           <span className="mx-1 h-5 w-px bg-white/15" />
-          {SITE_PAGES.map((p) => (
+          {PREVIEW_PAGES.map((p) => (
             <button key={p} type="button" onClick={() => to(themeId, p)} className={`h-8 rounded-xl px-2.5 ${p === page ? "bg-white text-black" : "hover:bg-white/15"}`}>
-              {PAGE_LABEL[p]}
+              {PREVIEW_PAGE_LABEL[p]}
             </button>
           ))}
           <Link to={`/auction-themes/${themeId}/room`} className="h-8 rounded-xl px-2.5 leading-8 text-white/70 hover:bg-white/15">
@@ -119,6 +135,40 @@ const SiteThemePreview = () => {
       )}
     </MotionConfig>
   );
+};
+
+/**
+ * The registration page on made-up data. Its own component so the demo
+ * controller's state resets with the theme, the data set or ?state.
+ */
+const RegisterPreview = ({
+  Register,
+  themeName,
+  dataKey,
+  state,
+  pageProps,
+}: {
+  Register: FC<RegisterProps> | undefined;
+  themeName: string;
+  dataKey: string | null;
+  state: string | null;
+  pageProps: Omit<RegisterProps, "form" | "reg">;
+}) => {
+  const form: RegForm = useMemo(() => {
+    const t = pageProps.data.tournament;
+    const base = dataKey === "sparse" ? regDemoSparse() : dataKey === "big" ? regDemoBig(t) : regDemoForm(t);
+    return state === "closed" ? { ...base, open: false } : base;
+  }, [dataKey, state, pageProps.data.tournament]);
+  const reg = useDemoRegistration(form, state === "done" || state === "error" ? (state as RegDemoState) : null);
+
+  if (!Register) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#07080d] px-6 text-center text-white/60" style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>
+        {themeName} has no registration form yet.
+      </div>
+    );
+  }
+  return <Register {...pageProps} form={form} reg={reg} />;
 };
 
 export default SiteThemePreview;

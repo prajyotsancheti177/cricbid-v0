@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { getTeamColor } from "@/lib/overlayUtils";
 import { getDriveThumbnail } from "@/lib/imageUtils";
 import { initials } from "../auction-themes/kit";
-import type { PlayerState, SiteHelpers, SitePlayer, SiteTeam } from "./contract";
+import type { ChangeEvent } from "react";
+import type { PlayerState, RegController, RegField, RegForm, RegSection, SiteHelpers, SitePlayer, SiteTeam } from "./contract";
 
 /**
  * Shared logic for site themes, so every theme filters, sorts and formats the
@@ -99,3 +100,110 @@ export const squadFill = (t: SiteTeam) => Math.min(1, t.players.length / Math.ma
 
 /** Share of the purse spent, 0–1. */
 export const purseUsed = (t: SiteTeam) => Math.min(1, t.totalSpent / Math.max(1, t.totalSpent + t.remainingBudget));
+
+/* ------------------------------------------------------------------ */
+/* Player registration                                                 */
+/* ------------------------------------------------------------------ */
+
+/** The DOM id for a registration field's control. Labels use it as htmlFor; the controller focuses it on error. */
+export const regDomId = (fieldId: string) => `reg-${fieldId}`;
+/** The DOM id for a field's error/hint text, for aria-describedby. */
+export const regNoteId = (fieldId: string) => `reg-${fieldId}-note`;
+
+export const REG_SECTION_TITLE: Record<RegSection, string> = {
+  about: "About you",
+  cricket: "Your cricket",
+  extra: "A few more questions",
+  payment: "Registration fee",
+};
+
+export interface RegSectionGroup {
+  key: RegSection;
+  title: string;
+  fields: RegField[];
+}
+
+/**
+ * The form's fields grouped into sections, in order, skipping empty ones.
+ * "payment" is listed when there is a payment panel or a payment-proof
+ * upload; draw its fields inside the panel.
+ */
+export const regSections = (form: RegForm): RegSectionGroup[] => {
+  const order: RegSection[] = ["about", "cricket", "extra", "payment"];
+  return order
+    .map((key) => ({ key, title: REG_SECTION_TITLE[key], fields: form.fields.filter((f) => f.section === key) }))
+    .filter((g) => g.fields.length > 0 || (g.key === "payment" && !!form.payment));
+};
+
+const INPUT_TYPE: Partial<Record<RegField["type"], string>> = { text: "text", number: "number", tel: "tel", email: "email" };
+const AUTOCOMPLETE: Record<string, string> = { name: "name", mobile: "tel-national", email: "email", address: "street-address", age: "off" };
+const INPUT_MODE: Partial<Record<RegField["type"], "numeric" | "tel" | "email" | "text">> = { number: "numeric", tel: "tel", email: "email" };
+
+/**
+ * Everything a text, number, tel, email or textarea control needs: spread it
+ * on the <input>/<textarea> and style it however the theme likes.
+ */
+export const regTextProps = (field: RegField, reg: RegController) => ({
+  id: regDomId(field.id),
+  name: field.id,
+  ...(field.type === "textarea" ? {} : { type: INPUT_TYPE[field.type] ?? "text" }),
+  value: String(reg.values[field.id] ?? ""),
+  onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => reg.setValue(field.id, e.target.value),
+  placeholder: field.placeholder ?? "",
+  autoComplete: AUTOCOMPLETE[field.id] ?? "off",
+  inputMode: INPUT_MODE[field.type],
+  "aria-required": field.required || undefined,
+  "aria-invalid": reg.errors[field.id] ? true : undefined,
+  "aria-describedby": reg.errors[field.id] || field.hint ? regNoteId(field.id) : undefined,
+});
+
+/** For a native <select>. Render a first, empty <option value=""> with field.placeholder. */
+export const regSelectProps = (field: RegField, reg: RegController) => ({
+  id: regDomId(field.id),
+  name: field.id,
+  value: String(reg.values[field.id] ?? ""),
+  onChange: (e: ChangeEvent<HTMLSelectElement>) => reg.setValue(field.id, e.target.value),
+  "aria-required": field.required || undefined,
+  "aria-invalid": reg.errors[field.id] ? true : undefined,
+  "aria-describedby": reg.errors[field.id] || field.hint ? regNoteId(field.id) : undefined,
+});
+
+/** For a checkbox <input>. */
+export const regCheckProps = (field: RegField, reg: RegController) => ({
+  id: regDomId(field.id),
+  name: field.id,
+  type: "checkbox" as const,
+  checked: reg.values[field.id] === true,
+  onChange: (e: ChangeEvent<HTMLInputElement>) => reg.setValue(field.id, e.target.checked),
+  "aria-invalid": reg.errors[field.id] ? true : undefined,
+  "aria-describedby": reg.errors[field.id] || field.hint ? regNoteId(field.id) : undefined,
+});
+
+/**
+ * For a photo or file <input type="file">. It is usually visually hidden
+ * (className "sr-only") behind a themed <label htmlFor={regDomId(id)}> that
+ * acts as the button; the input clears itself so the same file can be picked
+ * again.
+ */
+export const regFileProps = (field: RegField, reg: RegController) => ({
+  id: regDomId(field.id),
+  name: field.id,
+  type: "file" as const,
+  accept: field.type === "photo" ? "image/*" : "image/*,application/pdf",
+  onChange: (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0] ?? null;
+    e.target.value = "";
+    if (f) reg.pickFile(field.id, f);
+  },
+  "aria-invalid": reg.errors[field.id] ? true : undefined,
+  "aria-describedby": reg.errors[field.id] || field.hint ? regNoteId(field.id) : undefined,
+});
+
+/** How many required fields are filled, for an optional progress meter. */
+export const regProgress = (form: RegForm, reg: RegController) => {
+  const req = form.fields.filter((f) => f.required);
+  const done = req.filter((f) =>
+    f.type === "photo" || f.type === "file" ? !!reg.files[f.id] : f.type === "checkbox" ? reg.values[f.id] === true : String(reg.values[f.id] ?? "").trim() !== "",
+  ).length;
+  return { done, total: req.length, share: req.length ? done / req.length : 1 };
+};

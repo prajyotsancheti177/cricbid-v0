@@ -4,6 +4,7 @@ import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteData, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
 import { STATE_LABEL, joinParts, placeOf, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
 import "./trailer-site.css";
+import Register from "./register";
 
 /**
  * TRAILER — the public pages cut as a movie trailer.
@@ -116,7 +117,7 @@ const Backdrop = ({ motionOn, colour }: { motionOn: boolean; colour?: string }) 
 
 type NavKey = "tournaments" | "players" | "teams";
 
-const Header = ({ helpers, active, motionOn }: { helpers: SiteHelpers; active: NavKey; motionOn: boolean }) => {
+const Header = ({ helpers, active, motionOn }: { helpers: SiteHelpers; active: NavKey | null; motionOn: boolean }) => {
   const items: [NavKey, string, () => void][] = [
     ["tournaments", "Tournaments", () => helpers.go.tournaments()],
     ["players", "Players", () => helpers.go.players()],
@@ -198,7 +199,7 @@ const BillingBlock = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers 
   </footer>
 );
 
-const Shell = ({ props, active, children, colour }: { props: PageProps; active: NavKey; children: ReactNode; colour?: string }) => {
+const Shell = ({ props, active, children, colour }: { props: PageProps; active: NavKey | null; children: ReactNode; colour?: string }) => {
   useGoogleFonts(FONTS);
   const { helpers, motionOn, data } = props;
   return (
@@ -1433,5 +1434,8 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;
+
+/** Shared with register.tsx (used only inside its components, so the import cycle is safe). */
+export { AMBER, GOLD, CREAM, INK, DISPLAY, TITLE, BODY, EASE, MUTED, FAINT, KICKER, tracked, rise, auctionWhen, Shell, Wrap, BackLink, GhostButton, Streak };

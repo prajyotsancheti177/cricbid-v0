@@ -20,6 +20,7 @@ import {
   inkOn,
   rise,
 } from "./parts";
+import Register from "./register";
 
 /**
  * NEWSROOM: the public pages as CricBid 24's auction desk. Every page title is
@@ -716,5 +717,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

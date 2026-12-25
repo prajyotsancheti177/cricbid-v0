@@ -157,3 +157,135 @@
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
+
+/* ── Registration form ─────────────────────────────────────────────────── */
+
+/* Clapperboard stripes for slates. */
+.ths .ths-clap {
+  background: repeating-linear-gradient(-45deg, #fbf4e8 0 5px, #050505 5px 10px);
+  box-shadow: 0 0 0 1px rgba(251, 244, 232, 0.5);
+}
+
+.ths .ths-reg {
+  color-scheme: dark;
+}
+.ths .ths-reg-control {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 236, 210, 0.45);
+  background: #071012;
+  color: var(--ths-cream);
+  font-family: "Oswald", "Arial Narrow", "Roboto Condensed", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.ths .ths-reg-control:hover {
+  border-color: rgba(255, 236, 210, 0.66);
+}
+.ths .ths-reg-control:focus {
+  border-color: var(--ths-amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+}
+.ths .ths-reg-control:focus-visible {
+  outline: 2px solid var(--ths-amber);
+  outline-offset: 2px;
+}
+.ths .ths-reg-control[aria-invalid="true"] {
+  border-color: #ff7a6b;
+  background: #1a0d0c;
+  box-shadow: inset 0 0 0 1px #ff7a6b;
+}
+.ths .ths-reg-control::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.ths .ths-reg-area {
+  min-height: 116px;
+  resize: vertical;
+}
+.ths .ths-reg-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.ths .ths-reg-select option {
+  background: #071012;
+  color: #fbf4e8;
+}
+
+/* Checkbox: a drawn box on a real, focusable input; the whole row is the target. */
+.ths .ths-reg-checkrow {
+  min-height: 56px;
+  background: #071012;
+  transition: background-color 160ms ease;
+}
+.ths .ths-reg-checkrow:hover {
+  background: #0c1a1d;
+}
+.ths .ths-reg-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1.5px solid rgba(255, 236, 210, 0.75);
+  border-radius: 2px;
+  background: #071012 center / 16px 16px no-repeat;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.ths .ths-reg-check:checked {
+  border-color: var(--ths-amber);
+  background-color: var(--ths-amber);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 L6.5 12 L13 4.5' fill='none' stroke='%23010405' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+.ths .ths-reg-check[aria-invalid="true"] {
+  border-color: #ff7a6b;
+}
+
+/* Photo / file: a hidden input behind a label acting as the button. */
+.ths .ths-reg-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 18px;
+  cursor: pointer;
+  font-family: "Oswald", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ths-cream);
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 210, 0.6);
+  transition: background-color 200ms ease;
+  white-space: nowrap;
+}
+.ths .ths-reg-pick:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.ths .ths-reg-file:focus-visible + .ths-reg-pick {
+  outline: 2px solid var(--ths-amber);
+  outline-offset: 3px;
+}
+
+.ths .ths-reg-meter {
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ths .ths-reg-spin {
+  animation: trailer-site-spin 0.9s linear infinite;
+}
+@keyframes trailer-site-spin {
+  to { transform: rotate(360deg); }
+}

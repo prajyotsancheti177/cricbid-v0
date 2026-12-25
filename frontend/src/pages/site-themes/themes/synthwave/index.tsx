@@ -4,6 +4,7 @@ import { PlayerPhoto, initials, rgb, useGoogleFonts } from "../../../auction-the
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
 import { STATE_LABEL, joinParts, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import "./synthwave-site.css";
+import Register from "./register";
 
 /**
  * SYNTHWAVE — the public pages of the 80s retro-future auction.
@@ -17,20 +18,20 @@ import "./synthwave-site.css";
 
 /* ── Tokens ───────────────────────────────────────────────────────────── */
 
-const MAG = "#ff2bd6";
-const CYAN = "#2de2e6";
-const SUN = "#ffd319";
-const LILAC = "#b18cff";
+export const MAG = "#ff2bd6";
+export const CYAN = "#2de2e6";
+export const SUN = "#ffd319";
+export const LILAC = "#b18cff";
 const FONTS = ["Monoton", "Orbitron:wght@500;700;800;900", "Share+Tech+Mono"];
-const F_HEAD = '"Orbitron", "Eurostile", "Microgramma", "Arial Black", system-ui, sans-serif';
-const F_NEON = '"Monoton", "Orbitron", "Arial Black", system-ui, sans-serif';
-const F_MONO = '"Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-const EASE = [0.2, 0.8, 0.2, 1] as const;
+export const F_HEAD = '"Orbitron", "Eurostile", "Microgramma", "Arial Black", system-ui, sans-serif';
+export const F_NEON = '"Monoton", "Orbitron", "Arial Black", system-ui, sans-serif';
+export const F_MONO = '"Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const EASE = [0.2, 0.8, 0.2, 1] as const;
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
+export type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
-const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, "0");
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+export const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, "0");
 
 const channels = (hex: string) => rgb(hex).split(",").map((v) => Number(v.trim()));
 /** Mix a hex toward white (0..1). */
@@ -50,7 +51,7 @@ const lum = (hex: string) => {
 };
 /** A team colour bright enough to read as a neon tube on deep indigo. */
 const neon = (hex: string) => (lum(hex) < 0.3 ? toHex(lift(hex, 0.35)) : hex);
-const neonText = (hex: string, strength = 1): CSSProperties => {
+export const neonText = (hex: string, strength = 1): CSSProperties => {
   const c = neon(hex);
   return {
     color: lift(hex, 0.55),
@@ -84,7 +85,7 @@ const itemV: Variants = {
   show: (i: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: 0.08 + Math.min(i, STAGGER_CAP) * 0.045 } }),
 };
 
-const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => (
+export const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => (
   <motion.div className={className} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay, ease: EASE }}>
     {children}
   </motion.div>
@@ -101,7 +102,7 @@ const Mountains = () => (
   </svg>
 );
 
-const Scene = ({ mountains = true, stars = true, style, className }: { mountains?: boolean; stars?: boolean; style?: Vars; className?: string }) => (
+export const Scene = ({ mountains = true, stars = true, style, className }: { mountains?: boolean; stars?: boolean; style?: Vars; className?: string }) => (
   <div className={cx("sws-scene", className)} style={style} aria-hidden>
     {stars && <div className="sws-stars" />}
     <div className="sws-sunwrap">
@@ -116,7 +117,7 @@ const Scene = ({ mountains = true, stars = true, style, className }: { mountains
   </div>
 );
 
-const Chrome = ({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) => (
+export const Chrome = ({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) => (
   <span className={cx("sws-chrome", className)} style={style}>
     {children}
   </span>
@@ -185,7 +186,7 @@ const PageTitle = ({ kicker, title, sub }: { kicker: string; title: string; sub?
 
 type NavKey = "tournaments" | "players" | "teams";
 
-const Shell = ({ props, active, children }: { props: PageProps; active: NavKey; children: ReactNode }) => {
+export const Shell = ({ props, active, children }: { props: PageProps; active: NavKey | null; children: ReactNode }) => {
   useFonts();
   const { helpers, motionOn } = props;
   const nav: [NavKey, string, () => void][] = [
@@ -236,7 +237,7 @@ const Shell = ({ props, active, children }: { props: PageProps; active: NavKey; 
 
 /* ── Small parts ──────────────────────────────────────────────────────── */
 
-const Chip = ({ colour, children, className }: { colour: string; children: ReactNode; className?: string }) => (
+export const Chip = ({ colour, children, className }: { colour: string; children: ReactNode; className?: string }) => (
   <span className={cx("sws-chip uppercase", className)} style={{ color: colour, fontFamily: F_MONO, letterSpacing: "0.16em" }}>
     {children}
   </span>
@@ -726,7 +727,7 @@ const Tournaments = (props: PageProps) => {
 
 /* ── Tournament ───────────────────────────────────────────────────────── */
 
-const BackLink = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
+export const BackLink = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
   <button type="button" onClick={onClick} className="sws-back sws-legible inline-flex items-center gap-2 text-[12px] uppercase sm:text-[13px]" style={{ fontFamily: F_MONO }}>
     <span aria-hidden>◀</span> {children}
   </button>
@@ -1164,5 +1165,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

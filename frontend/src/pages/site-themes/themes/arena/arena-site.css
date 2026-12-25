@@ -183,3 +183,120 @@
 .st-arena .a-search::placeholder {
   color: rgba(226, 232, 240, 0.45);
 }
+
+/* ── Registration form ───────────────────────────────────────────────── */
+
+.st-arena .a-form {
+  color-scheme: dark;
+}
+.st-arena .a-flabel {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f1f5f9;
+}
+
+/* Control edge: the outer box is the border, the inner box the fill. */
+.st-arena .a-ctl {
+  --c: 10px;
+  padding: 2px;
+  background: rgba(226, 232, 240, 0.42);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  transition: background-color 0.15s;
+}
+.st-arena .a-ctl > .a-ctl-in {
+  position: relative;
+  background: #0d1014;
+  clip-path: polygon(calc(var(--c) - 1px) 0, 100% 0, 100% calc(100% - var(--c) + 1px), calc(100% - var(--c) + 1px) 100%, 0 100%, 0 calc(var(--c) - 1px));
+  transition: box-shadow 0.15s;
+}
+.st-arena .a-ctl:hover {
+  background: rgba(226, 232, 240, 0.6);
+}
+.st-arena .a-ctl:focus-within {
+  background: var(--lime);
+}
+.st-arena .a-ctl:focus-within > .a-ctl-in {
+  box-shadow: inset 4px 0 0 var(--lime), inset 0 0 24px rgba(var(--lime-rgb), 0.08);
+}
+.st-arena .a-ctl.a-ctl-err {
+  background: #fb7185;
+}
+.st-arena .a-ctl.a-ctl-err > .a-ctl-in {
+  background: #170d10;
+}
+
+.st-arena .a-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  background: transparent;
+  color: #f8fafc;
+  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+.st-arena .a-input:focus-visible {
+  outline: none;
+}
+.st-arena .a-input::placeholder {
+  color: rgba(226, 232, 240, 0.45);
+  font-weight: 500;
+}
+.st-arena .a-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.st-arena .a-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 46px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.st-arena .a-select option {
+  background: #0d1014;
+  color: #f1f5f9;
+}
+
+/* File / photo pickers: the input is hidden, the label is the button. */
+.st-arena .a-pick {
+  transition: filter 0.15s, transform 0.15s;
+}
+.st-arena .a-pick:hover {
+  filter: brightness(1.12);
+}
+.st-arena .a-file:focus-within .a-pick {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.st-arena .a-ctl label:has(input:focus-visible) {
+  box-shadow: inset 4px 0 0 var(--lime);
+}
+
+.st-arena a:focus-visible,
+.st-arena select:focus-visible,
+.st-arena textarea:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.st-arena .a-ctl select:focus-visible,
+.st-arena .a-ctl textarea:focus-visible {
+  outline: none;
+}
+.st-arena .a-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.st-arena .a-submit:disabled {
+  cursor: progress;
+}
+.st-arena .a-submit:disabled .a-lift {
+  transform: none;
+  filter: none;
+}

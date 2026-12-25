@@ -4,6 +4,7 @@ import { PlayerPhoto, useGoogleFonts } from "../../../auction-themes/kit";
 import { FlapCtx, FlapLine, LabelLine, PictureFlap, type Seg, type Tone } from "../../../auction-themes/themes/splitflap/flap";
 import "../../../auction-themes/themes/splitflap/splitflap.css";
 import "./site.css";
+import Register from "./register";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
 import { STATE_LABEL, joinParts, placeOf, purseUsed, usePlayerFilters, useTeamSearch } from "../../kit";
 
@@ -30,7 +31,7 @@ const BOARD_STATUS: Record<TournamentStatus, { text: string; tone: Tone }> = {
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 /** "10:30" (IST), or "" when the auction has no date yet. */
-const timeOf = (iso: string) => {
+export const timeOf = (iso: string) => {
   const d = iso ? new Date(iso) : null;
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) : "";
 };
@@ -59,7 +60,7 @@ const fitWords = (text: string, cols: number) => {
  * long for the board keeps its first words and ends in "…" (hyphenated words
  * may break after the hyphen; a single over-long word is cut).
  */
-const wrapWords = (text: string, cols: number, lines: number): string[] => {
+export const wrapWords = (text: string, cols: number, lines: number): string[] => {
   const words = (text || "")
     .toUpperCase()
     .split(/\s+/)
@@ -90,7 +91,7 @@ const units = (segs: Seg[]) => {
   return n + (n - 1) * 0.1 + (segs.length - 1) * 0.6;
 };
 
-const useNarrow = () => {
+export const useNarrow = () => {
   const q = "(max-width: 720px)";
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {
@@ -115,11 +116,11 @@ const useClock = () => {
 
 /* ── Pieces ───────────────────────────────────────────────────────────── */
 
-const Plate = ({ children, tone = "d", className }: { children: ReactNode; tone?: "y" | "r" | "d" | "w"; className?: string }) => (
+export const Plate = ({ children, tone = "d", className }: { children: ReactNode; tone?: "y" | "r" | "d" | "w"; className?: string }) => (
   <span className={`sf-plate sf-plate-${tone}${className ? ` ${className}` : ""}`}>{children}</span>
 );
 
-const Lamp = ({ on, blink }: { on: boolean; blink?: boolean }) => <span className={`sf-lamp${blink ? " sfs-blink" : ""}`} data-on={on ? "1" : "0"} aria-hidden />;
+export const Lamp = ({ on, blink }: { on: boolean; blink?: boolean }) => <span className={`sf-lamp${blink ? " sfs-blink" : ""}`} data-on={on ? "1" : "0"} aria-hidden />;
 
 interface TilesProps {
   segs: Seg[];
@@ -137,7 +138,7 @@ interface TilesProps {
 }
 
 /** A run of flap cells at a fixed tile size (it shrinks only when its container is narrower). */
-const Tiles = ({ segs, scale = 1, ar = 0.72, mount, delay = 0, stagger = 24, steps = 2, stepMs = 64, row = 0, className, style }: TilesProps) => (
+export const Tiles = ({ segs, scale = 1, ar = 0.72, mount, delay = 0, stagger = 24, steps = 2, stepMs = 64, row = 0, className, style }: TilesProps) => (
   <div className={`sfs-tiles${className ? ` ${className}` : ""}`} style={{ width: `calc(var(--sfs-tile) * ${(units(segs) * scale).toFixed(3)})`, ...style }} aria-hidden>
     <FlapLine segs={segs} ar={ar} mount={mount} delay={delay} stagger={stagger} steps={steps} stepMs={stepMs} row={row} />
   </div>
@@ -219,7 +220,7 @@ const Clock = () => {
   );
 };
 
-const Shell = ({ props, active, children }: { props: PageProps; active: "tournaments" | "players" | "teams"; children: ReactNode }) => {
+export const Shell = ({ props, active, children }: { props: PageProps; active?: "tournaments" | "players" | "teams"; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   const { helpers, motionOn } = props;
   const env = useMemo(() => ({ motionOn, spin: 0 }), [motionOn]);
@@ -1118,5 +1119,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

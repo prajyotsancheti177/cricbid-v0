@@ -38,6 +38,7 @@ import {
   rise,
   wipe,
 } from "./ui";
+import Register from "./register";
 
 /**
  * PRIME TIME — the public pages as a T20 league's broadcast package:
@@ -653,5 +654,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

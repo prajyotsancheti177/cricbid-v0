@@ -209,3 +209,160 @@
 .uts-site .uts-break {
   overflow-wrap: anywhere;
 }
+
+/* ── Registration form ──────────────────────────────────────────────────── */
+
+.uts-site .uts-form {
+  color-scheme: dark;
+}
+
+.uts-site .uts-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(232, 182, 76, 0.7);
+  background: rgba(24, 4, 14, 0.88);
+  color: var(--ut-ivory);
+  padding: 0 1rem;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.uts-site .uts-input::placeholder {
+  color: rgba(246, 213, 139, 0.55);
+}
+.uts-site .uts-input:hover {
+  border-color: var(--ut-gold-soft);
+}
+.uts-site .uts-input:focus {
+  outline: none;
+}
+.uts-site .uts-input:focus-visible {
+  border-color: var(--ut-saffron);
+  background: rgba(34, 6, 20, 0.95);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+.uts-site .uts-area {
+  min-height: 104px;
+  padding: 0.8rem 1rem;
+  resize: vertical;
+}
+.uts-site .uts-input[type="number"] {
+  -moz-appearance: textfield;
+}
+.uts-site .uts-input[type="number"]::-webkit-inner-spin-button,
+.uts-site .uts-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.uts-site .uts-select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 2.8rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f6d58b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 18px 18px;
+}
+.uts-site .uts-select option {
+  background: #2b0716;
+  color: #fff3dc;
+}
+
+.uts-site .uts-bad,
+.uts-site .uts-bad:hover {
+  border-color: #fb7185 !important;
+  border-width: 2px;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18);
+}
+
+/* Checkbox: a real input drawn as a gold-edged box. */
+.uts-site .uts-checkrow {
+  border: 1.5px solid rgba(232, 182, 76, 0.45);
+  background: rgba(24, 4, 14, 0.6);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.uts-site .uts-checkrow:hover {
+  border-color: var(--ut-gold-soft);
+}
+.uts-site .uts-checkrow:has(.uts-check:focus-visible) {
+  border-color: var(--ut-saffron);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+.uts-site .uts-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--ut-gold);
+  background: rgba(24, 4, 14, 0.9);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.uts-site .uts-check:focus {
+  outline: none;
+}
+.uts-site .uts-check:checked {
+  border-color: var(--ut-saffron);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff8ea' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 10.5l3.6 3.6L15.5 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat,
+    linear-gradient(135deg, #ea580c, #db2777);
+}
+
+/* Photo / file drop: a dashed frame around the preview and the pick button. */
+.uts-site .uts-drop {
+  border: 1.5px dashed rgba(232, 182, 76, 0.6);
+  background: rgba(24, 4, 14, 0.5);
+}
+.uts-site input[type="file"]:focus-visible + .uts-drop .uts-pick .uts-edge {
+  background: var(--ut-saffron);
+}
+.uts-site input[type="file"]:focus-visible + .uts-drop {
+  border-color: var(--ut-saffron);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+
+/* Poster: a carved gold frame. */
+.uts-site .uts-poster {
+  background: linear-gradient(160deg, rgba(232, 182, 76, 0.75), rgba(120, 60, 20, 0.6) 40%, rgba(232, 182, 76, 0.7));
+  box-shadow: inset 0 0 0 1px rgba(255, 243, 220, 0.35), 0 24px 50px -24px rgba(0, 0, 0, 0.85);
+}
+.uts-site .uts-poster img {
+  background: #1e0612;
+}
+
+/* Shagun (fee) panel: warmer, with a marigold wash. */
+.uts-site .uts-shagun {
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, rgba(249, 115, 22, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(84, 16, 36, 0.8), rgba(38, 8, 28, 0.84));
+  border-color: rgba(232, 182, 76, 0.5);
+}
+
+/* Submit */
+.uts-site .uts-submit:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+.uts-site .uts-submit:hover .uts-cta-arrow {
+  transform: translateX(4px);
+}
+.uts-site .uts-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 248, 234, 0.35);
+  border-top-color: #fff8ea;
+  animation: uts-turn 0.8s linear infinite;
+}
+@keyframes uts-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

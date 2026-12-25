@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Gavel } from "lucide-react";
-import { PAGE_LABEL, SITE_PAGES } from "./contract";
+import { PREVIEW_PAGE_LABEL, PREVIEW_PAGES } from "./contract";
 import { THEMES } from "./registry";
 
 /**
@@ -16,9 +16,9 @@ const SiteThemeGallery = () => (
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/40">CricBid · page looks</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">Dress the whole tournament</h1>
           <p className="mt-3 max-w-2xl text-white/60">
-            {THEMES.length} themes for the tournament list, a tournament, its players, its teams and a team's squad. Each
+            {THEMES.length} themes for the tournament list, a tournament, its players, its teams, a team's squad and the player registration form. Each
             matches the auction room of the same name, so a tournament can look the same from its listing to its last
-            sale. Everything here is made-up data; the live pages are unchanged.
+            sale. Everything here is made-up data, and the sample registration forms send nothing.
           </p>
         </div>
         <Link to="/auction-themes" className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/10">
@@ -41,9 +41,9 @@ const SiteThemeGallery = () => (
               <h2 className="mt-2 text-2xl font-black" style={{ color: t.accent }}>{t.name}</h2>
               <p className="mt-1 min-h-[2.5rem] text-sm text-white/55">{t.tagline}</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
-                {SITE_PAGES.map((p) => (
+                {PREVIEW_PAGES.map((p) => (
                   <Link key={p} to={`/site-themes/${t.id}/${p}`} className="rounded-xl bg-white/[0.06] px-3 py-2 text-sm font-semibold hover:bg-white/15">
-                    {PAGE_LABEL[p]}
+                    {PREVIEW_PAGE_LABEL[p]}
                   </Link>
                 ))}
                 <Link to={`/auction-themes/${t.id}/room`} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white/60 hover:bg-white/10">

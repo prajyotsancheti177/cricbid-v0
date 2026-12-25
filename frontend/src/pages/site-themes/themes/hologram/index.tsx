@@ -45,6 +45,7 @@ import {
   tc,
   vars,
 } from "./parts";
+import Register from "./register";
 
 /**
  * HOLOGRAM — the public pages as a sci-fi command-centre HUD.
@@ -1323,5 +1324,6 @@ const theme: SiteThemeModule = {
   Players,
   Teams,
   Team,
+  Register,
 };
 export default theme;

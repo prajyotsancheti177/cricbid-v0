@@ -687,7 +687,8 @@ export const Shell = ({
   children,
 }: {
   props: PageProps;
-  active: NavKey;
+  /** The nav item to mark as current; null on pages outside the nav (the registration form). */
+  active: NavKey | null;
   children: ReactNode;
 }) => {
   useGoogleFonts(FONTS);

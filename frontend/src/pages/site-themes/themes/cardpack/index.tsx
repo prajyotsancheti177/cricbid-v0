@@ -6,6 +6,7 @@ import { Emblem, posOf, tierOf, tierVars, type Tier } from "../../../auction-the
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
 import { STATE_LABEL, joinParts, placeOf, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import "./cardpack-site.css";
+import Register from "./register";
 
 /**
  * CARD PACK — the public pages as a trading-card collection.
@@ -1133,5 +1134,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

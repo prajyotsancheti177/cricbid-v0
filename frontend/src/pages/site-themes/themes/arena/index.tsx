@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import Register from "./register";
 import { CalendarDays, Mail, MapPin, Phone, User } from "lucide-react";
 import { PlayerPhoto, RollingNumber, rgb } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament } from "../../contract";
@@ -928,5 +929,5 @@ const Team = (props: PageProps) => {
 // SLATE kept exported from parts for status colours; referenced here so the import stays honest.
 void SLATE;
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

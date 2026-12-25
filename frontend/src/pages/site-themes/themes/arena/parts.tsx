@@ -517,7 +517,7 @@ export const EmptyState = ({ title, body, action }: { title: string; body: strin
 
 type NavKey = "tournaments" | "players" | "teams";
 
-export const Shell = ({ props, active, children }: { props: PageProps; active: NavKey; children: ReactNode }) => {
+export const Shell = ({ props, active, children }: { props: PageProps; active?: NavKey; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   const { helpers, data, motionOn } = props;
   const live = data.tournaments.find((t) => t.status === "live");

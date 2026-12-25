@@ -609,3 +609,296 @@
   0%, 100% { opacity: 0.2; }
   40% { opacity: 1; }
 }
+
+/* ── Player registration form: a team sheet set into the scoreboards ───── */
+
+.sfl .sfl-form { color-scheme: dark; }
+.sfl textarea:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+.sfl .sfl-board-head {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.11), rgba(125, 211, 252, 0.02) 70%);
+  box-shadow: inset 0 -1px 0 rgba(125, 211, 252, 0.16);
+}
+@media (min-width: 640px) { .sfl .sfl-board-head { padding: 16px 24px; } }
+
+.sfl .sfl-flabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #f3fbff;
+  overflow-wrap: anywhere;
+}
+.sfl .sfl-req {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  vertical-align: 0.18em;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+
+/* The console: dark well, ice edge (≥3:1 against the board), white text */
+.sfl .sfl-ctl {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  border-radius: 3px;
+  background-color: #060d19;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sfl .sfl-ctl::placeholder { color: rgba(186, 230, 253, 0.55); opacity: 1; }
+.sfl .sfl-ctl:hover { border-color: rgba(125, 211, 252, 0.8); }
+.sfl .sfl-ctl:focus { outline: none; }
+.sfl .sfl-ctl:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+  border-color: var(--ice);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 22px rgba(125, 211, 252, 0.28);
+}
+.sfl textarea.sfl-ctl { min-height: 112px; resize: vertical; }
+.sfl select.sfl-ctl {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 46px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ice) 50%),
+    linear-gradient(135deg, var(--ice) 50%, transparent 50%);
+  background-position: calc(100% - 23px) 50%, calc(100% - 16px) 50%;
+  background-size: 7px 7px, 7px 7px;
+  background-repeat: no-repeat;
+}
+.sfl select.sfl-ctl.is-empty { color: rgba(186, 230, 253, 0.72); }
+.sfl select.sfl-ctl option { background: #050a14; color: #fff; }
+.sfl .sfl-ctl[aria-invalid="true"] {
+  border-color: #fb7185;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 1px #fb7185, 0 0 18px rgba(251, 113, 133, 0.22);
+}
+
+.sfl .sfl-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.sfl .sfl-note.is-err { color: #fda4af; font-weight: 700; }
+.sfl .sfl-err-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1a0207;
+  background: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.6);
+}
+
+/* Checkbox: the whole row is the switch; the box lights like an LED */
+.sfl .sfl-check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: 3px;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  background: rgba(125, 211, 252, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.sfl .sfl-check:hover { background: rgba(125, 211, 252, 0.08); }
+.sfl .sfl-check:has(input:checked) { border-color: rgba(125, 211, 252, 0.8); background: rgba(125, 211, 252, 0.09); }
+.sfl .sfl-check:has(input[aria-invalid="true"]) { border-color: #fb7185; box-shadow: 0 0 0 1px #fb7185; }
+.sfl .sfl-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  border: 2px solid rgba(125, 211, 252, 0.8);
+  background: #02050b;
+  color: #02101a;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.sfl .sfl-box svg { opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+.sfl .sfl-check input:checked + .sfl-box { background: var(--ice); border-color: var(--ice); box-shadow: 0 0 14px rgba(125, 211, 252, 0.6); }
+.sfl .sfl-check input:checked + .sfl-box svg { opacity: 1; transform: none; }
+.sfl .sfl-check input:focus-visible + .sfl-box { outline: 2px solid var(--ice); outline-offset: 3px; }
+.sfl .sfl-check input[aria-invalid="true"] + .sfl-box { border-color: #fb7185; }
+
+/* Photo and file pickers: a themed label in front of a hidden input */
+.sfl .sfl-pick {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: 3px;
+  border: 1px dashed rgba(125, 211, 252, 0.65);
+  background: rgba(125, 211, 252, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.sfl .sfl-pick:hover { background: rgba(125, 211, 252, 0.09); border-color: var(--ice); }
+.sfl .sfl-pick.is-picked { border-style: solid; border-color: rgba(134, 239, 172, 0.6); }
+.sfl .sfl-file-in:focus-visible + .sfl-pick,
+.sfl .sfl-file-in:focus-visible + label { outline: 2px solid var(--ice); outline-offset: 2px; }
+.sfl .sfl-file-in[aria-invalid="true"] + .sfl-pick { border: 1px solid #fb7185; box-shadow: 0 0 0 1px #fb7185; }
+.sfl .sfl-slot {
+  flex: none;
+  width: 60px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.14) 0.8px, transparent 1.3px) 0 0 / 5px 5px,
+    #03070d;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.3);
+}
+.sfl .sfl-doc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 2px;
+  color: var(--ice);
+  background: #03070d;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.3);
+}
+.sfl .sfl-change {
+  flex: none;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+.sfl .sfl-portrait {
+  position: relative;
+  flex: none;
+  width: 132px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #03070d;
+  box-shadow: 0 0 0 2px #04060a, 0 0 0 3px rgba(125, 211, 252, 0.55), 0 0 24px rgba(125, 211, 252, 0.25);
+}
+.sfl .sfl-small-btn { height: 46px; padding: 0 16px; font-size: 15px; letter-spacing: 0.14em; }
+
+/* Payment */
+.sfl .sfl-qr {
+  padding: 12px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #04060a, 0 0 0 4px rgba(125, 211, 252, 0.4), 0 0 30px rgba(125, 211, 252, 0.18);
+}
+.sfl .sfl-upi {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  color: #fff;
+  background: #02040a;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.4);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.sfl .sfl-pay { height: auto; min-height: 52px; padding: 12px 18px; letter-spacing: 0.1em; text-align: center; }
+
+/* Profile login + refusal */
+.sfl .sfl-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.12), rgba(125, 211, 252, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+}
+.sfl .sfl-login > :first-child { flex: 1 1 240px; }
+.sfl .sfl-refuse {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.32), rgba(190, 18, 60, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.7), 0 0 30px rgba(244, 63, 94, 0.15);
+}
+.sfl .sfl-refuse-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: 900;
+  color: #1a0207;
+  background: #fb7185;
+  box-shadow: 0 0 14px rgba(251, 113, 133, 0.7);
+}
+
+.sfl .sfl-submit { height: 60px; font-size: 20px; }
+.sfl .sfl-submit:disabled { cursor: progress; opacity: 0.8; }
+.sfl .sfl-submit .sfl-dots i { background: #02101a; }
+
+.sfl .sfl-open-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 9px #4ade80;
+}
+.sfl .sfl-open-dot.is-off { background: #f43f5e; box-shadow: 0 0 9px #f43f5e; }
+
+/* One floodlight flash over the board when a registration lands */
+.sfl .sfl-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(240, 250, 255, 0.85), rgba(125, 211, 252, 0.25) 45%, transparent 75%);
+}

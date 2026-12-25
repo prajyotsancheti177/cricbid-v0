@@ -210,3 +210,99 @@
   transform: none;
 }
 
+
+/* ── Registration form ─────────────────────────────────────────────── */
+.pts .pts-reg { color-scheme: dark; }
+.pts .pts-in {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 12px 16px 12px 16px;
+  border: 1.5px solid rgba(160, 182, 240, 0.62);
+  border-left: 5px solid #f5b301;
+  border-radius: 0;
+  background: linear-gradient(180deg, #0f2259 0%, #0a1a46 100%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.pts .pts-in::placeholder { color: rgba(255, 255, 255, 0.52); font-weight: 500; }
+.pts .pts-in:hover { border-color: rgba(200, 214, 255, 0.85); border-left-color: #ffe08a; }
+.pts .pts-in:focus { outline: none; border-color: #ffe08a; box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.38); }
+.pts .pts-in:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+.pts .pts-textarea { min-height: 112px; resize: vertical; }
+.pts .pts-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 20'%3E%3Cpath d='M0 0 H9 L16 9 L23 0 H32 L16 20 Z' fill='%23f5b301'/%3E%3C/svg%3E") no-repeat right 16px center / 18px 12px,
+    linear-gradient(180deg, #0f2259 0%, #0a1a46 100%);
+}
+.pts .pts-select option { background: #0a1a46; color: #fff; font-size: 17px; }
+.pts .pts-in[aria-invalid="true"] {
+  border-color: #ff5c72;
+  border-left-color: #ff3350;
+  box-shadow: inset 0 0 0 1px #ff5c72;
+  background: linear-gradient(180deg, #33102c 0%, #240a22 100%);
+}
+.pts .pts-select[aria-invalid="true"] {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 20'%3E%3Cpath d='M0 0 H9 L16 9 L23 0 H32 L16 20 Z' fill='%23ff7a8c'/%3E%3C/svg%3E") no-repeat right 16px center / 18px 12px,
+    linear-gradient(180deg, #33102c 0%, #240a22 100%);
+}
+
+/* checkbox rows and upload boxes */
+.pts .pts-checkrow,
+.pts .pts-filebox {
+  min-height: 56px;
+  border: 1.5px solid rgba(160, 182, 240, 0.5);
+  background: rgba(10, 26, 70, 0.85);
+  transition: border-color 160ms ease;
+}
+.pts .pts-checkrow:hover { border-color: rgba(200, 214, 255, 0.85); }
+.pts .pts-filebox-err { border-color: #ff5c72 !important; box-shadow: inset 0 0 0 1px #ff5c72; background: rgba(48, 10, 38, 0.85); }
+.pts .pts-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid rgba(200, 214, 255, 0.85);
+  background: #06122f;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.pts .pts-check:checked {
+  border-color: #f5b301;
+  background: #f5b301 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5 L9.5 18 L20 6.5' fill='none' stroke='%23050d26' stroke-width='3.4' stroke-linecap='square'/%3E%3C/svg%3E") no-repeat center / 20px 20px;
+}
+.pts .pts-check[aria-invalid="true"] { border-color: #ff5c72; }
+.pts .pts-check:focus-visible { outline: 2px solid #ffe08a; outline-offset: 3px; }
+.pts .pts-file:focus-visible + .pts-pick { outline: 2px solid #ffe08a; outline-offset: 3px; }
+.pts .pts-pick { transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pts .pts-pick:hover { transform: translateX(4px); }
+.pts .pts-pick:active { transform: scale(0.98); }
+
+.pts a:focus-visible { outline: 2px solid #ffe08a; outline-offset: 3px; }
+.pts .pts-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pts .pts-submit { transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease; }
+.pts .pts-submit:hover:not(:disabled) { transform: translateY(-2px); }
+.pts .pts-submit:active:not(:disabled) { transform: scale(0.985); }
+.pts .pts-submit:disabled { cursor: progress; filter: saturate(0.6) brightness(0.85); }
+.pts .pts-submit:hover .pts-sweep-hover,
+.pts .pts-submit:focus-visible .pts-sweep-hover { animation: ptsite-sweep 0.7s cubic-bezier(0.3, 0.6, 0.2, 1) 1 both; }
+.pts.pts-still .pts-pick,
+.pts.pts-still .pts-submit { transition: none; }
+.pts.pts-still .pts-pick:hover,
+.pts.pts-still .pts-submit:hover:not(:disabled) { transform: none; }

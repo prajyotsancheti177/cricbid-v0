@@ -28,6 +28,7 @@ import {
   rgb,
   useMotionOn,
 } from "./ui";
+import Register from "./register";
 
 /**
  * AURORA — the public pages in the Aurora auction room's language: a slow
@@ -690,5 +691,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

@@ -436,7 +436,7 @@ const TapeItems = ({ data, helpers }: { data: SiteData; helpers: SiteHelpers }) 
   );
 };
 
-export const Shell = ({ props, active, children }: { props: PageProps; active: NavKey; children: ReactNode }) => {
+export const Shell = ({ props, active, children }: { props: PageProps; active?: NavKey; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   const { data, helpers, motionOn } = props;
   const t = data.tournament;

@@ -135,10 +135,129 @@ export interface PageProps {
   motionOn: boolean;
 }
 
+/* ------------------------------------------------------------------ */
+/* Player registration                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The registration form is a sixth page, reviewed in the /site-themes gallery
+ * beside the other five. A theme only draws it: the fields, their order,
+ * labels and rules come from the tournament's form config (`RegForm`), and
+ * every value, check and submission goes through `RegController`. A theme
+ * never validates, uploads or posts anything itself, so the same component
+ * can later sit on the real /register page with a controller that does.
+ */
+
+/** The gallery's pages: the five public pages plus the registration form. */
+export type PreviewPage = SitePage | "register";
+export const PREVIEW_PAGES: PreviewPage[] = [...SITE_PAGES, "register"];
+export const PREVIEW_PAGE_LABEL: Record<PreviewPage, string> = { ...PAGE_LABEL, register: "Register" };
+
+export type RegFieldType = "text" | "number" | "tel" | "email" | "textarea" | "select" | "checkbox" | "photo" | "file";
+
+/**
+ * Where a field sits. "about": who the player is; "cricket": skill, category,
+ * photo; "extra": the host's own questions; "payment": proof-of-payment
+ * uploads, drawn inside the payment panel when there is one.
+ */
+export type RegSection = "about" | "cricket" | "extra" | "payment";
+
+export interface RegField {
+  /**
+   * "name", "age", "gender", "mobile", "email", "address", "skill",
+   * "playerCategory", "photo", or a host's custom field id. Give the control
+   * the DOM id `regDomId(field.id)` (from ../kit) so labels, errors and the
+   * controller's focus-on-error all line up.
+   */
+  id: string;
+  /** The host's own wording; can be long. */
+  label: string;
+  type: RegFieldType;
+  required: boolean;
+  /** For "select": the choices, in order. */
+  options?: string[];
+  placeholder?: string;
+  section: RegSection;
+  /** Wants a full row (textarea, photo, file, checkbox, address). */
+  wide: boolean;
+  /** A short hint under the field, or "". */
+  hint: string;
+}
+
+export interface RegPayment {
+  /** "₹500", or "" when the host set no amount. */
+  fee: string;
+  /** The host's QR image, or null. */
+  qrImage: string | null;
+  /** A link that downloads the QR, or null when the host turned it off. */
+  qrDownloadHref: string | null;
+  /** May be "". When set, show it as text with a Copy button (reg.copyUpi). */
+  upiId: string;
+  /** Opens a UPI app on a phone, or null. Draw it as a plain <a href>. */
+  payHref: string | null;
+  /** The host's own payment instructions, or "". Keep its line breaks (white-space: pre-wrap). */
+  text: string;
+}
+
+export interface RegForm {
+  /** False when registration is closed: draw a closed notice, no form. */
+  open: boolean;
+  /** The host's poster (any aspect ratio, often a phone photo of a flyer), or null. Show it whole (object-fit: contain). */
+  posterImage: string | null;
+  /** "Before you register" note from the host, or "". Keep its line breaks. */
+  formNote: string;
+  /** Every field the player sees, in order. "name" is always first and required. */
+  fields: RegField[];
+  /** The payment panel, or null when the host has none. */
+  payment: RegPayment | null;
+  /** Offer "Have a CricBid profile? Log in to fill this in" (reg.openProfileLogin). */
+  profileLogin: boolean;
+}
+
+export type RegValue = string | boolean;
+
+/** A picked file: its name, and an object URL to preview it when it is an image. */
+export interface RegPicked {
+  name: string;
+  previewUrl: string | null;
+}
+
+export interface RegController {
+  /** Text, number, select and textarea values are strings; checkboxes are booleans. */
+  values: Record<string, RegValue>;
+  /** Photo and file fields. */
+  files: Record<string, RegPicked | null>;
+  /** After a refused submit: a message per field id. Show it under that field. */
+  errors: Record<string, string>;
+  status: "editing" | "submitting" | "done";
+  /** A refusal from the organiser's side ("" when none), shown above the submit button. */
+  error: string;
+  /** Quote-able id for that refusal, or "". */
+  errorId: string;
+  /** Set once registered. serial may be null. */
+  registeredAs: { name: string; serial: number | null } | null;
+  /** True for a moment after the UPI id was copied. */
+  copied: boolean;
+  setValue: (id: string, value: RegValue) => void;
+  /** Pass the first picked file, or null to clear. */
+  pickFile: (id: string, file: File | null) => void;
+  /** Call from the form's onSubmit (after preventDefault) — never validate yourself. */
+  submit: () => void;
+  copyUpi: () => void;
+  openProfileLogin: () => void;
+}
+
+export interface RegisterProps extends PageProps {
+  form: RegForm;
+  reg: RegController;
+}
+
 export interface SiteThemeModule {
   Tournaments: FC<PageProps>;
   Tournament: FC<PageProps>;
   Players: FC<PageProps>;
   Teams: FC<PageProps>;
   Team: FC<PageProps>;
+  /** The player registration form. Optional only while themes are being built. */
+  Register?: FC<RegisterProps>;
 }

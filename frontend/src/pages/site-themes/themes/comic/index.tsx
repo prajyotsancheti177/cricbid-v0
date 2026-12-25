@@ -24,6 +24,7 @@ import {
   tapSink,
 } from "./components";
 import { ActionLines, Burst, Rays, Speech, isLight, nameScale, textOn } from "./parts";
+import Register from "./register";
 
 /**
  * COMIC — CricBid's public pages as a pop-art comic book. Newsprint pages, ink-bordered
@@ -646,5 +647,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

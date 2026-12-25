@@ -48,7 +48,7 @@ export const tapSink = { y: 2, scale: 0.985 };
 
 type NavKey = "tournaments" | "players" | "teams";
 
-const Masthead = ({ helpers, active, issue }: { helpers: SiteHelpers; active: NavKey; issue: string }) => {
+const Masthead = ({ helpers, active, issue }: { helpers: SiteHelpers; active: NavKey | null; issue: string }) => {
   const nav: [NavKey, string, () => void][] = [
     ["tournaments", "Tournaments", helpers.go.tournaments],
     ["players", "Players", helpers.go.players],
@@ -97,7 +97,7 @@ const Masthead = ({ helpers, active, issue }: { helpers: SiteHelpers; active: Na
   );
 };
 
-export const Shell = ({ props, active, issue, children }: { props: PageProps; active: NavKey; issue: string; children: ReactNode }) => {
+export const Shell = ({ props, active, issue, children }: { props: PageProps; active: NavKey | null; issue: string; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   return (
     <div className={`sc-comic cm-paper min-h-screen ${props.motionOn ? "" : "cm-still"}`}>

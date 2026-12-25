@@ -349,3 +349,170 @@
     display: none;
   }
 }
+
+/* ── The entry form (player registration) ── */
+.sg-gala .g-reg-form {
+  color-scheme: dark;
+}
+.sg-gala .g-reg-label {
+  font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--g-ivory);
+}
+.sg-gala .g-reg-req {
+  color: var(--g-gold);
+  font-weight: 600;
+}
+.sg-gala .g-reg-hint {
+  font-family: "Cormorant Garamond", Garamond, serif;
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: rgba(243, 234, 216, 0.72);
+}
+.sg-gala .g-reg-err {
+  font-family: "Jost", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #f0a58f;
+}
+.sg-gala .g-reg-input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 1rem;
+  border: 1px solid #8a7234;
+  border-radius: 0;
+  background: #110d0a;
+  color: #f8f0de;
+  font-family: "Jost", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.5);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.sg-gala .g-reg-input::placeholder {
+  color: rgba(243, 234, 216, 0.45);
+  font-family: "Cormorant Garamond", Garamond, serif;
+  font-style: italic;
+  font-size: 18px;
+}
+@media (hover: hover) {
+  .sg-gala .g-reg-input:hover {
+    border-color: #b8953a;
+  }
+}
+.sg-gala .g-reg-input:focus {
+  outline: none;
+  border-color: var(--g-gold);
+  background: #15100c;
+  box-shadow: 0 0 0 1px var(--g-gold), 0 0 26px -6px rgba(212, 175, 55, 0.45);
+}
+.sg-gala .g-reg-input[aria-invalid="true"] {
+  border-color: #f0a58f;
+  box-shadow: inset 0 0 0 1px #f0a58f;
+}
+.sg-gala .g-reg-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 1px #f0a58f, 0 0 22px -6px rgba(240, 165, 143, 0.5);
+}
+.sg-gala .g-reg-area {
+  min-height: 116px;
+  resize: vertical;
+}
+.sg-gala .g-reg-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.sg-gala .g-reg-select option {
+  background: #15100c;
+  color: #f8f0de;
+}
+.sg-gala input[type="number"].g-reg-input {
+  -moz-appearance: textfield;
+}
+
+.sg-gala .g-reg-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--g-gold);
+  background: #110d0a;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.sg-gala .g-reg-check:checked {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path d='M5.5 11.5 L9.5 15.5 L16.5 7' fill='none' stroke='%23140e08' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 100% no-repeat,
+    linear-gradient(180deg, #f1dc9c, #d4af37);
+}
+.sg-gala .g-reg-check:focus-visible {
+  outline: 1px solid var(--g-gold);
+  outline-offset: 3px;
+}
+.sg-gala .g-reg-checkrow {
+  border: 1px solid #8a7234;
+  background: rgba(17, 13, 10, 0.85);
+  transition: border-color 180ms ease;
+}
+@media (hover: hover) {
+  .sg-gala .g-reg-checkrow:hover {
+    border-color: #b8953a;
+  }
+}
+.sg-gala .g-reg-checkrow:has(.g-reg-check:checked) {
+  border-color: var(--g-gold);
+  background: rgba(212, 175, 55, 0.07);
+}
+
+.sg-gala .g-reg-frame {
+  border: 1px solid var(--g-gold);
+  outline: 1px solid rgba(212, 175, 55, 0.3);
+  outline-offset: 4px;
+}
+.sg-gala .g-reg-filebox {
+  border: 1px dashed #8a7234;
+  background: rgba(17, 13, 10, 0.85);
+}
+.sg-gala .g-reg-frame-err {
+  border-color: #f0a58f !important;
+  box-shadow: inset 0 0 0 1px #f0a58f;
+}
+.sg-gala .g-reg-pick {
+  min-height: 44px;
+  padding: 0 1.2em;
+  white-space: nowrap;
+}
+
+.sg-gala .g-reg-note {
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-left: 2px solid var(--g-gold);
+  background: linear-gradient(180deg, rgba(30, 21, 17, 0.72), rgba(12, 9, 8, 0.86));
+}
+.sg-gala .g-reg-refusal {
+  border: 1px solid rgba(240, 165, 143, 0.6);
+  border-left: 3px solid #f0a58f;
+  background: linear-gradient(180deg, rgba(75, 14, 22, 0.55), rgba(30, 8, 10, 0.75));
+}
+.sg-gala .g-reg-mono {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+.sg-gala .g-reg-submit {
+  min-height: 56px;
+  letter-spacing: 0.28em;
+}
+.sg-gala .g-reg-submit:disabled {
+  cursor: progress;
+  filter: saturate(0.6) brightness(0.85);
+}
+.sg-gala select:focus-visible,
+.sg-gala textarea:focus-visible {
+  outline: none;
+}

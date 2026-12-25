@@ -25,6 +25,7 @@ import {
   pad2,
   splitName,
 } from "./parts";
+import Register from "./register";
 
 /**
  * EDITORIAL — the site pages of the Swiss editorial auction room. Off-white
@@ -936,5 +937,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;

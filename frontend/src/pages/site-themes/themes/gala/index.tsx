@@ -36,6 +36,7 @@ import {
   rise,
   riseInView,
 } from "./parts";
+import Register from "./register";
 
 /**
  * GALA — the evening sale's printed catalogue. See parts.tsx for the
@@ -1233,5 +1234,6 @@ const theme: SiteThemeModule = {
   Players,
   Teams,
   Team,
+  Register,
 };
 export default theme;

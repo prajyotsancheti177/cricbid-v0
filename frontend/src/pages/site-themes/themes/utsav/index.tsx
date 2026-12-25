@@ -41,6 +41,7 @@ import {
   rise,
   stagger,
 } from "./parts";
+import Register from "./register";
 
 /**
  * UTSAV site pages: the tournament as a festival. Maroon and indigo grounds
@@ -1009,5 +1010,6 @@ const theme: SiteThemeModule = {
   Players,
   Teams,
   Team,
+  Register,
 };
 export default theme;

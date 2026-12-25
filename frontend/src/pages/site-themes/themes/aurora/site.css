@@ -340,3 +340,440 @@
     transform: translate3d(0, -8px, 0);
   }
 }
+
+/* ── Player registration form ───────────────────────────────────────── */
+
+/* A calm glass plate: no backdrop blur (there can be five of them over the sky). */
+.th-aurora.aus .aur-reg-plate {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(160deg, rgba(22, 28, 54, 0.82) 0%, rgba(10, 14, 30, 0.84) 55%, rgba(14, 18, 38, 0.86) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 40px 90px -46px rgba(0, 0, 0, 0.9);
+}
+
+.th-aurora.aus .aur-reg-form {
+  color-scheme: dark;
+}
+
+.th-aurora.aus .aur-reg-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--aur-teal), 0.4);
+  background: radial-gradient(circle at 35% 25%, rgba(var(--aur-teal), 0.25), rgba(var(--aur-violet), 0.12) 70%);
+  font-family: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ccfbf1;
+}
+
+.th-aurora.aus .aur-reg-label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #eef2ff;
+  overflow-wrap: anywhere;
+}
+
+.th-aurora.aus .aur-reg-req {
+  margin-left: 4px;
+  color: rgb(var(--aur-teal));
+  font-weight: 700;
+}
+
+.th-aurora.aus .aur-reg-note {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--aur-ink-2);
+}
+
+.th-aurora.aus .aur-reg-note.is-error {
+  color: #fecdd3;
+  font-weight: 600;
+}
+
+/* Controls: a dark well with a clearly visible, cool edge. */
+.th-aurora.aus .aur-reg-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(206, 216, 255, 0.4);
+  background: rgba(3, 5, 14, 0.72);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  transition: border-color 0.4s, box-shadow 0.4s, background-color 0.4s;
+}
+
+.th-aurora.aus .aur-reg-input::placeholder {
+  color: rgba(226, 232, 255, 0.5);
+}
+
+.th-aurora.aus .aur-reg-input:hover {
+  border-color: rgba(206, 216, 255, 0.58);
+}
+
+.th-aurora.aus .aur-reg-input:focus-visible,
+.th-aurora.aus .aur-reg-input:focus {
+  outline: none;
+  border-color: rgb(var(--aur-teal));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(var(--aur-teal), 0.2);
+}
+
+.th-aurora.aus .aur-reg-input[aria-invalid="true"] {
+  border-color: #fb7185;
+  background: rgba(40, 6, 18, 0.6);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(251, 113, 133, 0.16);
+}
+
+.th-aurora.aus .aur-reg-area {
+  min-height: 104px;
+  padding: 14px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.th-aurora.aus .aur-reg-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 46px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.th-aurora.aus .aur-reg-select.is-empty {
+  color: rgba(226, 232, 255, 0.62);
+}
+
+.th-aurora.aus .aur-reg-select option {
+  background: #0b1022;
+  color: #eef2ff;
+}
+
+.th-aurora.aus input.aur-reg-input[type="number"]::-webkit-inner-spin-button,
+.th-aurora.aus input.aur-reg-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.th-aurora.aus input.aur-reg-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Checkbox: the whole row is the target; the real input is drawn as the box. */
+.th-aurora.aus .aur-reg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 56px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(206, 216, 255, 0.3);
+  background: rgba(3, 5, 14, 0.5);
+  cursor: pointer;
+  transition: border-color 0.4s, background-color 0.4s;
+}
+
+.th-aurora.aus .aur-reg-check:hover {
+  border-color: rgba(206, 216, 255, 0.5);
+}
+
+.th-aurora.aus .aur-reg-check:has(.aur-reg-box:checked) {
+  border-color: rgba(var(--aur-teal), 0.55);
+  background: rgba(var(--aur-teal), 0.07);
+}
+
+.th-aurora.aus .aur-reg-check.is-error {
+  border-color: #fb7185;
+  background: rgba(40, 6, 18, 0.5);
+}
+
+.th-aurora.aus .aur-reg-box {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 8px;
+  border: 1.5px solid rgba(206, 216, 255, 0.6);
+  background: rgba(3, 5, 14, 0.8) center / 16px 16px no-repeat;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.th-aurora.aus .aur-reg-box:checked {
+  border-color: transparent;
+  background-color: rgb(var(--aur-teal));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304060d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7'/></svg>");
+  box-shadow: 0 0 14px rgba(var(--aur-teal), 0.55);
+}
+
+.th-aurora.aus .aur-reg-box[aria-invalid="true"] {
+  border-color: #fb7185;
+}
+
+.th-aurora.aus .aur-reg-box:focus-visible {
+  outline: 2px solid rgba(var(--aur-teal), 0.9);
+  outline-offset: 3px;
+}
+
+/* Photo and file pickers: a hidden input behind a label that acts as the button. */
+.th-aurora.aus .aur-reg-portrait {
+  position: relative;
+  flex-shrink: 0;
+  width: 112px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(206, 216, 255, 0.3);
+  background: #0a0f22;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+.th-aurora.aus .aur-reg-portrait.is-error {
+  border-color: #fb7185;
+}
+
+@media (min-width: 640px) {
+  .th-aurora.aus .aur-reg-portrait {
+    width: 132px;
+  }
+}
+
+.th-aurora.aus .aur-reg-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.4s, border-color 0.4s;
+}
+
+.th-aurora.aus .aur-reg-pick:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.th-aurora.aus .aur-reg-pick.is-primary {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(20, 28, 56, 0.96), rgba(9, 12, 28, 0.96)) padding-box,
+    linear-gradient(120deg, rgb(var(--aur-teal)), rgb(var(--aur-violet))) border-box;
+}
+
+.th-aurora.aus .aur-reg-drop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(206, 216, 255, 0.42);
+  background: rgba(3, 5, 14, 0.5);
+  cursor: pointer;
+  transition: border-color 0.4s, background-color 0.4s;
+}
+
+.th-aurora.aus .aur-reg-drop:hover {
+  border-color: rgba(var(--aur-teal), 0.7);
+  background: rgba(var(--aur-teal), 0.05);
+}
+
+.th-aurora.aus .aur-reg-drop.is-error {
+  border-color: #fb7185;
+  background: rgba(40, 6, 18, 0.5);
+}
+
+.th-aurora.aus .aur-reg-drop-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, rgba(var(--aur-teal), 0.24), rgba(var(--aur-violet), 0.24));
+  color: #ccfbf1;
+}
+
+.th-aurora.aus .aur-reg-picked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 8px 8px 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(var(--aur-teal), 0.4);
+  background: rgba(var(--aur-teal), 0.06);
+}
+
+.th-aurora.aus .aur-reg-picked.is-error {
+  border-color: #fb7185;
+}
+
+.th-aurora.aus .aur-reg-file-input:focus-visible + .aur-reg-pick,
+.th-aurora.aus .aur-reg-file-input:focus-visible + .aur-reg-drop {
+  outline: 2px solid rgba(var(--aur-teal), 0.9);
+  outline-offset: 3px;
+}
+
+/* Poster, note and profile login. */
+.th-aurora.aus .aur-reg-poster {
+  padding: 10px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+}
+
+.th-aurora.aus .aur-reg-poster img {
+  border-radius: 20px;
+}
+
+.th-aurora.aus .aur-reg-login {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(var(--aur-violet), 0.35);
+  background: linear-gradient(120deg, rgba(var(--aur-teal), 0.08), rgba(var(--aur-violet), 0.12)), rgba(10, 14, 30, 0.8);
+}
+
+/* Payment. */
+.th-aurora.aus .aur-reg-qr {
+  width: 208px;
+  height: 208px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 20px 60px -20px rgba(var(--aur-teal), 0.45);
+}
+
+.th-aurora.aus .aur-reg-upi {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(206, 216, 255, 0.3);
+  background: rgba(3, 5, 14, 0.6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15.5px;
+  color: #eef2ff;
+  user-select: all;
+}
+
+.th-aurora.aus .aur-reg-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.4s, border-color 0.4s, color 0.4s;
+}
+
+.th-aurora.aus .aur-reg-copy:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.th-aurora.aus .aur-reg-copy.is-done {
+  border-color: rgba(var(--aur-teal), 0.6);
+  color: #ccfbf1;
+  background: rgba(var(--aur-teal), 0.12);
+}
+
+.th-aurora.aus .aur-reg-paybtn {
+  border-color: rgba(var(--aur-teal), 0.45);
+  background: rgba(var(--aur-teal), 0.1);
+}
+
+.th-aurora.aus .aur-reg-a:focus-visible,
+.th-aurora.aus .aur-reg-form select:focus-visible,
+.th-aurora.aus .aur-reg-form textarea:focus-visible {
+  outline: 2px solid rgba(var(--aur-teal), 0.85);
+  outline-offset: 3px;
+}
+
+.th-aurora.aus .aur-reg-form .aur-reg-input:focus-visible {
+  outline: none;
+}
+
+/* Refusal and submit. */
+.th-aurora.aus .aur-reg-refusal {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  background: linear-gradient(120deg, rgba(251, 113, 133, 0.14), rgba(var(--aur-violet), 0.08)), rgba(20, 6, 16, 0.8);
+}
+
+.th-aurora.aus .aur-reg-errid {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  color: #fff;
+  user-select: all;
+}
+
+.th-aurora.aus .aur-reg-submit {
+  min-height: 58px;
+  padding: 0 40px;
+  font-size: 16px;
+}
+
+.th-aurora.aus .aur-reg-submit:disabled {
+  cursor: progress;
+  opacity: 0.8;
+  transform: none;
+}
+
+.th-aurora.aus .aur-reg-spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: rgb(var(--aur-teal));
+  animation: aurorasite-spin 0.9s linear infinite;
+}
+
+@keyframes aurorasite-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

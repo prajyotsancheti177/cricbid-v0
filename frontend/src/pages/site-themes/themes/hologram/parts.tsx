@@ -691,7 +691,7 @@ const Header = ({
   tournamentName,
 }: {
   helpers: SiteHelpers;
-  active: NavKey;
+  active: NavKey | null;
   tournamentName: string;
 }) => {
   const items: [NavKey, string, () => void][] = [
@@ -749,7 +749,7 @@ export const Shell = ({
   children,
 }: {
   props: PageProps;
-  active: NavKey;
+  active: NavKey | null;
   children: ReactNode;
 }) => {
   useGoogleFonts(FONTS);

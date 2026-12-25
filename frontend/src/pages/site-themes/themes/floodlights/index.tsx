@@ -24,6 +24,7 @@ import {
   useTeamSearch,
 } from "../../kit";
 import { DotMatrix } from "./led";
+import Register from "./register";
 import "./floodlights.css";
 
 /**
@@ -101,7 +102,7 @@ const powerV: Variants = {
   },
 };
 
-const Power = ({
+export const Power = ({
   children,
   className,
   style,
@@ -116,7 +117,7 @@ const Power = ({
 );
 
 /** One sweep of the scan line across a board as it powers on. */
-const Scan = ({ on }: { on: boolean }) =>
+export const Scan = ({ on }: { on: boolean }) =>
   on ? (
     <motion.div
       className="sfl-scan"
@@ -317,7 +318,7 @@ const Header = ({ props, active }: { props: PageProps; active: NavKey }) => {
   );
 };
 
-const Shell = ({
+export const Shell = ({
   props,
   active,
   children,
@@ -482,7 +483,7 @@ const StatusTag = ({ status }: { status: SiteTournament["status"] }) =>
     </span>
   );
 
-const Segs = ({
+export const Segs = ({
   n,
   share,
   colour,
@@ -546,7 +547,7 @@ const LedStat = ({
   </div>
 );
 
-const Empty = ({
+export const Empty = ({
   word,
   line,
   action,
@@ -2006,5 +2007,6 @@ const theme: SiteThemeModule = {
   Players,
   Teams,
   Team,
+  Register,
 };
 export default theme;

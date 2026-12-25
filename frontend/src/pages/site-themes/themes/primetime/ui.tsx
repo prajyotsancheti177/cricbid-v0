@@ -60,7 +60,7 @@ export const Chevrons = ({ n = 3, size = 18, colour = GOLD, run = false, classNa
   </span>
 );
 
-const BigChevron = ({ className, style, colour = GOLD }: { className?: string; style?: CSSProperties; colour?: string }) => (
+export const BigChevron = ({ className, style, colour = GOLD }: { className?: string; style?: CSSProperties; colour?: string }) => (
   <svg className={className} style={style} viewBox="0 0 200 200" aria-hidden>
     <path d="M20 0 H85 L165 100 L85 200 H20 L100 100 Z" fill={colour} />
   </svg>
@@ -130,7 +130,7 @@ const Ticker = ({ data, helpers, motionOn }: { data: PageProps["data"]; helpers:
   );
 };
 
-export const Shell = ({ active, props, children }: { active: NavKey; props: PageProps; children: ReactNode }) => {
+export const Shell = ({ active, props, children }: { active: NavKey | null; props: PageProps; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   const { helpers, motionOn, data } = props;
   const nav: [NavKey, string, () => void][] = [

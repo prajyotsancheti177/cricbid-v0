@@ -81,7 +81,7 @@ export { Icon };
 
 type Nav = "tournaments" | "players" | "teams";
 
-const Header = ({ helpers, active, tournament }: { helpers: SiteHelpers; active: Nav; tournament: SiteTournament }) => {
+const Header = ({ helpers, active, tournament }: { helpers: SiteHelpers; active: Nav | null; tournament: SiteTournament }) => {
   const items: [Nav, string, () => void][] = [
     ["tournaments", "Tournaments", helpers.go.tournaments],
     ["players", "Players", helpers.go.players],
@@ -114,7 +114,7 @@ const Header = ({ helpers, active, tournament }: { helpers: SiteHelpers; active:
   );
 };
 
-export const Shell = ({ props, active, tint = null, children }: { props: PageProps; active: Nav; tint?: string | null; children: ReactNode }) => {
+export const Shell = ({ props, active, tint = null, children }: { props: PageProps; active: Nav | null; tint?: string | null; children: ReactNode }) => {
   useGoogleFonts(FONTS);
   const { helpers, motionOn, selectedPlayer: sel, data } = props;
   const selTint = sel?.state === "sold" ? helpers.teamColour(sel.teamName) : null;

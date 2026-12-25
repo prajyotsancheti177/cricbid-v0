@@ -1564,3 +1564,467 @@
     grid-column: span 2;
   }
 }
+
+/* ── Player registration (enlistment terminal) ────────────────────────── */
+/* The backdrop's travelling textures are parked while someone fills the form. */
+.ths-hologram:has(.hs-reg) .hs-sweepline {
+  display: none;
+}
+.ths-hologram:has(.hs-reg) .hs-scanlines {
+  animation: none;
+}
+.ths-hologram .hs-reg {
+  color-scheme: dark;
+}
+.ths-hologram .hs-reg-fact {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: rgba(4, 18, 34, 0.8);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f2feff;
+  overflow-wrap: anywhere;
+}
+.ths-hologram .hs-reg-sec {
+  position: relative;
+  padding: 20px 16px 24px;
+  background: linear-gradient(180deg, rgba(8, 27, 47, 0.96), rgba(4, 14, 28, 0.97));
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+@media (min-width: 640px) {
+  .ths-hologram .hs-reg-sec {
+    padding: 24px 26px 28px;
+  }
+}
+.ths-hologram .hs-reg-meter {
+  padding: 12px 14px;
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  background: rgba(3, 12, 24, 0.9);
+}
+.ths-hologram .hs-reg-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--hs-body);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #e6fdff;
+  overflow-wrap: anywhere;
+}
+.ths-hologram .hs-reg-req {
+  margin-left: 4px;
+  color: var(--hs-c);
+  font-family: var(--hs-display);
+  font-weight: 900;
+}
+.ths-hologram .hs-reg-ctl {
+  position: relative;
+}
+/* Corner ticks on each control: decoration in the frame, never inside the text. */
+.ths-hologram .hs-reg-ctl::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --cc: rgba(165, 243, 252, 0.9);
+  background:
+    linear-gradient(var(--cc), var(--cc)) top left / 9px 2px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) top left / 2px 9px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom right / 9px 2px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom right / 2px 9px no-repeat;
+}
+.ths-hologram .hs-reg-in {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  background: #020a14;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  border-radius: 0;
+  color: #fff;
+  font-family: var(--hs-body);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.ths-hologram .hs-reg-in::placeholder {
+  color: rgba(165, 243, 252, 0.5);
+  font-weight: 500;
+}
+.ths-hologram .hs-reg-in:hover {
+  border-color: rgba(103, 232, 249, 0.8);
+}
+.ths-hologram .hs-reg-in:focus,
+.ths-hologram .hs-reg-in:focus-visible {
+  border-color: var(--hs-c);
+  box-shadow:
+    0 0 0 1px var(--hs-c),
+    0 0 22px rgba(34, 211, 238, 0.3);
+}
+.ths-hologram .hs-reg-area {
+  min-height: 116px;
+  resize: vertical;
+}
+.ths-hologram .hs-reg-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.ths-hologram .hs-reg-select option {
+  background: #041222;
+  color: #e6fdff;
+}
+.ths-hologram .hs-reg-chev {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  margin-top: -7px;
+  color: var(--hs-c);
+  pointer-events: none;
+}
+.ths-hologram .hs-reg-field[data-error="true"] .hs-reg-in,
+.ths-hologram .hs-reg-field[data-error="true"] .hs-reg-drop,
+.ths-hologram .hs-reg-field[data-error="true"] .hs-reg-check {
+  border-color: #f87171;
+  box-shadow:
+    0 0 0 1px #f87171,
+    0 0 18px rgba(239, 68, 68, 0.25);
+}
+.ths-hologram .hs-reg-field[data-error="true"] .hs-reg-ctl::after {
+  --cc: #fca5a5;
+}
+.ths-hologram .hs-reg-note {
+  margin-top: 7px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(165, 243, 252, 0.78);
+}
+.ths-hologram .hs-reg-note[data-error="true"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #fca5a5;
+  font-weight: 600;
+}
+.ths-hologram .hs-reg-bang {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  background: #ef4444;
+  color: #fff;
+  font-family: var(--hs-display);
+  font-size: 11px;
+  font-weight: 900;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  padding-top: 4px;
+}
+
+/* Checkbox: the whole row is the tap target; the real input is the box. */
+.ths-hologram .hs-reg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 54px;
+  padding: 14px;
+  background: #020a14;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.ths-hologram .hs-reg-check:hover {
+  border-color: rgba(103, 232, 249, 0.8);
+}
+.ths-hologram .hs-reg-box {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--hs-c);
+  background: #020a14 center / 16px 16px no-repeat;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.15s;
+}
+.ths-hologram .hs-reg-box:checked {
+  background-color: var(--hs-c);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%23021017' stroke-width='2.4'/%3E%3C/svg%3E");
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+}
+.ths-hologram .hs-reg-box:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.ths-hologram .hs-reg-check-text {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #e6fdff;
+  overflow-wrap: anywhere;
+}
+
+/* Uploads: a hidden input behind a themed label. */
+.ths-hologram .hs-reg-drop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 1.5px dashed rgba(34, 211, 238, 0.6);
+  background: repeating-linear-gradient(
+      -45deg,
+      rgba(34, 211, 238, 0.05) 0 8px,
+      transparent 8px 16px
+    ),
+    #020a14;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.ths-hologram .hs-reg-drop[data-photo="true"] {
+  min-height: 96px;
+}
+.ths-hologram .hs-reg-drop:hover {
+  border-color: var(--hs-c);
+  background-color: rgba(34, 211, 238, 0.06);
+}
+.ths-hologram .hs-reg-drop-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: var(--hs-c);
+}
+.ths-hologram .hs-reg-drop-title {
+  display: block;
+  font-family: var(--hs-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.ths-hologram .sr-only:focus-visible + .hs-reg-drop,
+.ths-hologram .sr-only:focus-visible + div .hs-reg-pickbtn,
+.ths-hologram .sr-only:focus-visible + .hs-reg-filerow .hs-reg-pickbtn {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.ths-hologram .hs-reg-pickbtn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ths-hologram .hs-reg-portrait {
+  position: relative;
+  flex: none;
+  width: 132px;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #031220;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+}
+.ths-hologram .hs-reg-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ths-hologram .hs-reg-portrait-lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(34, 211, 238, 0.08) 0 1px,
+    transparent 1px 3px
+  );
+  pointer-events: none;
+}
+.ths-hologram .hs-reg-filename {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.ths-hologram .hs-reg-filerow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: #020a14;
+}
+.ths-hologram .hs-reg-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+.ths-hologram .hs-reg-thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hs-c);
+}
+
+/* Payment */
+.ths-hologram .hs-reg-qr {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  padding: 10px;
+  background: #fff;
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.25);
+}
+.ths-hologram .hs-reg-qr img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ths-hologram .hs-reg-qr .hs-corners {
+  inset: -7px;
+}
+.ths-hologram .hs-reg-upi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 3px 3px 3px 14px;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: #020a14;
+}
+.ths-hologram .hs-reg-upi-id {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--hs-mono);
+  font-size: 16px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.ths-hologram .hs-reg-paytext {
+  white-space: pre-wrap;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(214, 250, 255, 0.88);
+  overflow-wrap: anywhere;
+}
+
+/* Aside: poster and profile login */
+.ths-hologram .hs-reg-poster {
+  position: relative;
+  margin: 0;
+  padding: 10px 10px 34px;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: rgba(3, 12, 24, 0.92);
+}
+.ths-hologram .hs-reg-poster img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+@media (min-width: 1024px) {
+  .ths-hologram .hs-reg-poster img {
+    max-height: 70vh;
+  }
+}
+.ths-hologram .hs-reg-poster figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+}
+.ths-hologram .hs-reg-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: linear-gradient(110deg, rgba(34, 211, 238, 0.14), rgba(3, 12, 24, 0.95) 70%);
+}
+
+/* Refusal + submit */
+.ths-hologram .hs-reg-refusal {
+  position: relative;
+  padding: 16px 18px;
+  border: 1px solid #f87171;
+  border-left-width: 4px;
+  background: linear-gradient(110deg, rgba(239, 68, 68, 0.22), rgba(20, 6, 10, 0.95) 70%);
+}
+.ths-hologram .hs-reg-errid {
+  font-family: var(--hs-mono);
+  color: #fff;
+  user-select: all;
+  white-space: nowrap;
+  padding: 0 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.ths-hologram .hs-reg-submit {
+  min-height: 58px;
+  font-size: 14px;
+  padding: 0 34px;
+}
+@media (min-width: 640px) {
+  .ths-hologram .hs-reg-submit {
+    min-width: 300px;
+  }
+}
+.ths-hologram .hs-reg-submit:disabled {
+  cursor: progress;
+  filter: saturate(0.6) brightness(0.85);
+}
+.ths-hologram .hs-reg-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(2, 16, 23, 0.3);
+  border-top-color: #021017;
+  border-radius: 50%;
+  animation: hsite-spin 0.8s linear infinite;
+}
+
+/* Done */
+.ths-hologram .hs-reg-done-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #4ade80;
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.7));
+}

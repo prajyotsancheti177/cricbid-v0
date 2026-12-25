@@ -815,3 +815,272 @@
   padding: 0.35em 0.5em;
   margin: -0.35em -0.5em;
 }
+
+/* ── Player registration ─────────────────────────────────────────────── */
+
+/* The inputs stay still: while the form is on screen the backdrop floor and
+   the VHS roll stop, whatever motionOn says. */
+.sws:has(.sws-reg-form) .sws-backdrop .sws-plane,
+.sws:has(.sws-reg-form) .sws-roll {
+  animation: none !important;
+}
+
+.sws .sws-reg-form {
+  color-scheme: dark;
+}
+
+.sws .sws-flabel {
+  font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #f6eeff;
+  overflow-wrap: anywhere;
+}
+
+.sws .sws-req {
+  margin-left: 0.35em;
+  color: var(--sws-mag);
+  text-shadow: 0 0 8px rgba(255, 43, 214, 0.8);
+}
+
+.sws .sws-fhint {
+  color: rgba(226, 212, 255, 0.78);
+}
+
+.sws .sws-ferr {
+  color: #ff8aa3;
+  text-shadow: 0 0 8px rgba(255, 60, 110, 0.35);
+}
+
+.sws .sws-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #f4fbff;
+  background: #06010f;
+  border: 1.5px solid rgba(45, 226, 230, 0.62);
+  border-radius: 4px;
+  caret-color: var(--sws-mag);
+  box-shadow: inset 0 0 16px rgba(45, 226, 230, 0.07);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.sws .sws-input::placeholder {
+  color: rgba(205, 236, 245, 0.55);
+}
+
+.sws .sws-input:hover {
+  border-color: rgba(45, 226, 230, 0.9);
+}
+
+.sws .sws-input:focus {
+  outline: none;
+  border-color: var(--sws-cyan);
+  box-shadow: inset 0 0 18px rgba(45, 226, 230, 0.12), 0 0 0 3px rgba(45, 226, 230, 0.28), 0 0 22px -4px var(--sws-cyan);
+}
+
+.sws .sws-input:focus-visible {
+  outline: 2px solid var(--sws-cyan);
+  outline-offset: 2px;
+}
+
+.sws .sws-input[aria-invalid="true"] {
+  border-color: #ff5277;
+  background: #12010c;
+  box-shadow: 0 0 0 1px #ff5277, 0 0 18px -4px #ff5277;
+}
+
+.sws .sws-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.sws .sws-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.sws .sws-select option {
+  background: #140433;
+  color: #fff;
+}
+
+/* checkbox row: the whole row is the tap target */
+.sws .sws-checkrow {
+  min-height: 52px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(190, 150, 255, 0.35);
+  background: rgba(6, 1, 15, 0.7);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.sws .sws-checkrow:hover {
+  border-color: rgba(45, 226, 230, 0.8);
+}
+
+.sws .sws-checkrow:has(.sws-check:checked) {
+  border-color: rgba(255, 43, 214, 0.7);
+  background: rgba(255, 43, 214, 0.1);
+}
+
+.sws .sws-checkrow.is-err {
+  border-color: #ff5277;
+  box-shadow: 0 0 0 1px #ff5277;
+}
+
+.sws .sws-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--sws-cyan);
+  border-radius: 3px;
+  background: #06010f center / 18px 18px no-repeat;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sws .sws-check:checked {
+  border-color: #ff2bd6;
+  background-color: #ff2bd6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a0333' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.7);
+}
+
+.sws .sws-check[aria-invalid="true"] {
+  border-color: #ff5277;
+}
+
+/* photo / file picker */
+.sws .sws-filebox {
+  border-radius: 4px;
+  border: 1.5px dashed rgba(45, 226, 230, 0.6);
+  background: rgba(6, 1, 15, 0.7);
+}
+
+.sws .sws-filebox.is-err {
+  border-style: solid;
+  border-color: #ff5277;
+  box-shadow: 0 0 0 1px #ff5277, 0 0 18px -4px #ff5277;
+}
+
+.sws .sws-pick {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sws input[type="file"]:focus-visible + .sws-filebox .sws-pick {
+  outline: 2px solid var(--sws-cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(45, 226, 230, 0.25);
+}
+
+.sws a.sws-btn {
+  text-decoration: none;
+}
+
+.sws a:focus-visible,
+.sws select:focus-visible,
+.sws textarea:focus-visible {
+  outline: 2px solid var(--sws-cyan);
+  outline-offset: 3px;
+}
+
+/* payment */
+.sws .sws-qr {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 211, 25, 0.8), 0 0 28px rgba(255, 211, 25, 0.35);
+}
+
+.sws .sws-upi {
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 211, 25, 0.55);
+  background: #06010f;
+  color: #fff6c9;
+  letter-spacing: 0.04em;
+}
+
+/* side column */
+.sws .sws-sleeve {
+  overflow: hidden;
+  border-radius: 8px;
+  padding: 0;
+  background: #0a0218;
+  border: 1px solid rgba(255, 43, 214, 0.4);
+  box-shadow: 0 0 30px rgba(255, 43, 214, 0.18), 0 20px 44px rgba(0, 0, 0, 0.5);
+}
+
+.sws .sws-login {
+  border-radius: 6px;
+  border: 1px solid rgba(45, 226, 230, 0.55);
+  background: linear-gradient(180deg, rgba(10, 30, 52, 0.9), rgba(6, 4, 28, 0.94));
+  box-shadow: 0 0 22px -6px var(--sws-cyan);
+}
+
+.sws .sws-stage-no {
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 0.25em 0.6em;
+  background: rgba(8, 1, 24, 0.8);
+}
+
+.sws .sws-reg-fill {
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sws .sws-refusal {
+  border-radius: 6px;
+  border: 1.5px solid #ff5277;
+  background: linear-gradient(180deg, rgba(60, 4, 30, 0.92), rgba(24, 2, 20, 0.95));
+  box-shadow: 0 0 26px -6px #ff5277;
+}
+
+.sws .sws-refusal .select-all {
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.sws .sws-submit {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 2.4em;
+  letter-spacing: 0.24em;
+}
+
+@media (min-width: 640px) {
+  .sws .sws-submit {
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+.sws .sws-submit:disabled {
+  cursor: progress;
+  filter: saturate(0.6) brightness(0.85);
+  transform: none;
+}
+
+.sws .sws-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(26, 3, 51, 0.3);
+  border-top-color: #1a0333;
+}
+
+.sws.sws-anim .sws-spin {
+  animation: sws-spin 0.8s linear infinite;
+}

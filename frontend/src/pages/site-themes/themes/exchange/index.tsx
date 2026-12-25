@@ -25,6 +25,7 @@ import {
   tournamentSeries,
   turnoverSeries,
 } from "./parts";
+import Register from "./register";
 
 /**
  * EXCHANGE — CricBid's public pages as a trading floor. Tournaments are
@@ -794,5 +795,5 @@ const Team = (props: PageProps) => {
   );
 };
 
-const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team };
+const theme: SiteThemeModule = { Tournaments, Tournament, Players, Teams, Team, Register };
 export default theme;
