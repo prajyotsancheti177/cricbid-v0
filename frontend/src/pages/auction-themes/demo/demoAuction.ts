@@ -1,6 +1,6 @@
 import type { Player, Team } from "@/types/auction";
 import type { RawRoomState } from "../stage";
-import { portrait } from "./portraits";
+import pushkarPhoto from "@/assets/demo-player-pushkar.jpg";
 
 /**
  * A pretend auction for reviewing themes without a live room.
@@ -11,7 +11,9 @@ import { portrait } from "./portraits";
  * run a scripted loop, take a host's clicks, or freeze on one scene so a
  * screenshot is the same every time.
  *
- * Every name, photo and number here is made up.
+ * Every name and number here is made up. Every player uses the same real
+ * photo (the one the public /demo page uses), so a reviewer sees how each
+ * theme frames an ordinary uploaded picture.
  */
 
 export type DemoScene = "idle" | "bidding" | "sold" | "record" | "unsold" | "between";
@@ -21,8 +23,6 @@ export const DEMO_SCENES: DemoScene[] = ["idle", "bidding", "sold", "record", "u
 export const DEMO_RECORD_BASELINE = 2200;
 
 type Listener = (...args: unknown[]) => void;
-
-const avatar = (seed: number, jersey: string, backdrop: string) => portrait(seed, jersey, backdrop);
 
 const TEAM_NAMES = [
   "Mumbai Mavericks",
@@ -51,13 +51,13 @@ const makeTeams = (): Team[] =>
   });
 
 const PLAYERS: Player[] = [
-  { _id: "demo-p1", name: "Rohan Deshmukh", skill: "All-rounder", playerCategory: "Icon", basePrice: 1000, auctionSerialNumber: 14, age: 27, photo: avatar(1, "#1d4ed8", "#3b4a6b") },
-  { _id: "demo-p2", name: "Aarav Kulkarni", skill: "Batsman", playerCategory: "A", basePrice: 500, auctionSerialNumber: 15, age: 23, photo: avatar(2, "#b91c1c", "#5a3b3b") },
-  { _id: "demo-p3", name: "Siddharth Rao", skill: "Fast bowler", playerCategory: "A", basePrice: 500, auctionSerialNumber: 16, age: 25, photo: avatar(3, "#047857", "#2f4f45") },
-  { _id: "demo-p4", name: "Kabir Shaikh", skill: "Wicket-keeper", playerCategory: "B", basePrice: 300, auctionSerialNumber: 17, age: 21 },
-  { _id: "demo-p5", name: "Vihaan Joshi", skill: "Spin bowler", playerCategory: "B", basePrice: 300, auctionSerialNumber: 18, age: 30, photo: avatar(4, "#7c3aed", "#45396b") },
-  { _id: "demo-p6", name: "Arjun Venkataraman-Iyer", skill: "Batsman", playerCategory: "Icon", basePrice: 1000, auctionSerialNumber: 19, age: 29, photo: avatar(5, "#c2410c", "#5f4632") },
-  { _id: "demo-p7", name: "Dev Patil", skill: "All-rounder", playerCategory: "C", basePrice: 200, auctionSerialNumber: 20, age: 19, photo: avatar(6, "#0e7490", "#2f5563") },
+  { _id: "demo-p1", name: "Rohan Deshmukh", skill: "All-rounder", playerCategory: "Icon", basePrice: 1000, auctionSerialNumber: 14, age: 27, photo: pushkarPhoto },
+  { _id: "demo-p2", name: "Aarav Kulkarni", skill: "Batsman", playerCategory: "A", basePrice: 500, auctionSerialNumber: 15, age: 23, photo: pushkarPhoto },
+  { _id: "demo-p3", name: "Siddharth Rao", skill: "Fast bowler", playerCategory: "A", basePrice: 500, auctionSerialNumber: 16, age: 25, photo: pushkarPhoto },
+  { _id: "demo-p4", name: "Kabir Shaikh", skill: "Wicket-keeper", playerCategory: "B", basePrice: 300, auctionSerialNumber: 17, age: 21, photo: pushkarPhoto },
+  { _id: "demo-p5", name: "Vihaan Joshi", skill: "Spin bowler", playerCategory: "B", basePrice: 300, auctionSerialNumber: 18, age: 30, photo: pushkarPhoto },
+  { _id: "demo-p6", name: "Arjun Venkataraman-Iyer", skill: "Batsman", playerCategory: "Icon", basePrice: 1000, auctionSerialNumber: 19, age: 29, photo: pushkarPhoto },
+  { _id: "demo-p7", name: "Dev Patil", skill: "All-rounder", playerCategory: "C", basePrice: 200, auctionSerialNumber: 20, age: 19, photo: pushkarPhoto },
 ];
 
 /** Bid ladders for the scripted loop: team indexes and whether it ends sold. */
