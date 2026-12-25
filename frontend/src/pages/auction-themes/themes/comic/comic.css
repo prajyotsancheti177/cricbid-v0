@@ -1,0 +1,204 @@
+/* Comic theme. Every selector is scoped under .th-comic; keyframes are prefixed comic-. */
+
+.th-comic {
+  --ink: #111111;
+  --paper: #f7edd3;
+  --yellow: #fde047;
+  --red: #ef3b2d;
+  --cyan: #22d3ee;
+  --blue: #1d4ed8;
+  color: var(--ink);
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.th-comic .cm-sfx {
+  font-family: "Bangers", "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif;
+  letter-spacing: 0.035em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.th-comic .cm-cap {
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* Newsprint page with fine Ben-Day dots */
+.th-comic.cm-paper,
+.th-comic .cm-paper {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.09) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(239, 59, 45, 0.06) 1px, transparent 1.5px);
+  background-size: 7px 7px, 7px 7px;
+  background-position: 0 0, 3.5px 3.5px;
+}
+
+/* A comic panel: thick ink border with a hard offset shadow (static) */
+.th-comic .cm-panel:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.th-comic .cm-panel {
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.th-comic .cm-panel-sm:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.th-comic .cm-panel-sm {
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Halftone overlays */
+.th-comic .cm-dots {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.22) 1.4px, transparent 1.9px);
+  background-size: 8px 8px;
+}
+.th-comic .cm-dots-light {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.32) 1.8px, transparent 2.3px);
+  background-size: 10px 10px;
+}
+.th-comic .cm-dots-big {
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.18) 3px, transparent 3.6px);
+  background-size: 14px 14px;
+}
+.th-comic .cm-fade-tl {
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
+  mask-image: linear-gradient(135deg, #000 0%, transparent 65%);
+}
+.th-comic .cm-fade-br {
+  -webkit-mask-image: linear-gradient(315deg, #000 0%, transparent 60%);
+  mask-image: linear-gradient(315deg, #000 0%, transparent 60%);
+}
+.th-comic .cm-fade-b {
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 70%);
+  mask-image: linear-gradient(0deg, #000 0%, transparent 70%);
+}
+
+/* Caption box ("MEANWHILE...") */
+.th-comic .cm-caption {
+  display: inline-block;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 0.22em 0.7em 0.16em;
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* Speech balloon body; the tail is an SVG child */
+.th-comic .cm-speech {
+  position: relative;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 2.2em;
+  padding: 0.55em 1.15em 0.5em;
+  box-shadow: 3px 3px 0 rgba(17, 17, 17, 0.9);
+  font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* Ink outline around lettering (text-shadow is static; nothing animates it) */
+.th-comic .cm-stroke-sm {
+  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 1.5px 1.5px var(--ink),
+    -1.5px -1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px 1.5px var(--ink), 3px 3px 0 var(--ink);
+}
+.th-comic .cm-stroke {
+  text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 2.2px 2.2px var(--ink),
+    -2.2px -2.2px var(--ink), 2.2px -2.2px var(--ink), -2.2px 2.2px var(--ink), 6px 6px 0 var(--ink);
+}
+.th-comic .cm-stroke-lg {
+  text-shadow: 5px 0 var(--ink), -5px 0 var(--ink), 0 5px var(--ink), 0 -5px var(--ink), 3.6px 3.6px var(--ink),
+    -3.6px -3.6px var(--ink), 3.6px -3.6px var(--ink), -3.6px 3.6px var(--ink), 10px 10px 0 var(--ink);
+}
+
+.th-comic .cm-photo {
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--cyan);
+  overflow: hidden;
+}
+.th-comic .cm-photo:not(.absolute) {
+  position: relative;
+}
+
+.th-comic .cm-name {
+  overflow-wrap: anywhere;
+  hyphens: manual;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.th-comic .cm-clamp2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.th-comic .cm-hatch {
+  background-image: repeating-linear-gradient(-45deg, rgba(17, 17, 17, 0.14) 0 3px, transparent 3px 8px);
+}
+
+.th-comic button.cm-tile {
+  cursor: pointer;
+  text-align: left;
+}
+.th-comic button.cm-tile:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 3px;
+}
+.th-comic button.cm-tile:active .cm-tile-body {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* Ambient motion: few elements, long periods, transform only */
+.th-comic .cm-spin {
+  animation: comic-spin 90s linear infinite;
+  transform-origin: 50% 50%;
+}
+.th-comic .cm-spin-fast {
+  animation: comic-spin 24s linear infinite;
+  transform-origin: 50% 50%;
+}
+.th-comic .cm-bob {
+  animation: comic-bob 4.5s ease-in-out infinite;
+}
+.th-comic.cm-still .cm-spin,
+.th-comic.cm-still .cm-spin-fast,
+.th-comic.cm-still .cm-bob,
+.th-comic .cm-still .cm-spin,
+.th-comic .cm-still .cm-spin-fast,
+.th-comic .cm-still .cm-bob {
+  animation: none;
+}
+
+@keyframes comic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes comic-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}

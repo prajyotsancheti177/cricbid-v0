@@ -1,0 +1,1961 @@
+/* Exchange — the player as a stock on a trading terminal.
+   Every selector is scoped under .th-exchange; keyframes are prefixed exchange-. */
+
+.th-exchange {
+  --g: #22c55e;
+  --g-soft: #86efac;
+  --r: #ef4444;
+  --a: #f5a524;
+  --bg: #040608;
+  --p: #090d11;
+  --p2: #0c1116;
+  --l: #18222b;
+  --l2: #24323d;
+  --t: #e9eff3;
+  --d: #8494a0;
+  --m: #52626e;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, "Arial Narrow", sans-serif;
+  --ex-photo: 160px;
+  --ex-tick: 28px;
+  --ex-name: 60px;
+  --ex-price: 120px;
+  --ex-chg: 22px;
+  --ex-lead: 24px;
+  --ex-prow: 38px;
+  color: var(--t);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.th-exchange.ex-still *,
+.th-exchange.ex-still *::before,
+.th-exchange.ex-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.th-exchange .ex-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.th-exchange .ex-bgfx {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(90% 60% at 30% -10%, rgba(34, 197, 94, 0.075), transparent 60%),
+    radial-gradient(60% 50% at 100% 110%, rgba(245, 165, 36, 0.04), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.021) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.021) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
+}
+
+/* ── Sizing tokens: Room is fluid, Fullscreen is a fixed 1920 stage ───── */
+.th-exchange .ex-term {
+  --ex-photo: clamp(92px, min(11vw, 19vh), 200px);
+  --ex-tick: clamp(18px, 1.5vw, 28px);
+  --ex-name: clamp(30px, min(3.6vw, 6.4vh), 72px);
+  --ex-price: clamp(52px, min(7.4vw, 12.5vh), 150px);
+  --ex-chg: clamp(15px, 1.25vw, 24px);
+  --ex-lead: clamp(16px, 1.4vw, 28px);
+  --ex-prow: 38px;
+}
+.th-exchange .ex-term.is-full {
+  --ex-photo: 214px;
+  --ex-tick: 30px;
+  --ex-name: 78px;
+  --ex-price: 164px;
+  --ex-chg: 26px;
+  --ex-lead: 30px;
+  --ex-prow: 42px;
+}
+
+/* ── Room root ─────────────────────────────────────────────────────────── */
+.th-exchange.ex-room {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.th-exchange .ex-term {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 0;
+  min-height: 100%;
+}
+@media (min-width: 1024px) {
+  .th-exchange .ex-term.is-room {
+    height: 100%;
+    min-height: 640px;
+  }
+}
+.th-exchange .ex-term.is-full {
+  height: 1080px;
+  padding: 16px 18px 0;
+  gap: 10px;
+}
+
+/* ── Header + tape ─────────────────────────────────────────────────────── */
+.th-exchange .ex-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 36px;
+  padding: 0 10px 0 0;
+  border: 1px solid var(--l);
+  background: var(--p);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.th-exchange .is-full .ex-head {
+  height: 44px;
+  font-size: 15px;
+}
+.th-exchange .ex-logo {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--g);
+  color: #03140a;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.th-exchange .ex-tour {
+  font: 600 14px var(--sans);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--t);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.th-exchange .is-full .ex-tour {
+  font-size: 18px;
+}
+.th-exchange .ex-head .sp {
+  margin-left: auto;
+}
+.th-exchange .ex-head b {
+  color: var(--t);
+  font-weight: 700;
+}
+.th-exchange .ex-hsep {
+  width: 1px;
+  align-self: stretch;
+  margin: 8px 0;
+  background: var(--l2);
+}
+.th-exchange .ex-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--g);
+  font-weight: 700;
+}
+.th-exchange .ex-live.is-paused {
+  color: var(--a);
+}
+.th-exchange .ex-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.th-exchange .ex-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: exchange-dotping 4s ease-out infinite;
+}
+.th-exchange .ex-cdtxt {
+  color: var(--a);
+  font-weight: 800;
+}
+
+.th-exchange .ex-tape {
+  flex: none;
+  position: relative;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid var(--l);
+  background: #06090c;
+}
+.th-exchange .is-full .ex-tape {
+  height: 38px;
+}
+.th-exchange .ex-tape-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: exchange-tape 70s linear infinite;
+}
+.th-exchange .ex-tape-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 100%;
+  padding: 0 20px;
+  border-right: 1px solid var(--l);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--d);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.th-exchange .is-full .ex-tape-item,
+.th-exchange .ex-lb .ex-tape-item {
+  font-size: 15px;
+}
+.th-exchange .ex-tape-item b {
+  color: var(--t);
+  font-weight: 700;
+}
+.th-exchange .ex-tape-item .c {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.th-exchange .ex-tape-item .up {
+  color: var(--g);
+}
+.th-exchange .ex-tape-item .dn {
+  color: var(--r);
+}
+.th-exchange .ex-tape-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #06090c, transparent 6%, transparent 94%, #06090c);
+}
+
+/* ── Main grid ─────────────────────────────────────────────────────────── */
+.th-exchange .ex-main {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-exchange .ex-left,
+.th-exchange .ex-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .th-exchange .is-room .ex-main {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 25vw, 470px);
+  }
+  .th-exchange .is-room .ex-main.no-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .th-exchange .is-room .ex-right {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.th-exchange .is-full .ex-main {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 500px;
+}
+.th-exchange .is-full .ex-main.no-side {
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-exchange .is-full .ex-left,
+.th-exchange .is-full .ex-right {
+  gap: 10px;
+}
+.th-exchange .is-full .ex-right {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* ── Panels ────────────────────────────────────────────────────────────── */
+.th-exchange .ex-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--l);
+  background: linear-gradient(180deg, var(--p2), var(--p) 140px);
+}
+.th-exchange .ex-ph {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 27px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--l);
+  background: rgba(255, 255, 255, 0.014);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--d);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.th-exchange .is-full .ex-ph {
+  height: 34px;
+  font-size: 14px;
+}
+.th-exchange .ex-ph > b {
+  color: var(--a);
+  font-weight: 800;
+}
+.th-exchange .ex-ph .r {
+  margin-left: auto;
+  color: var(--m);
+  letter-spacing: 0.08em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .ex-ph .r b {
+  color: var(--d);
+  font-weight: 700;
+}
+
+/* ── Security (player + quote) ─────────────────────────────────────────── */
+.th-exchange .ex-sec {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 30px);
+  padding: clamp(12px, 1.3vw, 24px) clamp(14px, 1.5vw, 26px);
+  isolation: isolate;
+}
+.th-exchange .is-full .ex-sec {
+  gap: 34px;
+  padding: 26px 30px 34px;
+}
+.th-exchange .ex-photo {
+  position: relative;
+  width: var(--ex-photo);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 30%, #17212a, #0a0f13);
+  outline: 1px solid var(--l2);
+}
+.th-exchange .ex-photo::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: 2;
+  pointer-events: none;
+  --k: var(--g);
+  background:
+    linear-gradient(var(--k), var(--k)) top left / 16px 2px no-repeat,
+    linear-gradient(var(--k), var(--k)) top left / 2px 16px no-repeat,
+    linear-gradient(var(--k), var(--k)) top right / 16px 2px no-repeat,
+    linear-gradient(var(--k), var(--k)) top right / 2px 16px no-repeat,
+    linear-gradient(var(--k), var(--k)) bottom left / 16px 2px no-repeat,
+    linear-gradient(var(--k), var(--k)) bottom left / 2px 16px no-repeat,
+    linear-gradient(var(--k), var(--k)) bottom right / 16px 2px no-repeat,
+    linear-gradient(var(--k), var(--k)) bottom right / 2px 16px no-repeat;
+}
+.th-exchange .ex-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, transparent 55%, rgba(4, 6, 8, 0.55));
+}
+.th-exchange .ex-initials {
+  font-family: var(--mono);
+  font-weight: 800;
+  color: var(--g);
+  opacity: 0.7 !important;
+  letter-spacing: 0.04em;
+}
+.th-exchange .ex-tickrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.th-exchange .ex-ticker {
+  display: inline-flex;
+  font: 800 var(--ex-tick) / 1.12 var(--mono);
+  letter-spacing: 0.08em;
+  padding: 1px 10px 2px;
+  background: var(--g);
+  color: #03140a;
+}
+.th-exchange .ex-ticker.is-muted {
+  background: #26313a;
+  color: var(--d);
+}
+.th-exchange .ex-tag {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--d);
+  padding: 4px 7px;
+  border: 1px solid var(--l2);
+  white-space: nowrap;
+}
+.th-exchange .is-full .ex-tag {
+  font-size: 14px;
+  padding: 5px 9px;
+}
+.th-exchange .ex-tag b {
+  color: var(--t);
+}
+.th-exchange .ex-name {
+  margin-top: clamp(8px, 0.8vw, 14px);
+  font: 700 var(--ex-name) / 0.96 var(--cond);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: #f4f8fa;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: 0.06em;
+}
+.th-exchange .ex-meta {
+  margin-top: clamp(8px, 0.8vw, 14px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--m);
+}
+.th-exchange .is-full .ex-meta {
+  font-size: 15px;
+  gap: 8px 26px;
+}
+.th-exchange .ex-meta b {
+  color: var(--t);
+  font-weight: 600;
+}
+.th-exchange .ex-quote {
+  position: relative;
+  min-width: 0;
+  text-align: right;
+  padding-left: clamp(14px, 1.6vw, 30px);
+  border-left: 1px solid var(--l);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  isolation: isolate;
+}
+.th-exchange .ex-qlabel {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--d);
+}
+.th-exchange .is-full .ex-qlabel {
+  font-size: 15px;
+}
+.th-exchange .ex-qlabel b {
+  color: var(--a);
+}
+.th-exchange .ex-pricebox {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-end;
+  margin-top: 4px;
+}
+.th-exchange .ex-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12em;
+  font: 800 var(--ex-price) / 0.92 var(--mono);
+  letter-spacing: -0.045em;
+  color: #f6fafb;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-exchange .ex-price small {
+  font-size: 0.2em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--d);
+}
+.th-exchange .ex-flash {
+  position: absolute;
+  inset: -4px -14px -6px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  animation: exchange-flash 0.5s ease-out both;
+}
+.th-exchange .ex-kick {
+  animation: exchange-kick 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.th-exchange .ex-badge {
+  position: absolute;
+  right: calc(100% + 16px);
+  top: 18%;
+  font: 800 13px var(--mono);
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  color: #03140a;
+  background: var(--g);
+  opacity: 0;
+  white-space: nowrap;
+  animation: exchange-badge 1.3s ease-out both;
+}
+.th-exchange .is-full .ex-badge {
+  font-size: 17px;
+}
+.th-exchange .ex-badge.is-down {
+  background: var(--r);
+  color: #1a0303;
+}
+.th-exchange .ex-chg {
+  margin-top: 2px;
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  font: 700 var(--ex-chg) var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-exchange .ex-chg .up {
+  color: var(--g);
+}
+.th-exchange .ex-chg .flat {
+  color: var(--d);
+}
+.th-exchange .ex-chg .abs {
+  font-size: 0.72em;
+  color: var(--m);
+  font-weight: 600;
+}
+.th-exchange .ex-bidrow {
+  margin-top: clamp(8px, 0.8vw, 14px);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 1.3em;
+  font: 600 var(--ex-lead) / 1.3 var(--sans);
+  overflow: hidden;
+}
+.th-exchange .ex-bidrow .lbl {
+  flex: none;
+  font: 700 0.5em var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--d);
+  padding: 2px 6px;
+  border: 1px solid var(--l2);
+}
+.th-exchange .ex-bidrow .chip {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+}
+.th-exchange .ex-bidrow .nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th-exchange .ex-bidrow .none {
+  color: var(--m);
+  font: 600 0.6em var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.th-exchange .ex-cd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(245, 165, 36, 0.12);
+}
+.th-exchange .ex-cd i {
+  display: block;
+  height: 100%;
+  background: var(--a);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+/* ── Chart panel ───────────────────────────────────────────────────────── */
+.th-exchange .ex-chartpanel {
+  flex: 1;
+  min-height: 260px;
+}
+@media (min-width: 1024px) {
+  .th-exchange .is-room .ex-chartpanel {
+    min-height: 0;
+  }
+}
+.th-exchange .ex-chartwrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.th-exchange .ex-chart {
+  position: absolute;
+  inset: 0;
+}
+.th-exchange .ex-chart svg {
+  display: block;
+  overflow: visible;
+}
+.th-exchange .ex-svgtxt {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--m);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.th-exchange .is-full .ex-svgtxt {
+  font-size: 14px;
+}
+.th-exchange .ex-svgtxt-ath {
+  fill: var(--a);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.th-exchange .ex-svgtag {
+  font-weight: 800;
+  font-size: 12px;
+}
+.th-exchange .is-full .ex-svgtag {
+  font-size: 14px;
+}
+.th-exchange .ex-draw {
+  stroke-dasharray: 1;
+  animation: exchange-draw 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.45s both;
+}
+.th-exchange .ex-draw-seg {
+  stroke-dasharray: 1;
+  animation: exchange-draw 0.34s ease-out both;
+}
+.th-exchange .ex-area {
+  animation: exchange-fadein 0.6s ease 0.3s both;
+}
+.th-exchange .ex-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: exchange-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) 0.2s both;
+}
+.th-exchange .ex-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: exchange-ping 4s ease-out infinite;
+}
+.th-exchange .ex-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: exchange-burst 1.1s ease-out 0.9s both;
+}
+.th-exchange .ex-athline {
+  animation: exchange-fadein 0.5s ease 0.2s both;
+}
+.th-exchange .ex-fadeout {
+  animation: exchange-fadeout 0.6s ease-out both;
+}
+.th-exchange .ex-chart-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: 700 12px var(--mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--d);
+  padding: 8px 14px;
+  border: 1px dashed var(--l2);
+  background: rgba(4, 6, 8, 0.8);
+  white-space: nowrap;
+}
+.th-exchange .is-full .ex-chart-empty {
+  font-size: 16px;
+}
+
+/* ── Order book + time & sales ─────────────────────────────────────────── */
+.th-exchange .ex-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.th-exchange .ex-cols {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  height: 24px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m);
+  border-bottom: 1px solid var(--l);
+}
+.th-exchange .is-full .ex-cols {
+  height: 30px;
+  font-size: 12px;
+}
+.th-exchange .ex-ob,
+.th-exchange .ex-ob-row {
+  grid-template-columns: 22px 10px minmax(0, 1fr) 40px 84px;
+}
+.th-exchange .ex-ob-row,
+.th-exchange .ex-ts-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.032);
+  font: 500 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-exchange .is-full .ex-ob-row,
+.th-exchange .is-full .ex-ts-row {
+  height: 44px;
+  font-size: 17px;
+}
+.th-exchange .ex-ob-row > *,
+.th-exchange .ex-ts-row > * {
+  position: relative;
+  min-width: 0;
+}
+.th-exchange .ex-ob-row .nm,
+.th-exchange .ex-ts-row .nm {
+  font: 600 14px var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .is-full .ex-ob-row .nm,
+.th-exchange .is-full .ex-ts-row .nm {
+  font-size: 18px;
+}
+.th-exchange .ex-ob-row .px,
+.th-exchange .ex-ts-row .px {
+  text-align: right;
+  font-weight: 700;
+  color: var(--t);
+}
+.th-exchange .ex-ob-row .rk,
+.th-exchange .ex-ts-row .sq {
+  color: var(--m);
+}
+.th-exchange .ex-ob-row .n {
+  text-align: right;
+  color: var(--d);
+}
+.th-exchange .ex-ob-row .chip {
+  width: 10px;
+  height: 10px;
+}
+.th-exchange .ex-depth {
+  position: absolute;
+  inset: 4px 0 4px 0;
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.th-exchange .ex-ob-row.is-lead,
+.th-exchange .ex-ts-row.is-new {
+  background: rgba(34, 197, 94, 0.07);
+}
+.th-exchange .ex-ob-row.is-lead::before,
+.th-exchange .ex-ts-row.is-new::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--g);
+}
+.th-exchange .ex-ob-row .lead {
+  position: absolute;
+  right: 98px;
+  font: 800 9px var(--mono);
+  letter-spacing: 0.14em;
+  color: #03140a;
+  background: var(--g);
+  padding: 2px 5px;
+}
+.th-exchange .ex-ts,
+.th-exchange .ex-ts-row {
+  grid-template-columns: 30px 50px minmax(0, 1fr) 76px 58px;
+}
+.th-exchange .is-full .ex-ts,
+.th-exchange .is-full .ex-ts-row {
+  grid-template-columns: 36px 62px minmax(0, 1fr) 96px 72px;
+}
+.th-exchange .is-full .ex-ob,
+.th-exchange .is-full .ex-ob-row {
+  grid-template-columns: 26px 12px minmax(0, 1fr) 48px 104px;
+}
+.th-exchange .ex-ts-row .cd {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.th-exchange .ex-ts-row .dl {
+  text-align: right;
+  font-weight: 700;
+}
+.th-exchange .ex-ts-row .dl.up {
+  color: var(--g);
+}
+.th-exchange .ex-ts-row .dl.flat {
+  color: var(--m);
+}
+.th-exchange .ex-ts-row.is-new .px {
+  color: var(--g-soft);
+}
+.th-exchange .ex-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 120px;
+  padding: 18px;
+  text-align: center;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--m);
+  background: repeating-linear-gradient(0deg, transparent 0 33px, rgba(255, 255, 255, 0.025) 33px 34px);
+}
+.th-exchange .is-full .ex-empty {
+  font-size: 14px;
+}
+.th-exchange .ex-empty b {
+  color: var(--d);
+  font-size: 1.25em;
+}
+
+/* ── Portfolios ────────────────────────────────────────────────────────── */
+.th-exchange .ex-port {
+  flex: none;
+}
+.th-exchange .ex-port-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .th-exchange .is-room .ex-port-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .th-exchange .is-room .ex-port-col + .ex-port-col {
+    border-left: 1px solid var(--l);
+  }
+  .th-exchange .is-room .ex-port-col + .ex-port-col .ex-pt-head {
+    display: grid;
+  }
+}
+.th-exchange .is-full .ex-port-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.th-exchange .is-full .ex-port-col + .ex-port-col {
+  border-left: 1px solid var(--l);
+}
+.th-exchange .ex-port-col {
+  min-width: 0;
+}
+.th-exchange .ex-pt-head,
+.th-exchange .ex-pt-row {
+  --pcols: 28px minmax(0, 1fr) 86px 92px 56px 118px;
+  display: grid;
+  grid-template-columns: var(--pcols);
+  gap: 12px;
+  align-items: center;
+  padding: 0 12px;
+}
+.th-exchange .is-full .ex-pt-head,
+.th-exchange .is-full .ex-pt-row {
+  --pcols: 32px minmax(0, 1fr) 110px 120px 70px 140px;
+}
+@media (max-width: 640px) {
+  .th-exchange .is-room .ex-pt-head,
+  .th-exchange .is-room .ex-pt-row {
+    --pcols: 24px minmax(0, 1fr) 70px 44px 92px;
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .th-exchange .is-room .ex-pt-head .sp,
+  .th-exchange .is-room .ex-pt-row .ex-spark {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .th-exchange .is-room .ex-port-col + .ex-port-col .ex-pt-head {
+    display: none;
+  }
+}
+.th-exchange .ex-pt-head {
+  height: 24px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m);
+  border-bottom: 1px solid var(--l);
+}
+.th-exchange .is-full .ex-pt-head {
+  height: 30px;
+  font-size: 12px;
+}
+.th-exchange .ex-pt-head .rt,
+.th-exchange .ex-pt-row .rt {
+  text-align: right;
+  justify-self: end;
+}
+.th-exchange .ex-pt-row {
+  position: relative;
+  width: 100%;
+  height: var(--ex-prow);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+  background: transparent;
+  color: var(--t);
+  text-align: left;
+  font: 500 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-exchange .is-full .ex-pt-row {
+  font-size: 17px;
+}
+.th-exchange button.ex-pt-row {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.th-exchange button.ex-pt-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.th-exchange button.ex-pt-row:active {
+  background: rgba(34, 197, 94, 0.12);
+}
+.th-exchange button.ex-pt-row:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: -2px;
+}
+.th-exchange .ex-pt-row.is-lead {
+  background: linear-gradient(90deg, rgba(var(--lc), 0.2), rgba(var(--lc), 0.04) 60%, transparent);
+}
+.th-exchange .ex-pt-row.is-lead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgb(var(--lc));
+}
+.th-exchange .ex-pt-row.is-blocked > *:not(.ex-st) {
+  opacity: 0.45;
+}
+.th-exchange .ex-pt-row .logo {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  background: #111820;
+  outline: 1px solid var(--l2);
+}
+.th-exchange .is-full .ex-pt-row .logo {
+  width: 30px;
+  height: 30px;
+}
+.th-exchange .ex-pt-row .nm {
+  font: 600 14px var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .is-full .ex-pt-row .nm {
+  font-size: 18px;
+}
+.th-exchange .ex-pt-row .dim {
+  color: var(--d);
+}
+.th-exchange .ex-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+.th-exchange .is-full .ex-spark {
+  height: 20px;
+}
+.th-exchange .ex-spark i {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.075);
+}
+.th-exchange .ex-st {
+  justify-self: end;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border: 1px solid var(--l2);
+  color: var(--d);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.th-exchange .is-full .ex-st {
+  font-size: 14px;
+}
+.th-exchange .ex-st.bid {
+  color: var(--g-soft);
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.09);
+}
+.th-exchange .ex-st.lead {
+  color: #03140a;
+  border-color: var(--g);
+  background: var(--g);
+}
+.th-exchange .ex-st.warn {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.06);
+}
+.th-exchange .ex-st.plain {
+  border-color: transparent;
+  padding-right: 0;
+  color: var(--d);
+}
+
+/* ── Footer (keeps the host pill's corner free) ────────────────────────── */
+.th-exchange .ex-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 52px;
+  padding: 0 340px 0 2px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--m);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.th-exchange .is-full .ex-foot {
+  height: 16px;
+  padding: 0;
+}
+.th-exchange .ex-foot b {
+  color: var(--t);
+  font-weight: 700;
+}
+.th-exchange .ex-key {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 2px 6px;
+  background: var(--a);
+  color: #170d00;
+  font-weight: 800;
+}
+@media (max-width: 1023px) {
+  .th-exchange .ex-foot {
+    padding-right: 0;
+  }
+  .th-exchange .ex-foot > *:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+/* ── Between lots ──────────────────────────────────────────────────────── */
+.th-exchange .ex-paused {
+  font: 700 var(--ex-name) / 0.96 var(--cond);
+  text-transform: uppercase;
+  color: #f4f8fa;
+}
+.th-exchange .ex-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border: 1px solid rgba(245, 165, 36, 0.5);
+  background: rgba(245, 165, 36, 0.08);
+  color: #fcd34d;
+  font: 600 13px var(--mono);
+  letter-spacing: 0.06em;
+}
+.th-exchange .is-full .ex-notice {
+  font-size: 17px;
+}
+.th-exchange .ex-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  .th-exchange .is-room .ex-sum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.th-exchange .ex-kpis {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  border-right: 1px solid var(--l);
+}
+.th-exchange .ex-kpi {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--l);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.th-exchange .ex-kpi .k {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--m);
+  text-transform: uppercase;
+}
+.th-exchange .ex-kpi .v {
+  margin-top: 4px;
+  font: 800 clamp(22px, 2.2vw, 40px) / 1 var(--mono);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .is-full .ex-kpi .k {
+  font-size: 14px;
+}
+.th-exchange .is-full .ex-kpi .v {
+  font-size: 46px;
+}
+.th-exchange .ex-kpi .v small {
+  font-size: 0.42em;
+  color: var(--d);
+  letter-spacing: 0.04em;
+}
+.th-exchange .ex-kpi .v.sm {
+  font: 700 clamp(15px, 1.2vw, 22px) / 1.2 var(--sans);
+  letter-spacing: 0;
+}
+.th-exchange .ex-turn {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 6px;
+  min-width: 0;
+}
+.th-exchange .ex-turn-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 84px;
+  gap: 12px;
+  align-items: center;
+  font: 600 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.th-exchange .is-full .ex-turn-row {
+  grid-template-columns: 80px minmax(0, 1fr) 110px;
+  font-size: 16px;
+}
+.th-exchange .ex-turn-row .bar {
+  position: relative;
+  height: clamp(12px, 2vh, 22px);
+  background: rgba(255, 255, 255, 0.04);
+}
+.th-exchange .is-full .ex-turn-row .bar {
+  height: 20px;
+}
+.th-exchange .ex-turn-row .bar i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--s, 1));
+  animation: exchange-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.th-exchange .ex-turn-row .rt {
+  text-align: right;
+}
+
+/* ── Trade ticket (SOLD / UNSOLD) ──────────────────────────────────────── */
+.th-exchange .ex-mo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.th-exchange .ex-mo.in-stage {
+  position: absolute;
+  padding: 60px;
+}
+.th-exchange .ex-mo-bg {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(3, 5, 7, 0.9);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+}
+.th-exchange .ex-mo-wrap {
+  position: relative;
+  width: min(1240px, 100%);
+}
+.th-exchange .in-stage .ex-mo-wrap {
+  width: 1480px;
+}
+.th-exchange .ex-ath {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: clamp(44px, 4.4vw, 64px);
+  margin-bottom: 16px;
+  padding: 0 22px;
+  background: var(--a);
+  color: #1a0f00;
+  font: 800 clamp(18px, 2.1vw, 34px) var(--mono);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.th-exchange .in-stage .ex-ath {
+  height: 76px;
+  font-size: 40px;
+}
+.th-exchange .ex-ath .chev {
+  margin-left: auto;
+  height: 100%;
+  width: 40%;
+  background: repeating-linear-gradient(-60deg, rgba(26, 15, 0, 0.22) 0 14px, transparent 14px 28px);
+}
+.th-exchange .ex-ath .sub {
+  font-size: 0.5em;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
+}
+.th-exchange .ex-tk {
+  position: relative;
+  border: 1px solid var(--l2);
+  background: linear-gradient(180deg, #0e141a, #070a0d);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65);
+}
+.th-exchange .ex-tk-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 46px;
+  padding: 0 20px;
+  background: var(--g);
+  color: #03140a;
+  font: 800 14px var(--mono);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.th-exchange .in-stage .ex-tk-head {
+  height: 58px;
+  font-size: 19px;
+}
+.th-exchange .ex-tk-head .sq {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+}
+.th-exchange .ex-tk-head .r {
+  margin-left: auto;
+  opacity: 0.7;
+}
+.th-exchange .ex-tk.is-unsold .ex-tk-head {
+  background: #1f272e;
+  color: #aab6be;
+}
+.th-exchange .ex-tk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+@media (max-width: 860px) {
+  .th-exchange .ex-mo:not(.in-stage) .ex-tk-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .th-exchange .ex-mo:not(.in-stage) .ex-tk-r {
+    min-height: 180px;
+    border-top: 1px solid var(--l);
+  }
+}
+.th-exchange .ex-tk-l {
+  padding: clamp(18px, 2.2vw, 36px) clamp(18px, 2.4vw, 40px);
+  border-right: 1px solid var(--l);
+  min-width: 0;
+}
+.th-exchange .in-stage .ex-tk-l {
+  padding: 40px 48px;
+}
+.th-exchange .ex-tk-word {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  font: 700 clamp(84px, 10.5vw, 196px) / 0.8 var(--cond);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.th-exchange .in-stage .ex-tk-word {
+  font-size: 230px;
+}
+.th-exchange .ex-tk-word .tick {
+  font: 800 0.26em / 1 var(--mono);
+  letter-spacing: 0.06em;
+  padding: 2px 10px 3px;
+  margin-bottom: 0.25em;
+  color: #03140a;
+}
+.th-exchange .ex-tk-player {
+  margin-top: clamp(14px, 1.6vw, 26px);
+  font: 700 clamp(26px, 3vw, 54px) / 1 var(--cond);
+  text-transform: uppercase;
+  color: #f4f8fa;
+  overflow-wrap: anywhere;
+}
+.th-exchange .in-stage .ex-tk-player {
+  font-size: 62px;
+}
+.th-exchange .ex-tk-rows {
+  margin-top: clamp(14px, 1.6vw, 26px);
+}
+.th-exchange .ex-tk-row {
+  display: grid;
+  grid-template-columns: clamp(96px, 9vw, 150px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: clamp(8px, 0.8vw, 14px) 0;
+  border-top: 1px solid var(--l);
+}
+.th-exchange .in-stage .ex-tk-row {
+  grid-template-columns: 170px minmax(0, 1fr);
+  padding: 16px 0;
+}
+.th-exchange .ex-tk-row .k {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--m);
+  text-transform: uppercase;
+}
+.th-exchange .in-stage .ex-tk-row .k {
+  font-size: 15px;
+}
+.th-exchange .ex-tk-fill {
+  font: 800 clamp(44px, 5.4vw, 100px) / 0.92 var(--mono);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: #f6fafb;
+  white-space: nowrap;
+}
+.th-exchange .in-stage .ex-tk-fill {
+  font-size: 120px;
+}
+.th-exchange .ex-tk-fill small {
+  font-size: 0.24em;
+  letter-spacing: 0.06em;
+  color: var(--d);
+}
+.th-exchange .ex-tk-buyer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font: 700 clamp(22px, 2.4vw, 42px) / 1.1 var(--sans);
+}
+.th-exchange .in-stage .ex-tk-buyer {
+  font-size: 48px;
+}
+.th-exchange .ex-tk-buyer img {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: cover;
+  outline: 1px solid var(--l2);
+}
+.th-exchange .ex-tk-buyer span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th-exchange .ex-tk-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  font: 700 clamp(14px, 1.3vw, 22px) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--d);
+}
+.th-exchange .in-stage .ex-tk-stats {
+  font-size: 26px;
+}
+.th-exchange .ex-tk-stats .up {
+  color: var(--g);
+}
+.th-exchange .ex-tk-r {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 300px;
+}
+.th-exchange .ex-stamp {
+  position: absolute;
+  bottom: 34px;
+  right: 30px;
+  z-index: 3;
+  padding: 8px 18px 9px;
+  border: 5px solid currentColor;
+  background: rgba(6, 8, 10, 0.9);
+  font: 800 clamp(30px, 3.6vw, 64px) / 1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.th-exchange .in-stage .ex-stamp {
+  font-size: 76px;
+  bottom: 44px;
+}
+.th-exchange .ex-stamp.is-quiet {
+  border-width: 3px;
+  color: #6b7780;
+}
+
+/* ── Stream overlay ────────────────────────────────────────────────────── */
+.th-exchange.ex-stage-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.th-exchange .ex-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+}
+.th-exchange .ex-bug {
+  position: absolute;
+  top: 40px;
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background: rgba(5, 8, 11, 0.9);
+  border: 1px solid var(--l2);
+  font: 600 15px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--d);
+  white-space: nowrap;
+}
+.th-exchange .ex-bug > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+}
+.th-exchange .ex-bug > * + * {
+  border-left: 1px solid var(--l2);
+}
+.th-exchange .ex-bug .lg {
+  background: var(--g);
+  color: #03140a;
+  font-weight: 800;
+}
+.th-exchange .ex-bug b {
+  color: var(--t);
+}
+.th-exchange .ex-bug .tn {
+  color: var(--t);
+  font: 600 17px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 560px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .ex-lb {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 44px;
+}
+.th-exchange .ex-lb-box {
+  position: relative;
+  background: linear-gradient(180deg, rgba(12, 17, 22, 0.96), rgba(6, 9, 12, 0.96));
+  border: 1px solid var(--l2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+.th-exchange .ex-lb-box::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 3px;
+  background: var(--g);
+}
+.th-exchange .ex-lb-box.is-unsold::before {
+  background: #3a454d;
+}
+.th-exchange .ex-lb .ex-tape {
+  height: 36px;
+  border: 0;
+  border-top: 1px solid var(--l);
+  background: rgba(4, 6, 8, 0.92);
+}
+.th-exchange .ex-lb .ex-tape-fade {
+  background: linear-gradient(90deg, rgba(4, 6, 8, 1), transparent 5%, transparent 95%, rgba(4, 6, 8, 1));
+}
+.th-exchange .ex-lb-main {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 380px 500px;
+  height: 158px;
+}
+.th-exchange .ex-lb-main > * {
+  min-width: 0;
+  border-right: 1px solid var(--l);
+}
+.th-exchange .ex-lb-main > *:last-child {
+  border-right: 0;
+}
+.th-exchange .ex-lb-sym {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+}
+.th-exchange .ex-lb-sym .ex-ticker {
+  align-self: flex-start;
+  font-size: 40px;
+}
+.th-exchange .ex-lb-sym .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 600 14px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--d);
+  text-transform: uppercase;
+}
+.th-exchange .ex-lb-id {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 26px;
+}
+.th-exchange .ex-lb-name {
+  font: 700 58px / 0.95 var(--cond);
+  text-transform: uppercase;
+  color: #f4f8fa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .ex-lb-name.is-long {
+  font-size: 46px;
+}
+.th-exchange .ex-lb-meta {
+  font: 500 15px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--m);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .ex-lb-meta b {
+  color: var(--t);
+  font-weight: 600;
+}
+.th-exchange .ex-lb-chart {
+  position: relative;
+  padding: 14px 10px 12px;
+}
+.th-exchange .ex-lb-chart > div {
+  position: relative;
+  height: 100%;
+}
+.th-exchange .ex-lb-q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 26px;
+  isolation: isolate;
+}
+.th-exchange .ex-lb-q .ex-price {
+  font-size: 78px;
+  line-height: 0.95;
+}
+.th-exchange .ex-lb-q .ex-price > span {
+  line-height: 0.95;
+}
+.th-exchange .ex-lb-q .row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+  max-width: 100%;
+  font: 700 18px var(--mono);
+  white-space: nowrap;
+}
+.th-exchange .ex-lb-q .row .up {
+  color: var(--g);
+}
+.th-exchange .ex-lb-q .row .flat {
+  color: var(--d);
+}
+.th-exchange .ex-lb-q .ld {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font: 700 20px var(--sans);
+}
+.th-exchange .ex-lb-q .ld i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+.th-exchange .ex-lb-q .ld span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-exchange .ex-lb-q .ex-badge {
+  top: 34px;
+  left: 26px;
+  right: auto;
+  font-size: 16px;
+}
+.th-exchange .ex-lb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  margin-bottom: 0;
+  padding: 0 22px;
+  background: var(--a);
+  color: #1a0f00;
+  font: 800 24px var(--mono);
+  letter-spacing: 0.16em;
+}
+.th-exchange .ex-lb-fill {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 560px;
+  height: 140px;
+}
+.th-exchange .ex-lb-fill > * {
+  min-width: 0;
+  border-right: 1px solid var(--l);
+}
+.th-exchange .ex-lb-fill > *:last-child {
+  border-right: 0;
+}
+.th-exchange .ex-lb-word {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 26px;
+  gap: 8px;
+  color: #03140a;
+}
+.th-exchange .ex-lb-word .w {
+  white-space: nowrap;
+  font: 700 84px / 0.82 var(--cond);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.th-exchange .ex-lb-word .s {
+  font: 800 14px var(--mono);
+  letter-spacing: 0.2em;
+  opacity: 0.75;
+}
+.th-exchange .ex-lb-buyer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 26px var(--sans);
+  min-width: 0;
+}
+.th-exchange .ex-lb-buyer img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  outline: 1px solid var(--l2);
+}
+.th-exchange .ex-lb-buyer span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th-exchange .ex-lb-fq {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 28px;
+  gap: 8px;
+}
+.th-exchange .ex-lb-fq .ex-tk-fill {
+  font-size: 92px;
+}
+.th-exchange .ex-lb-fq .st {
+  font: 700 18px var(--mono);
+  color: var(--d);
+  letter-spacing: 0.06em;
+}
+.th-exchange .ex-lb-fq .st .up {
+  color: var(--g);
+}
+.th-exchange .ex-lb-between {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 72px;
+  padding: 0 24px;
+  font: 600 16px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--d);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.th-exchange .ex-lb-between .big {
+  font: 700 34px var(--cond);
+  letter-spacing: 0.02em;
+  color: var(--t);
+}
+.th-exchange .ex-lb-between b {
+  color: var(--t);
+}
+.th-exchange .ex-lb-between .nt {
+  color: #fcd34d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────────── */
+@keyframes exchange-tape {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes exchange-dotping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  30% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes exchange-flash {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes exchange-kick {
+  0% {
+    transform: translateY(-10px) scale(1.035);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes exchange-badge {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes exchange-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes exchange-fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes exchange-fadeout {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes exchange-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes exchange-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  40% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@keyframes exchange-burst {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+@keyframes exchange-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--s, 1));
+  }
+}
+
+/* ── Responsive refinements ────────────────────────────────────────────── */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .th-exchange .ex-term.is-room {
+    --ex-photo: clamp(84px, 15vh, 160px);
+    --ex-name: clamp(28px, 5.4vh, 60px);
+    --ex-price: clamp(48px, 11vh, 120px);
+    --ex-prow: 30px;
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .th-exchange .is-room .ex-main,
+  .th-exchange .is-room .ex-left,
+  .th-exchange .is-room .ex-right {
+    gap: 6px;
+  }
+  .th-exchange .is-room .ex-sec {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  .th-exchange .is-room .ex-pt-head {
+    height: 20px;
+  }
+  .th-exchange .is-room .ex-pt-row .logo {
+    width: 22px;
+    height: 22px;
+  }
+  .th-exchange .is-room .ex-ob-row,
+  .th-exchange .is-room .ex-ts-row {
+    height: 30px;
+  }
+}
+@media (max-width: 640px) {
+  .th-exchange .is-room .ex-sec {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "photo ident" "quote quote";
+    gap: 14px;
+    padding: 14px;
+  }
+  .th-exchange .is-room .ex-sec > :nth-child(1) {
+    grid-area: photo;
+  }
+  .th-exchange .is-room .ex-sec > :nth-child(2) {
+    grid-area: ident;
+  }
+  .th-exchange .is-room .ex-sec > :nth-child(3) {
+    grid-area: quote;
+  }
+  .th-exchange .is-room .ex-quote {
+    border-left: 0;
+    border-top: 1px solid var(--l);
+    padding: 12px 0 0;
+  }
+  .th-exchange .is-room .ex-name {
+    font-size: 30px;
+  }
+  .th-exchange .is-room .ex-meta {
+    gap: 4px 12px;
+    font-size: 11px;
+  }
+  .th-exchange .is-room .ex-head .ex-hsep {
+    display: none;
+  }
+  .th-exchange .ex-mo:not(.in-stage) .ex-stamp {
+    font-size: 26px;
+    bottom: 16px;
+    right: 14px;
+  }
+}

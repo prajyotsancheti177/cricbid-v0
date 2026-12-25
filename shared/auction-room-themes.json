@@ -1,0 +1,20 @@
+{
+  "_comment": "Auction room themes the boss can assign on Site Settings. Read by backend/services/auctionRoomConfigService.js (valid ids) and frontend/src/pages/auction-themes/registry.ts (names, folders). Each id has a folder frontend/src/pages/auction-themes/themes/<id>/. 'classic' and 'broadcast' are built in and not listed here.",
+  "themes": [
+    { "id": "primetime",  "name": "Primetime",      "accent": "#f5b301", "tagline": "Prime-time cricket TV: deep navy, electric gold, angular slabs and light sweeps." },
+    { "id": "floodlights","name": "Floodlights",    "accent": "#7dd3fc", "tagline": "A night match under the lights: stadium LED ribbon boards, flares, scoreboard type." },
+    { "id": "gala",       "name": "Gala",           "accent": "#d4af37", "tagline": "A black-tie auction house: black and champagne gold, serif type, the gavel strike." },
+    { "id": "synthwave",  "name": "Synthwave",      "accent": "#ff2bd6", "tagline": "Retro neon: a glowing grid horizon, chrome lettering, magenta and cyan." },
+    { "id": "newsroom",   "name": "Newsroom",       "accent": "#e11d48", "tagline": "A breaking-news channel: red bars, tickers, lower thirds, 'BREAKING: SOLD'." },
+    { "id": "trailer",    "name": "Trailer",        "accent": "#f59e0b", "tagline": "A movie trailer: letterbox bars, film grain, huge title cards, slow push-ins." },
+    { "id": "exchange",   "name": "Exchange",       "accent": "#22c55e", "tagline": "A trading floor: the bid as a live price chart, ticker tape, terminal panels." },
+    { "id": "aurora",     "name": "Aurora",         "accent": "#5eead4", "tagline": "Calm and premium: aurora gradients, frosted panels, soft unhurried motion." },
+    { "id": "splitflap",  "name": "Split-flap",     "accent": "#facc15", "tagline": "A vintage departures board: split-flap letters and digits that clatter into place." },
+    { "id": "hologram",   "name": "Hologram",       "accent": "#22d3ee", "tagline": "Sci-fi HUD: cyan wireframes, scanlines, a holographic player card." },
+    { "id": "editorial",  "name": "Editorial",      "accent": "#ff3b00", "tagline": "Swiss editorial: huge kinetic type, black and white with one loud accent." },
+    { "id": "utsav",      "name": "Utsav",          "accent": "#f97316", "tagline": "Festival colour: marigold and magenta, rangoli patterns, a celebration on every sale." },
+    { "id": "arena",      "name": "Arena",          "accent": "#a3e635", "tagline": "Esports arena: angular team panels, energy bars, caster-style call-outs." },
+    { "id": "comic",      "name": "Comic",          "accent": "#fde047", "tagline": "A comic book: halftone dots, ink outlines, a KA-BOOM SOLD burst." },
+    { "id": "cardpack",   "name": "Card Pack",      "accent": "#c084fc", "tagline": "A trading-card pack opening: rarity glow, 3D card flip, foil shine." }
+  ]
+}

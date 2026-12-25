@@ -1,0 +1,166 @@
+/* Arena — esports championship broadcast. Every selector is scoped under .th-arena. */
+
+.th-arena {
+  --ar-bg: #090b0e;
+  --ar-panel: #12151a;
+  --ar-panel-2: #181c22;
+  --ar-line: rgba(255, 255, 255, 0.09);
+  --ar-lime: #a3e635;
+  --ar-lime-rgb: 163, 230, 53;
+  --ar-dim: rgba(226, 232, 240, 0.55);
+  --ar-faint: rgba(226, 232, 240, 0.32);
+  --ar-warn: #fb7185;
+  color: #f1f5f9;
+  font-family: "Chakra Petch", "Rajdhani", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.th-arena .ar-display {
+  font-family: "Russo One", "Chakra Petch", "Arial Black", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.th-arena .ar-num {
+  font-family: "Saira Condensed", "Chakra Petch", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.th-arena .ar-label {
+  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+/* ── Backgrounds ─────────────────────────────────────────────────────── */
+
+.th-arena .ar-bg {
+  background:
+    radial-gradient(120% 80% at 70% -10%, rgba(var(--ar-lime-rgb), 0.07), transparent 55%),
+    radial-gradient(90% 70% at 0% 110%, rgba(56, 189, 248, 0.05), transparent 60%),
+    linear-gradient(180deg, #0c0f13 0%, #08090c 100%);
+}
+
+/* A faint hex lattice drawn with an inline SVG. */
+.th-arena .ar-hexgrid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 L56 16.2 L56 48.5 L28 64.7 L0 48.5 L0 16.2 Z M28 64.7 L28 97' fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%);
+}
+
+.th-arena .ar-scanlines {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+/* Slow drifting light. One per view, transform only. */
+.th-arena .ar-drift {
+  animation: arena-drift 14s ease-in-out infinite alternate;
+}
+@keyframes arena-drift {
+  from { transform: translate3d(-6%, 0, 0) rotate(-8deg); opacity: 0.55; }
+  to { transform: translate3d(6%, 3%, 0) rotate(-8deg); opacity: 1; }
+}
+
+/* ── Shapes ──────────────────────────────────────────────────────────── */
+
+.th-arena .ar-chamfer {
+  clip-path: polygon(var(--c, 14px) 0, 100% 0, 100% calc(100% - var(--c, 14px)), calc(100% - var(--c, 14px)) 100%, 0 100%, 0 var(--c, 14px));
+}
+.th-arena .ar-chamfer-r {
+  clip-path: polygon(0 0, calc(100% - var(--c, 14px)) 0, 100% var(--c, 14px), 100% 100%, var(--c, 14px) 100%, 0 calc(100% - var(--c, 14px)));
+}
+.th-arena .ar-slant {
+  clip-path: polygon(var(--s, 14px) 0, 100% 0, calc(100% - var(--s, 14px)) 100%, 0 100%);
+}
+.th-arena .ar-slant-l {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--s, 14px)) 100%, 0 100%);
+}
+.th-arena .ar-hex {
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+/* Frame = coloured outer + inset panel, so a clipped shape can still have an edge. */
+.th-arena .ar-frame {
+  position: relative;
+  background: var(--edge, rgba(255, 255, 255, 0.1));
+}
+.th-arena .ar-frame > .ar-frame-in {
+  position: absolute;
+  inset: var(--bw, 1.5px);
+  background: var(--fill, var(--ar-panel));
+}
+
+/* ── Chevron stream ──────────────────────────────────────────────────── */
+
+.th-arena .ar-chevrons {
+  position: relative;
+  overflow: hidden;
+}
+.th-arena .ar-chevrons > .ar-chev-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background-image: linear-gradient(135deg, transparent 0 40%, currentColor 40% 55%, transparent 55% 100%),
+    linear-gradient(45deg, transparent 0 40%, currentColor 40% 55%, transparent 55% 100%);
+  background-size: var(--chev, 18px) 50%;
+  background-position: 0 0, 0 100%;
+  background-repeat: repeat-x;
+  animation: arena-chev 6s linear infinite;
+}
+.th-arena .ar-chevrons.ar-rev > .ar-chev-track {
+  animation-direction: reverse;
+}
+@keyframes arena-chev {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* Live dot */
+.th-arena .ar-live-dot {
+  animation: arena-blink 4s steps(2, jump-none) infinite;
+}
+@keyframes arena-blink {
+  0%, 60% { opacity: 1; }
+  80% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* Lime idle shimmer on the price edge when nobody has bid yet. */
+.th-arena .ar-sweep {
+  animation: arena-sweep 5s ease-in-out infinite;
+}
+@keyframes arena-sweep {
+  0% { transform: translate3d(-120%, 0, 0) skewX(-20deg); opacity: 0; }
+  15% { opacity: 1; }
+  45% { transform: translate3d(320%, 0, 0) skewX(-20deg); opacity: 0; }
+  100% { transform: translate3d(320%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+
+/* Motion off: freeze every keyframe loop. */
+.th-arena.ar-still *,
+.th-arena.ar-still {
+  animation: none !important;
+}
+
+/* Hide scrollbars on the bid log. */
+.th-arena .ar-noscroll {
+  scrollbar-width: none;
+}
+.th-arena .ar-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.th-arena button.ar-team-btn {
+  cursor: pointer;
+}
+.th-arena button.ar-team-btn:focus-visible {
+  outline: 2px solid var(--ar-lime);
+  outline-offset: 3px;
+}
+.th-arena button.ar-team-btn:hover .ar-frame-in {
+  background: var(--ar-panel-2);
+}

@@ -1,0 +1,271 @@
+/* Editorial — Swiss / International Typographic Style. Every selector is scoped
+   under .th-editorial; keyframes are prefixed editorial-. */
+
+.th-editorial {
+  --ed-paper: #f2efe9;
+  --ed-ink: #0d0d0d;
+  --ed-accent: #ff3b00;
+  --ed-mute: rgba(13, 13, 13, 0.56);
+  --ed-faint: rgba(13, 13, 13, 0.34);
+  --ed-hair: rgba(13, 13, 13, 0.16);
+  --ed-grid: rgba(13, 13, 13, 0.055);
+  color: var(--ed-ink);
+  font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paper: warm off-white with a static fibre grain (SVG noise, rendered once). */
+.th-editorial .ed-paper,
+.th-editorial.ed-paper {
+  background-color: var(--ed-paper);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 0 0.03  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.th-editorial .ed-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 500;
+}
+
+.th-editorial .ed-display {
+  font-weight: 900;
+  font-stretch: 74%;
+  letter-spacing: -0.035em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.th-editorial .ed-sub {
+  font-weight: 500;
+  font-stretch: 88%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.th-editorial .ed-display.ed-num,
+.th-editorial .ed-display .ed-num {
+  letter-spacing: -0.012em;
+}
+
+.th-editorial .ed-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* A mask that letters slide up through. The padding keeps descenders and
+   tight leading from being shaved. */
+.th-editorial .ed-mask {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-top: 0.04em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+/* Letter masks: side padding so glyph overhang (tight tracking) is not shaved. */
+.th-editorial .ed-mask.ed-l {
+  padding-left: 0.08em;
+  padding-right: 0.08em;
+  margin-left: -0.08em;
+  margin-right: -0.08em;
+}
+.th-editorial .ed-mask > * {
+  display: inline-block;
+  will-change: transform;
+}
+.th-editorial .ed-mask.ed-block,
+.th-editorial .ed-mask.ed-block > * {
+  display: block;
+}
+
+/* Duotone: grayscale photo multiplied onto signal orange, plus a static
+   halftone screen. */
+.th-editorial .ed-duo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ed-accent);
+}
+.th-editorial .ed-duo img {
+  filter: url(#editorial-duotone);
+}
+.th-editorial .ed-duo .ed-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(13, 13, 13, 0.22) 0.9px, transparent 1.3px);
+  background-size: 5px 5px;
+  mix-blend-mode: multiply;
+}
+.th-editorial .ed-duo .ed-initials {
+  font-weight: 900;
+  font-stretch: 74%;
+  letter-spacing: -0.05em;
+  color: var(--ed-ink);
+  opacity: 1;
+}
+
+/* The visible 12-column grid. */
+.th-editorial .ed-gridlines {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.th-editorial .ed-gridlines > i {
+  border-left: 1px solid var(--ed-grid);
+  border-right: 1px solid var(--ed-grid);
+}
+
+.th-editorial .ed-rule {
+  height: 3px;
+  background: var(--ed-ink);
+}
+.th-editorial .ed-hairline {
+  height: 1px;
+  background: var(--ed-hair);
+}
+
+/* Team tile: the leader is filled with ink from the bottom up. */
+.th-editorial .ed-tile {
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  color: var(--ed-ink);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+.th-editorial .ed-tile .ed-tile-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ed-ink);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.th-editorial .ed-tile.is-leading {
+  color: var(--ed-paper);
+}
+.th-editorial .ed-tile.is-leading .ed-tile-fill {
+  transform: scaleY(1);
+}
+.th-editorial .ed-tile .ed-bar {
+  height: 2px;
+  background: var(--ed-hair);
+  overflow: hidden;
+}
+.th-editorial .ed-tile .ed-bar > i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.th-editorial .ed-tile.is-leading .ed-bar {
+  background: rgba(242, 239, 233, 0.25);
+}
+.th-editorial button.ed-tile {
+  cursor: pointer;
+}
+.th-editorial button.ed-tile:hover .ed-tile-hover {
+  transform: scaleX(1);
+}
+.th-editorial button.ed-tile:focus-visible {
+  outline: 3px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+.th-editorial .ed-tile .ed-tile-hover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--ed-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.th-editorial .ed-tile.is-dim .ed-tile-body {
+  opacity: 0.5;
+}
+
+.th-editorial .ed-countbar {
+  transform-origin: 0 50%;
+  transition: transform 1s linear;
+}
+
+/* The live mark: one slow ambient loop, opacity only. */
+.th-editorial .ed-live {
+  animation: editorial-live 4s ease-in-out infinite;
+}
+@keyframes editorial-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* SOLD lands: the frame jolts (transform only, one shot). */
+@keyframes editorial-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-9px, 3px, 0); }
+  36% { transform: translate3d(8px, -2px, 0); }
+  54% { transform: translate3d(-5px, 1px, 0); }
+  72% { transform: translate3d(3px, 0, 0); }
+}
+
+/* Record: the word RECORD set vertically, reading bottom to top. */
+.th-editorial .ed-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.th-editorial .ed-namebox {
+  container-type: inline-size;
+}
+
+.th-editorial .ed-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.th-editorial .ed-scroll::-webkit-scrollbar-thumb {
+  background: var(--ed-hair);
+}
+
+.th-editorial.ed-still *,
+.th-editorial.ed-still {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Room layout: photo | name / price | side column. */
+.th-editorial .ed-room-grid {
+  display: grid;
+  column-gap: 14px;
+  row-gap: 18px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    "photo name"
+    "bid bid"
+    "side side";
+}
+@media (min-width: 1024px) {
+  .th-editorial .ed-room-grid {
+    column-gap: 24px;
+    row-gap: 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "photo photo photo name name name name name name side side side"
+      "photo photo photo bid bid bid bid bid bid side side side";
+  }
+}

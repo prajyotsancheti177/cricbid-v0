@@ -6,11 +6,20 @@ import { jsonAuthHeaders } from "@/lib/auth";
  *
  *   classic    the original room, unchanged. No settings.
  *   broadcast  the motion-led room; its settings are edited by the boss.
+ *   <theme id> one of the cinematic themes in shared/auction-room-themes.json;
+ *              they share the broadcast settings.
  *
  * The server decides (backend/services/auctionRoomConfigService.js); this file
  * only asks. Any failure resolves to classic so a room is never stranded.
  */
-export type AuctionRoomConfigId = "classic" | "broadcast";
+import catalogue from "../../../shared/auction-room-themes.json";
+
+/** "classic", "broadcast", or a theme id from shared/auction-room-themes.json. */
+export type AuctionRoomConfigId = string;
+
+export const THEME_IDS: string[] = catalogue.themes.map((t) => t.id);
+export const isKnownConfig = (id: unknown): id is AuctionRoomConfigId =>
+  id === "classic" || id === "broadcast" || (typeof id === "string" && THEME_IDS.includes(id));
 
 export interface BroadcastSettings {
   motionForViewers: boolean;
@@ -53,8 +62,8 @@ export const resolveAuctionRoomConfig = async (tournamentId: string): Promise<Re
     if (!res.ok) return CLASSIC;
     const json = await res.json();
     const data = json?.data;
-    if (data?.configId !== "broadcast") return CLASSIC;
-    return { configId: "broadcast", broadcast: { ...BROADCAST_DEFAULTS, ...(data.settings || {}) } };
+    if (!isKnownConfig(data?.configId) || data.configId === "classic") return CLASSIC;
+    return { configId: data.configId, broadcast: { ...BROADCAST_DEFAULTS, ...(data.settings || {}) } };
   } catch {
     return CLASSIC;
   }

@@ -1,0 +1,401 @@
+/*
+ * Aurora — calm luxury. Every selector is scoped under .th-aurora and every
+ * keyframe is prefixed aurora- because all themes share one document.
+ *
+ * Performance: blur filters here are STATIC. Ambient motion is transform /
+ * opacity only, on a handful of layers, with 22–40 s periods. `.aur-still`
+ * (motion off) stops every keyframe.
+ */
+
+.th-aurora {
+  --aur-ink: #eef2ff;
+  --aur-ink-2: rgba(226, 232, 255, 0.66);
+  --aur-ink-3: rgba(226, 232, 255, 0.42);
+  --aur-line: rgba(255, 255, 255, 0.12);
+  --aur-teal: 94, 234, 212;
+  --aur-violet: 139, 92, 246;
+  --aur-rose: 244, 114, 182;
+  --aur-sky: 56, 189, 248;
+  --aur-gold: 251, 191, 36;
+  color: var(--aur-ink);
+  font-family: "Manrope", "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.th-aurora .aur-display {
+  font-family: "Sora", "Manrope", "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+.th-aurora .aur-num {
+  font-family: "Sora", "Manrope", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.th-aurora .aur-eyebrow {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--aur-ink-3);
+}
+
+/* ── The sky ─────────────────────────────────────────────────────────── */
+
+.th-aurora .aur-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #04060d;
+  isolation: isolate;
+}
+
+.th-aurora .aur-sky > * {
+  position: absolute;
+}
+
+.th-aurora .aur-base {
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 115%, #0d1838 0%, rgba(13, 24, 56, 0) 60%),
+    radial-gradient(90% 60% at 50% -10%, #0a1230 0%, rgba(10, 18, 48, 0) 70%),
+    linear-gradient(180deg, #050816 0%, #04060e 55%, #060a18 100%);
+}
+
+.th-aurora .aur-stars {
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 23% 41%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 37% 8%, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 52% 27%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 64% 63%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.2px 1.2px at 78% 18%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 91% 47%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 14% 78%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 46% 88%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.3px 1.3px at 84% 84%, rgba(255, 255, 255, 0.55), transparent 60%);
+  background-size: 560px 560px;
+}
+
+.th-aurora .aur-stars-2 {
+  opacity: 0.35;
+  background-size: 830px 830px;
+  background-position: 210px 140px;
+  animation: aurora-twinkle 7s ease-in-out infinite alternate;
+}
+
+/* Large soft colour masses. Blur is static; only transform moves. */
+.th-aurora .aur-blob {
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+}
+
+.th-aurora .aur-blob-a {
+  width: 62%;
+  height: 58%;
+  left: -12%;
+  top: -14%;
+  background: radial-gradient(closest-side, rgba(var(--aur-teal), 0.7), rgba(var(--aur-teal), 0.16) 60%, transparent);
+  animation: aurora-drift-a 34s ease-in-out infinite;
+}
+
+.th-aurora .aur-blob-b {
+  width: 58%;
+  height: 62%;
+  right: -16%;
+  top: -18%;
+  background: radial-gradient(closest-side, rgba(var(--aur-violet), 0.7), rgba(var(--aur-violet), 0.16) 60%, transparent);
+  animation: aurora-drift-b 38s ease-in-out infinite;
+}
+
+.th-aurora .aur-blob-c {
+  width: 50%;
+  height: 50%;
+  left: 30%;
+  bottom: -26%;
+  background: radial-gradient(closest-side, rgba(var(--aur-rose), 0.42), rgba(var(--aur-rose), 0.1) 60%, transparent);
+  animation: aurora-drift-c 29s ease-in-out infinite;
+}
+
+.th-aurora .aur-blob-d {
+  width: 40%;
+  height: 44%;
+  left: -8%;
+  bottom: -20%;
+  background: radial-gradient(closest-side, rgba(var(--aur-sky), 0.3), transparent);
+  animation: aurora-drift-b 41s ease-in-out infinite reverse;
+}
+
+/* The curtain: vertical rays of light in a soft band across the upper sky. */
+.th-aurora .aur-curtain-wrap {
+  left: -10%;
+  right: -10%;
+  top: -6%;
+  height: 62%;
+  will-change: transform;
+  animation: aurora-curtain 26s ease-in-out infinite;
+}
+
+.th-aurora .aur-curtain {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-7deg) skewX(-14deg);
+  background:
+    linear-gradient(180deg, rgba(var(--aur-teal), 0) 4%, rgba(var(--aur-teal), 0.5) 38%, rgba(var(--aur-violet), 0.32) 66%, rgba(var(--aur-violet), 0) 96%);
+  -webkit-mask-image:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0 2px, rgba(0, 0, 0, 0.35) 3px 9px, rgba(0, 0, 0, 0.75) 10px 12px, rgba(0, 0, 0, 0.15) 13px 27px, rgba(0, 0, 0, 0.6) 28px 31px, rgba(0, 0, 0, 0.25) 32px 44px),
+    radial-gradient(48% 42% at 46% 52%, #000 20%, transparent 78%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.95) 0 2px, rgba(0, 0, 0, 0.35) 3px 9px, rgba(0, 0, 0, 0.75) 10px 12px, rgba(0, 0, 0, 0.15) 13px 27px, rgba(0, 0, 0, 0.6) 28px 31px, rgba(0, 0, 0, 0.25) 32px 44px),
+    radial-gradient(48% 42% at 46% 52%, #000 20%, transparent 78%);
+  mask-composite: intersect;
+  filter: blur(4px);
+  opacity: 0.85;
+}
+
+/* The leading team's colour, crossfaded in by opacity (framer). */
+.th-aurora .aur-tint-wrap {
+  inset: -10%;
+  will-change: transform;
+  animation: aurora-drift-c 31s ease-in-out infinite reverse;
+}
+
+.th-aurora .aur-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 40% at 24% 26%, rgba(var(--t), 0.5), rgba(var(--t), 0.12) 55%, transparent 75%),
+    radial-gradient(36% 38% at 78% 72%, rgba(var(--t), 0.38), rgba(var(--t), 0.08) 55%, transparent 75%),
+    radial-gradient(60% 30% at 50% 0%, rgba(var(--t), 0.22), transparent 70%);
+}
+
+.th-aurora .aur-gold {
+  inset: 0;
+  background:
+    radial-gradient(55% 50% at 50% 42%, rgba(254, 240, 180, 0.5), transparent 70%),
+    radial-gradient(45% 55% at 14% 18%, rgba(var(--aur-gold), 0.62), transparent 72%),
+    radial-gradient(45% 55% at 88% 22%, rgba(253, 186, 116, 0.55), transparent 72%),
+    radial-gradient(80% 45% at 50% 112%, rgba(234, 88, 12, 0.4), transparent 70%),
+    radial-gradient(40% 30% at 50% 0%, rgba(255, 247, 214, 0.35), transparent 70%),
+    linear-gradient(180deg, #231707 0%, #120c05 100%);
+}
+
+.th-aurora .aur-dim {
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 8, 14, 0.7), rgba(8, 10, 16, 0.82));
+}
+
+.th-aurora .aur-grain {
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.th-aurora .aur-vignette {
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(2, 3, 8, 0.65) 100%);
+}
+
+/* ── Frosted glass ───────────────────────────────────────────────────── */
+
+.th-aurora .aur-glass {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.025) 70%, rgba(255, 255, 255, 0.06) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 40px 90px -40px rgba(0, 0, 0, 0.75);
+}
+
+/* Glass that sits over a camera (no backdrop to frost): denser fill. */
+.th-aurora .aur-glass-solid {
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(155deg, rgba(22, 28, 52, 0.94) 0%, rgba(10, 14, 30, 0.93) 55%, rgba(14, 18, 38, 0.94) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 30px 80px -24px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.th-aurora .aur-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+}
+
+.th-aurora .aur-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--aur-ink-2);
+  white-space: nowrap;
+}
+
+/* ── Team tiles ──────────────────────────────────────────────────────── */
+
+.th-aurora .aur-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  text-align: left;
+  color: inherit;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
+}
+
+.th-aurora button.aur-tile {
+  cursor: pointer;
+}
+
+.th-aurora button.aur-tile:hover {
+  transform: translateY(-2px);
+}
+
+.th-aurora button.aur-tile:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.th-aurora button.aur-tile:focus-visible {
+  outline: 2px solid rgba(var(--aur-teal), 0.8);
+  outline-offset: 2px;
+}
+
+.th-aurora .aur-tile.is-leading {
+  border-color: rgba(var(--c), 0.75);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(var(--c), 0.32), transparent 65%),
+    rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px rgba(var(--c), 0.25), 0 18px 40px -18px rgba(var(--c), 0.7);
+}
+
+.th-aurora .aur-tile.is-warn {
+  opacity: 0.55;
+}
+
+.th-aurora .aur-bar {
+  position: relative;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.th-aurora .aur-bar > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── Light effects ───────────────────────────────────────────────────── */
+
+.th-aurora .aur-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 45%;
+  left: 0;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.16) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.th-aurora .aur-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.th-aurora .aur-breathe {
+  animation: aurora-breathe 6s ease-in-out infinite;
+}
+
+.th-aurora .aur-orbit {
+  animation: aurora-spin 24s linear infinite;
+}
+
+.th-aurora .aur-live-dot {
+  animation: aurora-pulse-dot 2.4s ease-in-out infinite;
+}
+
+.th-aurora .aur-gold-text {
+  color: #fde68a;
+  text-shadow: 0 0 40px rgba(251, 191, 36, 0.45);
+}
+
+.th-aurora .aur-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Motion off: everything holds still. */
+.th-aurora.aur-still *,
+.th-aurora .aur-still,
+.th-aurora .aur-still * {
+  animation: none !important;
+}
+
+/* ── Keyframes (transform / opacity only) ────────────────────────────── */
+
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg) scale(1); }
+  50% { transform: translate3d(14%, 8%, 0) rotate(6deg) scale(1.14); }
+}
+
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(4deg) scale(1.05); }
+  50% { transform: translate3d(-16%, 10%, 0) rotate(-8deg) scale(0.92); }
+}
+
+@keyframes aurora-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-8%, -6%, 0) scale(1.1); }
+}
+
+@keyframes aurora-curtain {
+  0%, 100% { transform: translate3d(-4%, 0, 0) scaleY(1); }
+  50% { transform: translate3d(5%, 2%, 0) scaleY(1.12); }
+}
+
+@keyframes aurora-twinkle {
+  0% { opacity: 0.15; }
+  100% { opacity: 0.5; }
+}
+
+@keyframes aurora-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes aurora-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aurora-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}

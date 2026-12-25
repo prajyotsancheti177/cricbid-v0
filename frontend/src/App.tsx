@@ -75,6 +75,9 @@ const SplitScreenOverlay = lazy(() => import("./pages/overlays/SplitScreenOverla
 const CountdownOverlay = lazy(() => import("./pages/overlays/CountdownOverlay"));
 // Fullscreen and strip follow the tournament's room choice (classic or broadcast).
 const OverlayLookSwitch = lazy(() => import("./pages/OverlayLookSwitch"));
+// Theme review: a pretend auction per theme, no server involved.
+const ThemeGallery = lazy(() => import("./pages/auction-themes/ThemeGallery"));
+const ThemePreview = lazy(() => import("./pages/auction-themes/ThemePreview"));
 const OwnerPlanner = lazy(() => import("./pages/OwnerPlanner"));
 const PlannerLinks = lazy(() => import("./pages/PlannerLinks"));
 const PlayerCard = lazy(() => import("./pages/PlayerCard"));
@@ -259,6 +262,10 @@ const App = () => (
             <Route path="/overlay/:tournamentId/countdown" element={<CountdownOverlay />} />
             {/* Television-style bottom strip, for a full-bleed camera feed */}
             <Route path="/overlay/:tournamentId/broadcast" element={<OverlayLookSwitch layout="strip" />} />
+
+            {/* Auction theme review — unlisted, noindex, demo data only */}
+            <Route path="/auction-themes" element={<ThemeGallery />} />
+            <Route path="/auction-themes/:themeId/:view" element={<ThemePreview />} />
 
             {/* Shareable player card — public by design, opened from the sold
                 WhatsApp message. /c/ is the short form printed on the image;

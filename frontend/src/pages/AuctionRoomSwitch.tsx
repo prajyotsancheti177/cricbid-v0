@@ -16,6 +16,7 @@ import { resolveAuctionRoomConfig, type ResolvedRoomConfig } from "@/lib/auction
  */
 const ClassicAuction = lazy(() => import("./Auction"));
 const BroadcastAuction = lazy(() => import("./auction-broadcast/BroadcastAuction"));
+const ThemedAuctionShell = lazy(() => import("./auction-themes/ThemedAuctionShell"));
 
 const AuctionRoomSwitch = () => {
   const { tournamentId } = useParams<{ tournamentId: string }>();
@@ -32,7 +33,13 @@ const AuctionRoomSwitch = () => {
 
   return (
     <Suspense fallback={null}>
-      {config.configId === "broadcast" ? <BroadcastAuction settings={config.broadcast} /> : <ClassicAuction />}
+      {config.configId === "classic" ? (
+        <ClassicAuction />
+      ) : config.configId === "broadcast" ? (
+        <BroadcastAuction settings={config.broadcast} />
+      ) : (
+        <ThemedAuctionShell themeId={config.configId} settings={config.broadcast} />
+      )}
     </Suspense>
   );
 };

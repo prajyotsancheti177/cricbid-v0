@@ -1,0 +1,297 @@
+/* Newsroom — a 24-hour news channel covering the auction as breaking news.
+   Every selector lives under .th-newsroom; keyframes are prefixed newsroom-. */
+
+.th-newsroom {
+  --nr-red: #e11d48;
+  --nr-red-deep: #a3102f;
+  --nr-red-dark: #6d0a20;
+  --nr-ink: #111318;
+  --nr-char: #1a1d24;
+  --nr-char2: #252932;
+  --nr-paper: #f6f5f1;
+  --nr-grey: #8d929c;
+  --nr-cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Impact, sans-serif;
+  --nr-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--nr-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.th-newsroom .nr-cond { font-family: var(--nr-cond); }
+.th-newsroom .nr-tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+
+/* ── Studio: the video wall behind the desk ─────────────────────────── */
+
+.th-newsroom .nr-studio {
+  background:
+    radial-gradient(70% 60% at 78% 8%, rgba(225, 29, 72, 0.32) 0%, rgba(225, 29, 72, 0) 60%),
+    radial-gradient(60% 55% at 8% 96%, rgba(120, 12, 36, 0.38) 0%, rgba(120, 12, 36, 0) 62%),
+    linear-gradient(180deg, #14161c 0%, #0b0c10 70%, #08090c 100%);
+}
+.th-newsroom .nr-wall {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2px, transparent 2px);
+  background-size: 12em 6.75em;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 20%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(120% 90% at 50% 20%, #000 30%, transparent 85%);
+}
+.th-newsroom .nr-panel {
+  position: absolute;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01) 60%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.th-newsroom .nr-panel--red {
+  background: linear-gradient(160deg, rgba(225, 29, 72, 0.22), rgba(225, 29, 72, 0.02) 70%);
+}
+.th-newsroom .nr-scan {
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+}
+.th-newsroom .nr-sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.05) 55%, transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: newsroom-sweep 14s linear infinite;
+  will-change: transform;
+}
+@keyframes newsroom-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(480%) skewX(-18deg); }
+}
+.th-newsroom .nr-ring {
+  animation: newsroom-ring 120s linear infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes newsroom-ring {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Live bug ───────────────────────────────────────────────────────── */
+
+.th-newsroom .nr-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08em;
+  background: var(--nr-red);
+  color: #fff;
+  font-family: var(--nr-cond);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.th-newsroom .nr-logo b {
+  background: #fff;
+  color: var(--nr-red);
+  padding: 0.06em 0.14em 0.02em;
+  font-weight: 900;
+}
+.th-newsroom .nr-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 999px;
+  background: #fff;
+  animation: newsroom-dot 4s ease-in-out infinite;
+}
+@keyframes newsroom-dot {
+  0%, 50%, 100% { opacity: 1; transform: scale(1); }
+  25%, 75% { opacity: 0.2; transform: scale(0.7); }
+}
+.th-newsroom .nr-colon { animation: newsroom-colon 4s steps(1, end) infinite; }
+@keyframes newsroom-colon {
+  0%, 25%, 50%, 75% { opacity: 1; }
+  12.5%, 37.5%, 62.5%, 87.5% { opacity: 0.25; }
+}
+
+/* ── Tabs, bars, the lower third ────────────────────────────────────── */
+
+.th-newsroom .nr-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--nr-cond);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0 1.1em 0 0.7em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+  white-space: nowrap;
+}
+.th-newsroom .nr-tab--red { background: var(--nr-red); color: #fff; }
+.th-newsroom .nr-tab--dark { background: var(--nr-ink); color: #fff; }
+.th-newsroom .nr-tab--grey { background: #5b606b; color: #fff; }
+.th-newsroom .nr-tab--paper { background: var(--nr-paper); color: var(--nr-ink); }
+
+.th-newsroom .nr-headbar {
+  position: relative;
+  overflow: hidden;
+  background: var(--nr-paper);
+  color: var(--nr-ink);
+  font-family: var(--nr-cond);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: 0.002em;
+}
+.th-newsroom .nr-headbar--grey { background: #d9dadd; color: #2a2d34; }
+.th-newsroom .nr-subbar {
+  position: relative;
+  overflow: hidden;
+  background: var(--nr-char);
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.th-newsroom .nr-headbar::before {
+  /* the hairline red rule every channel puts on top of the headline bar */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.16em;
+  background: var(--nr-red);
+}
+.th-newsroom .nr-headbar--grey::before { background: #6b7079; }
+
+/* One-shot wipe across a bar: transform only. */
+.th-newsroom .nr-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--nr-red);
+  transform: translateX(-101%);
+  animation: newsroom-wipe 0.48s cubic-bezier(0.7, 0, 0.3, 1) both;
+  pointer-events: none;
+}
+.th-newsroom .nr-wipe--grey { background: #6b7079; }
+@keyframes newsroom-wipe {
+  0% { transform: translateX(-101%); }
+  42%, 58% { transform: translateX(0); }
+  100% { transform: translateX(101%); }
+}
+
+/* "JUST IN" flashes over the tab, then gets out of the way. */
+.th-newsroom .nr-justin {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0 1.1em 0 0.7em;
+  background: #fff;
+  color: var(--nr-red);
+  transform: translateY(105%);
+  animation: newsroom-justin 2.2s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+.th-newsroom .nr-justin--down { background: #e5e6e9; color: #3b3f47; }
+@keyframes newsroom-justin {
+  0% { transform: translateY(105%); }
+  9%, 86% { transform: translateY(0); }
+  100% { transform: translateY(-105%); }
+}
+
+/* ── Ticker ─────────────────────────────────────────────────────────── */
+
+.th-newsroom .nr-ticker {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--nr-paper);
+  color: var(--nr-ink);
+  font-family: var(--nr-cond);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.th-newsroom .nr-ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: newsroom-ticker var(--nr-ticker-dur, 60s) linear infinite;
+  will-change: transform;
+}
+@keyframes newsroom-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.th-newsroom .nr-tick-sep {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 1.1em;
+  background: var(--nr-red);
+  transform: translateY(-0.08em) rotate(45deg);
+}
+
+/* ── Monitor (the player "on screen") ───────────────────────────────── */
+
+.th-newsroom .nr-monitor {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 30%, #3a1420 0%, #16090d 70%),
+    #120a0d;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2.2em 4em -1.6em rgba(0, 0, 0, 0.9);
+}
+.th-newsroom .nr-bracket {
+  position: absolute;
+  width: 1.6em;
+  height: 1.6em;
+  border-color: rgba(255, 255, 255, 0.75);
+  border-style: solid;
+  border-width: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.th-newsroom .nr-bracket.tl { top: 0.8em; left: 0.8em; border-top-width: 2px; border-left-width: 2px; }
+.th-newsroom .nr-bracket.tr { top: 0.8em; right: 0.8em; border-top-width: 2px; border-right-width: 2px; }
+.th-newsroom .nr-bracket.bl { bottom: 0.8em; left: 0.8em; border-bottom-width: 2px; border-left-width: 2px; }
+.th-newsroom .nr-bracket.br { bottom: 0.8em; right: 0.8em; border-bottom-width: 2px; border-right-width: 2px; }
+
+.th-newsroom .nr-initials {
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--nr-cond);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background:
+    repeating-linear-gradient(135deg, rgba(225, 29, 72, 0.18) 0 0.9em, rgba(225, 29, 72, 0.06) 0.9em 1.8em);
+}
+
+/* The stamp for a record sale. */
+.th-newsroom .nr-stamp {
+  font-family: var(--nr-cond);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  color: var(--nr-red);
+  border: 0.14em solid var(--nr-red);
+  outline: 0.06em solid var(--nr-red);
+  outline-offset: 0.12em;
+  background: rgba(255, 255, 255, 0.94);
+  text-align: center;
+}
+
+/* No motion: every CSS loop and one-shot stops at its resting frame. */
+.th-newsroom.nr-still .nr-sweep,
+.th-newsroom.nr-still .nr-ring,
+.th-newsroom.nr-still .nr-dot,
+.th-newsroom.nr-still .nr-colon,
+.th-newsroom.nr-still .nr-ticker-track,
+.th-newsroom.nr-still .nr-wipe,
+.th-newsroom.nr-still .nr-justin {
+  animation: none !important;
+}
+.th-newsroom.nr-still .nr-sweep { display: none; }
+
+.th-newsroom .nr-scroll::-webkit-scrollbar { width: 8px; }
+.th-newsroom .nr-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); }

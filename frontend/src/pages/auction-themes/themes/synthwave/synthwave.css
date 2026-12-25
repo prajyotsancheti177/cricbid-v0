@@ -1,0 +1,605 @@
+/* Synthwave auction theme. Every selector lives under .th-synthwave and every
+   keyframe is prefixed synthwave-, because all themes share one document.
+   Motion is transform/opacity only, and only under .sw-anim (motionOn). */
+
+.th-synthwave {
+  --sw-bg: #0b0220;
+  --sw-mag: #ff2bd6;
+  --sw-cyan: #2de2e6;
+  --sw-pur: #7b2cff;
+  --sw-sunY: #ffd319;
+  --sw-ink: #f6eeff;
+  --sw-dim: rgba(222, 205, 255, 0.62);
+  color: var(--sw-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scene: sky, stars, sun, mountains, grid floor ───────────────────── */
+
+.th-synthwave .sw-scene {
+  --sw-h: 56%;
+  --sw-sun: min(34vw, 560px);
+  --sw-persp: 400px;
+  --sw-cell: 40px;
+  --sw-depth: 404px; /* < persp / sin(tilt), so no part of the plane passes the camera */
+  --sw-tilt: 76deg;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #05010e 0%,
+    #0f0327 28%,
+    #26084f calc(var(--sw-h) - 14%),
+    #5a1576 calc(var(--sw-h) - 1%),
+    #ff5fb8 var(--sw-h),
+    #1a0538 var(--sw-h)
+  );
+}
+
+.th-synthwave .sw-stars {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--sw-h)) 0;
+  opacity: 0.75;
+  background-image:
+    radial-gradient(1.2px 1.2px at 23px 41px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 141px 97px, #ffd6f6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 211px 23px, #c9f6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 77px 151px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 187px 181px, #fff 50%, transparent 51%);
+  background-size: 240px 210px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+}
+
+.th-synthwave .sw-sunwrap {
+  position: absolute;
+  left: 50%;
+  top: var(--sw-h);
+  width: 0;
+  height: 0;
+}
+
+.th-synthwave .sw-sunglow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--sw-sun) * 2.4);
+  height: calc(var(--sw-sun) * 1.5);
+  transform: translate(-50%, -62%);
+  background: radial-gradient(closest-side, rgba(255, 70, 170, 0.5), rgba(255, 40, 150, 0.16) 55%, rgba(255, 40, 150, 0) 100%);
+}
+
+.th-synthwave .sw-sun {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--sw-sun);
+  height: var(--sw-sun);
+  border-radius: 50%;
+  transform: translate(-50%, -64%);
+  background: linear-gradient(180deg, #fff38a 0%, #ffd23f 22%, #ff9a3c 42%, #ff3d8b 64%, #c81fff 92%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0 38%,
+    transparent 38% 40%,
+    #000 40% 45.5%,
+    transparent 45.5% 48.5%,
+    #000 48.5% 53%,
+    transparent 53% 57%,
+    #000 57% 60.5%,
+    transparent 60.5% 65.5%,
+    #000 65.5%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0 38%,
+    transparent 38% 40%,
+    #000 40% 45.5%,
+    transparent 45.5% 48.5%,
+    #000 48.5% 53%,
+    transparent 53% 57%,
+    #000 57% 60.5%,
+    transparent 60.5% 65.5%,
+    #000 65.5%
+  );
+}
+
+.th-synthwave .sw-mountains {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - var(--sw-h));
+  width: 100%;
+  height: 13%;
+}
+
+.th-synthwave .sw-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--sw-h);
+  bottom: 0;
+  overflow: hidden;
+  perspective: var(--sw-persp);
+  perspective-origin: 50% 0%;
+  background: linear-gradient(180deg, #3a0b5e 0%, #1a0538 30%, #0b0220 75%);
+}
+
+.th-synthwave .sw-plane {
+  position: absolute;
+  left: -80%;
+  right: -80%;
+  top: calc(var(--sw-cell) * -1);
+  height: var(--sw-depth);
+  transform-origin: 50% var(--sw-cell);
+  transform: rotateX(var(--sw-tilt)) translate3d(0, 0, 0);
+  background-image:
+    linear-gradient(90deg, rgba(255, 43, 214, 0.95) 0 2px, transparent 2px),
+    linear-gradient(0deg, rgba(255, 43, 214, 0.95) 0 2px, transparent 2px);
+  background-size: var(--sw-cell) var(--sw-cell);
+  background-position: 50% 0;
+  will-change: transform;
+}
+
+.th-synthwave .sw-anim .sw-plane {
+  animation: synthwave-floor 4s linear infinite;
+}
+
+@keyframes synthwave-floor {
+  from {
+    transform: rotateX(var(--sw-tilt)) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotateX(var(--sw-tilt)) translate3d(0, var(--sw-cell), 0);
+  }
+}
+
+/* The far edge of the floor dissolves into the horizon glow. */
+.th-synthwave .sw-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--sw-h);
+  height: 34%;
+  background: linear-gradient(180deg, rgba(255, 95, 184, 0.75) 0%, rgba(120, 20, 140, 0.45) 6%, rgba(40, 6, 80, 0) 38%);
+}
+
+.th-synthwave .sw-anim .sw-sunpulse {
+  animation: synthwave-sunpulse 1.4s ease-in-out 3;
+}
+
+@keyframes synthwave-sunpulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+}
+
+/* ── Scanlines and VHS texture ───────────────────────────────────────── */
+
+.th-synthwave .sw-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  opacity: 0.5;
+}
+
+.th-synthwave .sw-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(4, 0, 14, 0.6) 100%);
+}
+
+.th-synthwave .sw-roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(190, 160, 255, 0.05) 45%, rgba(255, 255, 255, 0.07) 50%, transparent);
+}
+
+.th-synthwave .sw-anim .sw-roll {
+  animation: synthwave-roll 9s linear infinite;
+}
+
+@keyframes synthwave-roll {
+  0% {
+    transform: translateY(-120%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(650%);
+    opacity: 1;
+  }
+}
+
+/* ── Type ────────────────────────────────────────────────────────────── */
+
+.th-synthwave .sw-chrome {
+  display: inline-block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e3f7ff 18%,
+    #8fd3ff 40%,
+    #2a1b63 49%,
+    #120632 51%,
+    #6e2a9e 56%,
+    #ff8bd8 74%,
+    #ffe3f7 90%,
+    #ffffff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #1b0640) drop-shadow(0 4px 0 #0b0220) drop-shadow(0 0 16px rgba(255, 43, 214, 0.5));
+}
+
+.th-synthwave .sw-chrome-sm {
+  filter: drop-shadow(0 1px 0 #1b0640) drop-shadow(0 0 8px rgba(255, 43, 214, 0.45));
+}
+
+.th-synthwave .sw-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.th-synthwave .sw-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.th-synthwave .sw-anim .sw-blink {
+  animation: synthwave-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes synthwave-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── Panels ──────────────────────────────────────────────────────────── */
+
+.th-synthwave .sw-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(22, 6, 52, 0.9), rgba(10, 2, 30, 0.92));
+  border: 1px solid rgba(255, 43, 214, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(45, 226, 230, 0.06) inset,
+    0 0 24px rgba(255, 43, 214, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+}
+
+.th-synthwave .sw-panel::before {
+  /* neon top rail */
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--sw-cyan), var(--sw-mag), transparent);
+  box-shadow: 0 0 10px rgba(255, 43, 214, 0.8);
+}
+
+.th-synthwave .sw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.18em 0.6em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 0 10px -2px currentColor, inset 0 0 8px -4px currentColor;
+}
+
+/* ── Arcade cabinet / VHS card ───────────────────────────────────────── */
+
+.th-synthwave .sw-cab {
+  position: relative;
+  padding: 10px 10px 12px;
+  border-radius: 14px 14px 8px 8px;
+  background:
+    linear-gradient(90deg, rgba(255, 43, 214, 0.55) 0 3px, transparent 3px calc(100% - 3px), rgba(45, 226, 230, 0.55) calc(100% - 3px)),
+    linear-gradient(180deg, #1d0a3c 0%, #120528 60%, #0a0218 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 0 30px rgba(255, 43, 214, 0.25),
+    0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.th-synthwave .sw-cab-marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  color: #1a0333;
+  background: linear-gradient(90deg, #ff2bd6, #ff6a8a 45%, #ffb347 80%, #ffd319);
+  box-shadow: 0 0 22px rgba(255, 43, 214, 0.55);
+}
+
+.th-synthwave .sw-cab-bezel {
+  position: relative;
+  padding: 12px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 0%, #2b1452, #0c0420 70%);
+  box-shadow: inset 0 0 0 2px #050010, inset 0 6px 18px rgba(0, 0, 0, 0.8);
+}
+
+.th-synthwave .sw-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px / 22px;
+  background: radial-gradient(ellipse at 50% 30%, #3a1a66, #12052a 70%);
+  transform-origin: 50% 50%;
+}
+
+.th-synthwave .sw-screen-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 30%),
+    repeating-linear-gradient(180deg, rgba(10, 0, 30, 0.28) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(5, 0, 18, 0.75) 100%);
+  box-shadow: inset 0 0 40px rgba(255, 43, 214, 0.25);
+}
+
+.th-synthwave .sw-screen-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(180deg, rgba(45, 226, 230, 0.35), rgba(255, 43, 214, 0.35));
+}
+
+.th-synthwave .sw-osd {
+  position: absolute;
+  color: #e9fbff;
+  text-shadow: 0 0 6px rgba(45, 226, 230, 0.9), 1px 0 0 rgba(255, 43, 214, 0.7);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+
+.th-synthwave .sw-label {
+  position: relative;
+  margin-top: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: #1b0738;
+  background: linear-gradient(180deg, #f6efe4, #e6dccd);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.th-synthwave .sw-label-stripes {
+  height: 9px;
+  background: linear-gradient(180deg, #ffd319 0 33%, #ff6a3d 33% 66%, #ff2bd6 66%);
+}
+
+/* ── Price console ───────────────────────────────────────────────────── */
+
+.th-synthwave .sw-console {
+  position: relative;
+  overflow: hidden;
+}
+
+.th-synthwave .sw-laser {
+  position: absolute;
+  left: 0;
+  width: 46%;
+  height: 3px;
+  border-radius: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--c) 40%, #fff 78%, transparent);
+  box-shadow: 0 0 12px var(--c), 0 0 28px var(--c);
+}
+
+.th-synthwave .sw-bloom {
+  position: absolute;
+  inset: -20% -10%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--c-rgb), 0.55), rgba(var(--c-rgb), 0) 100%);
+}
+
+/* ── Team tiles ──────────────────────────────────────────────────────── */
+
+.th-synthwave .sw-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border-radius: 6px;
+  overflow: hidden;
+  color: inherit;
+  background: linear-gradient(180deg, rgba(24, 7, 54, 0.92), rgba(11, 3, 30, 0.95));
+  border: 1px solid rgba(190, 150, 255, 0.18);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.th-synthwave .sw-tile::before {
+  /* top laser rule in the team colour, fading out at both ends */
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c) 25%, var(--c) 75%, transparent);
+  box-shadow: 0 0 10px var(--c);
+}
+
+.th-synthwave .sw-tile.is-lead {
+  border-color: var(--c);
+  box-shadow: 0 0 0 1px var(--c) inset, 0 0 26px rgba(var(--c-rgb), 0.55), inset 0 0 30px rgba(var(--c-rgb), 0.22);
+}
+
+.th-synthwave .sw-tile.is-btn {
+  cursor: pointer;
+}
+
+.th-synthwave .sw-tile.is-btn:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.th-synthwave .sw-tile.is-btn:active {
+  transform: scale(0.98);
+}
+
+.th-synthwave .sw-tile.is-btn:focus-visible {
+  outline: 2px solid var(--sw-cyan);
+  outline-offset: 2px;
+}
+
+.th-synthwave .sw-tile.is-warn {
+  opacity: 0.62;
+}
+
+.th-synthwave .sw-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.th-synthwave .sw-bar-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.th-synthwave .sw-bar::after {
+  /* arcade energy-bar segments */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(8, 2, 24, 0.9) 9px 11px);
+}
+
+/* ── Result moment ───────────────────────────────────────────────────── */
+
+.th-synthwave .sw-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--c-rgb), 0.5) 0deg 5deg, rgba(255, 43, 214, 0) 5deg 15deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.6) 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.6) 45%, transparent 100%);
+}
+
+.th-synthwave .sw-anim .sw-burst-spin {
+  animation: synthwave-spin 28s linear infinite;
+}
+
+@keyframes synthwave-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.th-synthwave .sw-flare {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.0) 10%, rgba(255, 230, 250, 0.95) 50%, rgba(255, 255, 255, 0) 90%, transparent);
+  box-shadow: 0 0 18px rgba(255, 140, 220, 0.9), 0 0 50px rgba(255, 43, 214, 0.7);
+}
+
+.th-synthwave .sw-unsold-word {
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(170, 186, 225, 0.85);
+}
+
+.th-synthwave .sw-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10%;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, transparent, rgba(200, 210, 255, 0.08), transparent);
+}
+
+/* ── Stream mini horizon strip ───────────────────────────────────────── */
+
+.th-synthwave .sw-strip .sw-scene {
+  --sw-h: 60%;
+  --sw-sun: 72px;
+  --sw-persp: 70px;
+  --sw-cell: 14px;
+  --sw-depth: 72px;
+  --sw-tilt: 72deg;
+}
+
+.th-synthwave .sw-strip .sw-plane {
+  background-image:
+    linear-gradient(90deg, rgba(255, 43, 214, 0.9) 0 1px, transparent 1px),
+    linear-gradient(0deg, rgba(255, 43, 214, 0.9) 0 1px, transparent 1px);
+}
+
+.th-synthwave .sw-price {
+  --number-flow-mask-height: 0.06em;
+  line-height: 1;
+}
+
+.th-synthwave .sw-glass {
+  background: linear-gradient(180deg, rgba(22, 6, 52, 0.78), rgba(10, 2, 30, 0.9));
+}
+
+.th-synthwave .sw-legible {
+  text-shadow: 0 1px 0 #0b0220, 0 0 8px rgba(11, 2, 32, 0.95), 0 0 2px rgba(11, 2, 32, 1);
+}
+
+.th-synthwave .sw-dimfloor .sw-plane {
+  opacity: 0.4;
+}
+
+.th-synthwave .sw-padglow {
+  padding: 0.8em 0.9em;
+  margin: -0.8em -0.9em;
+}
+
+.th-synthwave .sw-strip .sw-scene {
+  background: transparent;
+}
+
+.th-synthwave .sw-strip {
+  -webkit-mask-image: radial-gradient(ellipse 36% 190% at 50% 100%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 36% 190% at 50% 100%, #000 35%, transparent 100%);
+}
+
+/* Scrollbar in the room */
+.th-synthwave .sw-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 43, 214, 0.5) transparent;
+}

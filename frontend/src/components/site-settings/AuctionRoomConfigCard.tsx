@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/form/select";
-import { Clapperboard, Loader2, Lock, RotateCcw } from "lucide-react";
+import { Clapperboard, ExternalLink, Loader2, Lock, RotateCcw } from "lucide-react";
+import { Link } from "react-router-dom";
+import catalogue from "../../../../shared/auction-room-themes.json";
 import { useToast } from "@/hooks/use-toast";
 import {
   fetchAllRoomConfigs,
@@ -19,7 +21,18 @@ import {
 const CONFIG_LABEL: Record<AuctionRoomConfigId, string> = {
   classic: "Classic",
   broadcast: "Broadcast",
+  ...Object.fromEntries(catalogue.themes.map((t) => [t.id, t.name])),
 };
+
+/** Every option after "Classic", in catalogue order. */
+const themeOptions = (
+  <>
+    <SelectItem value="broadcast">Broadcast</SelectItem>
+    {catalogue.themes.map((t) => (
+      <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+    ))}
+  </>
+);
 
 const TOGGLES: Array<{ key: keyof BroadcastSettings; label: string; hint: string }> = [
   { key: "motionForViewers", label: "Motion on for everyone", hint: "Viewers see the animations without a switch. The auctioneer can still turn them off on their own screen." },
@@ -107,6 +120,9 @@ export const AuctionRoomConfigCard = () => {
           choice; camera HUD, split screen and countdown stay classic. An open room or overlay
           picks up a change the next time it loads.
         </CardDescription>
+        <Link to="/auction-themes" className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+          Review all {catalogue.themes.length + 1} looks with a pretend auction <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
       </CardHeader>
       <CardContent className="space-y-8">
         {/* Site-wide default */}
@@ -121,7 +137,7 @@ export const AuctionRoomConfigCard = () => {
             <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="classic">Classic (original)</SelectItem>
-              <SelectItem value="broadcast">Broadcast</SelectItem>
+              {themeOptions}
             </SelectContent>
           </Select>
         </section>
@@ -160,7 +176,7 @@ export const AuctionRoomConfigCard = () => {
                     <SelectContent>
                       <SelectItem value="default">Default</SelectItem>
                       <SelectItem value="classic">Classic</SelectItem>
-                      <SelectItem value="broadcast">Broadcast</SelectItem>
+                      {themeOptions}
                     </SelectContent>
                   </Select>
                 </div>
@@ -173,8 +189,8 @@ export const AuctionRoomConfigCard = () => {
         {/* Broadcast settings */}
         <section className="space-y-4">
           <div>
-            <Label className="text-base">Broadcast room settings</Label>
-            <p className="text-sm text-muted-foreground">Apply to every tournament using the Broadcast room.</p>
+            <Label className="text-base">Broadcast and theme settings</Label>
+            <p className="text-sm text-muted-foreground">Apply to every tournament using Broadcast or one of the themes.</p>
           </div>
           {TOGGLES.map(({ key, label, hint }) => (
             <div key={key} className="flex items-start justify-between gap-4">
@@ -218,7 +234,7 @@ export const AuctionRoomConfigCard = () => {
             >
               <RotateCcw className="h-4 w-4" /> Defaults
             </Button>
-            <Button disabled={!dirty || saving} onClick={() => save({ broadcast: draft }, "Broadcast room settings saved.")}>
+            <Button disabled={!dirty || saving} onClick={() => save({ broadcast: draft }, "Room settings saved.")}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save settings"}
             </Button>
           </div>

@@ -1,0 +1,613 @@
+/*
+ * Hologram — sci-fi command-centre HUD.
+ * Every selector lives under .th-hologram; every keyframe is prefixed hologram-.
+ * Base styles are the FINAL state of each entrance, so `.hl-still` (motion off)
+ * can simply switch animations off and leave everything in place.
+ */
+
+.th-hologram {
+  --hl-c: #22d3ee;
+  --hl-c-rgb: 34, 211, 238;
+  --hl-pale: #a5f3fc;
+  --hl-ink: #e6fdff;
+  --hl-dim: rgba(165, 243, 252, 0.55);
+  --hl-line: rgba(34, 211, 238, 0.2);
+  --hl-amber: #f59e0b;
+  --hl-red: #ef4444;
+  --hl-display: "Orbitron", "Eurostile", "Bank Gothic", ui-sans-serif, system-ui, sans-serif;
+  --hl-body: "Rajdhani", "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --hl-mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--hl-ink);
+  font-family: var(--hl-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.th-hologram.hl-still *,
+.th-hologram.hl-still *::before,
+.th-hologram.hl-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ── Type helpers ─────────────────────────────────────────────────────── */
+.th-hologram .hl-display { font-family: var(--hl-display); letter-spacing: 0.04em; }
+.th-hologram .hl-mono { font-family: var(--hl-mono); }
+.th-hologram .hl-tab { font-variant-numeric: tabular-nums; }
+.th-hologram .hl-label {
+  font-family: var(--hl-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hl-dim);
+  line-height: 1.3;
+}
+.th-hologram .hl-label b { color: var(--hl-pale); font-weight: 400; }
+.th-hologram .hl-glow { text-shadow: 0 0 18px rgba(var(--hl-c-rgb), 0.55), 0 0 2px rgba(var(--hl-c-rgb), 0.9); }
+
+/* ── Backdrop ─────────────────────────────────────────────────────────── */
+.th-hologram .hl-bg {
+  background:
+    radial-gradient(1100px 700px at 22% 28%, rgba(34, 211, 238, 0.11), transparent 62%),
+    radial-gradient(900px 640px at 88% 92%, rgba(14, 116, 144, 0.16), transparent 60%),
+    linear-gradient(180deg, #030913 0%, #04111f 55%, #020610 100%);
+}
+.th-hologram .hl-grid {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 80%);
+}
+.th-hologram .hl-scanwrap { overflow: hidden; }
+.th-hologram .hl-scanlines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -300px;
+  bottom: 0;
+  background: repeating-linear-gradient(0deg, rgba(165, 243, 252, 0.035) 0 1px, transparent 1px 3px);
+  animation: hologram-drift 14s linear infinite;
+  will-change: transform;
+}
+.th-hologram .hl-vignette {
+  background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* ── Panels and corner ticks ──────────────────────────────────────────── */
+.th-hologram .hl-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(10, 34, 58, 0.55), rgba(4, 15, 30, 0.6));
+  border: 1px solid rgba(34, 211, 238, 0.14);
+}
+.th-hologram .hl-corners {
+  --cc: rgba(34, 211, 238, 0.85);
+  --cl: 12px;
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--cc), var(--cc)) top left / var(--cl) 1.5px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) top left / 1.5px var(--cl) no-repeat,
+    linear-gradient(var(--cc), var(--cc)) top right / var(--cl) 1.5px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) top right / 1.5px var(--cl) no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom left / var(--cl) 1.5px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom left / 1.5px var(--cl) no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom right / var(--cl) 1.5px no-repeat,
+    linear-gradient(var(--cc), var(--cc)) bottom right / 1.5px var(--cl) no-repeat;
+}
+.th-hologram .hl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: rgba(4, 18, 34, 0.7);
+  font-family: var(--hl-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hl-dim);
+  white-space: nowrap;
+}
+.th-hologram .hl-chip b { color: var(--hl-ink); font-weight: 400; letter-spacing: 0.1em; font-size: 13px; }
+.th-hologram .hl-rec {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hl-red);
+  box-shadow: 0 0 8px var(--hl-red);
+  animation: hologram-blink 4s steps(1, end) infinite;
+}
+
+/* ── Reticle ──────────────────────────────────────────────────────────── */
+.th-hologram .hl-reticle { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+.th-hologram .hl-reticle-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.th-hologram .hl-reticle-in { animation: hologram-pop 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both; transform-box: fill-box; transform-origin: center; }
+.th-hologram .hl-spin-a { animation: hologram-spin 96s linear infinite; transform-box: fill-box; transform-origin: center; }
+.th-hologram .hl-spin-b { animation: hologram-spin-rev 44s linear infinite; transform-box: fill-box; transform-origin: center; }
+.th-hologram .hl-spin-c { animation: hologram-spin 26s linear infinite; transform-box: fill-box; transform-origin: center; }
+.th-hologram .hl-s-dim { stroke: rgba(34, 211, 238, 0.38); fill: none; }
+.th-hologram .hl-s-mid { stroke: rgba(34, 211, 238, 0.65); fill: none; }
+.th-hologram .hl-s-hot { stroke: var(--hl-c); fill: none; }
+.th-hologram .hl-s-team { stroke: var(--tc, var(--hl-c)); fill: none; }
+.th-hologram .hl-f-hot { fill: var(--hl-c); }
+.th-hologram .hl-svgtxt { font-family: var(--hl-mono); fill: rgba(165, 243, 252, 0.6); letter-spacing: 2px; }
+.th-hologram .hl-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: hologram-draw var(--dur, 0.9s) cubic-bezier(0.6, 0, 0.2, 1) var(--d, 0s) both;
+}
+.th-hologram .hl-fade { animation: hologram-fade 0.5s ease-out var(--d, 0s) both; }
+.th-hologram .hl-rise { animation: hologram-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+
+.th-hologram .hl-portrait {
+  position: absolute;
+  left: 16.36%;
+  top: 16.36%;
+  width: 67.27%;
+  height: 67.27%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #0e2f4a 0%, #051526 62%, #030b16 100%);
+  isolation: isolate;
+}
+.th-hologram .hl-portrait img { filter: saturate(0.8) contrast(1.06) brightness(0.98); }
+.th-hologram .hl-portrait-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(34, 211, 238, 0) 35%, rgba(34, 211, 238, 0.26) 100%),
+    radial-gradient(circle at 50% 46%, transparent 52%, rgba(2, 10, 22, 0.75) 100%);
+}
+.th-hologram .hl-portrait-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.13) 0 1px, transparent 1px 4px);
+  mix-blend-mode: screen;
+}
+.th-hologram .hl-initials {
+  font-family: var(--hl-display);
+  color: var(--hl-c);
+  font-size: clamp(2rem, 7vw, 6rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 24px rgba(var(--hl-c-rgb), 0.8);
+}
+.th-hologram .hl-noimg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  text-align: center;
+  font-family: var(--hl-mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: rgba(165, 243, 252, 0.55);
+}
+.th-hologram .hl-shutter {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.08) 0 1px, transparent 1px 6px),
+    #031020;
+  transform: translateY(100%);
+  animation: hologram-shutter 1s cubic-bezier(0.55, 0.05, 0.35, 1) 0.2s both;
+}
+.th-hologram .hl-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.06) 55%, rgba(34, 211, 238, 0.32) 96%, #c8fbff 99.2%, transparent 100%);
+  opacity: 0;
+  animation: hologram-beam 1s cubic-bezier(0.55, 0.05, 0.35, 1) 0.2s both;
+}
+.th-hologram .hl-pulse-ring {
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  border: 3px solid var(--tc, var(--hl-c));
+  pointer-events: none;
+}
+
+/* Callouts (SVG text) */
+.th-hologram .hl-co-label { font-family: var(--hl-mono); font-size: 13px; letter-spacing: 3px; fill: rgba(165, 243, 252, 0.55); }
+.th-hologram .hl-co-value { font-family: var(--hl-body); font-weight: 700; font-size: 31px; letter-spacing: 1px; fill: #effeff; text-transform: uppercase; }
+.th-hologram .hl-co-num { font-family: var(--hl-mono); font-size: 11px; fill: var(--hl-c); letter-spacing: 2px; }
+
+/* ── Name ─────────────────────────────────────────────────────────────── */
+.th-hologram .hl-name {
+  font-family: var(--hl-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: #f2feff;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 30px rgba(var(--hl-c-rgb), 0.25);
+}
+.th-hologram .hl-mask { position: relative; overflow: hidden; padding-bottom: 0.06em; }
+.th-hologram .hl-name-in { display: block; animation: hologram-name 0.7s cubic-bezier(0.2, 0.85, 0.2, 1) 0.35s both; }
+.th-hologram .hl-wipe {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--hl-c), #c8fbff);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: hologram-wipe 0.75s cubic-bezier(0.7, 0, 0.3, 1) 0.2s both;
+  pointer-events: none;
+}
+
+/* ── Price ────────────────────────────────────────────────────────────── */
+.th-hologram .hl-price-num {
+  font-family: var(--hl-display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 28px rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.6), 0 0 2px rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.9);
+  white-space: nowrap;
+}
+.th-hologram .hl-price-unit { font-family: var(--hl-display); font-weight: 700; color: var(--hl-dim); letter-spacing: 0.14em; }
+.th-hologram .hl-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-family: var(--hl-display);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  mix-blend-mode: screen;
+}
+.th-hologram .hl-rail { position: relative; height: 6px; background: rgba(34, 211, 238, 0.1); overflow: hidden; }
+.th-hologram .hl-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(3, 9, 19, 0.9) 10px 13px);
+}
+.th-hologram .hl-rail-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.35), var(--tc, var(--hl-c)));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.th-hologram .hl-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.45), transparent 70%);
+}
+
+/* ── Lock panel ───────────────────────────────────────────────────────── */
+.th-hologram .hl-lock-logo {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--tc, var(--hl-c));
+  padding: 3px;
+  background: rgba(3, 12, 24, 0.9);
+}
+.th-hologram .hl-lock-logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.th-hologram .hl-lock-name {
+  font-family: var(--hl-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.95;
+  color: var(--tc, var(--hl-ink));
+  text-shadow: 0 0 18px rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.45);
+}
+
+/* Target-lock brackets (snap onto the leading tile) */
+.th-hologram .hl-lockbr { position: absolute; inset: -7px; pointer-events: none; }
+.th-hologram .hl-lockbr > i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--tc, var(--hl-c));
+  filter: drop-shadow(0 0 4px rgba(var(--tc-rgb, var(--hl-c-rgb)), 0.8));
+}
+.th-hologram .hl-lockbr > i:nth-child(1) { left: 0; top: 0; border-left-width: 2.5px; border-top-width: 2.5px; }
+.th-hologram .hl-lockbr > i:nth-child(2) { right: 0; top: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
+.th-hologram .hl-lockbr > i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2.5px; border-bottom-width: 2.5px; }
+.th-hologram .hl-lockbr > i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2.5px; border-bottom-width: 2.5px; }
+
+/* ── Team tiles ───────────────────────────────────────────────────────── */
+.th-hologram .hl-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px 12px 16px;
+  color: var(--hl-ink);
+  font-family: var(--hl-body);
+  outline: none;
+}
+.th-hologram button.hl-tile { cursor: pointer; }
+.th-hologram .hl-tile-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 32, 54, 0.62), rgba(4, 14, 28, 0.72));
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  transition: background-color 0.2s;
+}
+.th-hologram .hl-tile-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tc); opacity: 0.85; }
+.th-hologram .hl-tile[data-leading="true"] .hl-tile-bg {
+  background: linear-gradient(110deg, rgba(var(--tc-rgb), 0.3), rgba(var(--tc-rgb), 0.08) 70%), rgba(4, 14, 28, 0.85);
+  border-color: rgba(var(--tc-rgb), 0.75);
+}
+.th-hologram .hl-tile[data-dim="true"] { opacity: 0.55; }
+.th-hologram button.hl-tile:hover .hl-tile-bg { border-color: rgba(34, 211, 238, 0.5); }
+.th-hologram button.hl-tile:focus-visible .hl-tile-bg { border-color: #fff; }
+.th-hologram button.hl-tile:active { transform: scale(0.985); }
+.th-hologram .hl-tile-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 2px;
+  border: 1.5px solid rgba(var(--tc-rgb), 0.8);
+  background: #030b16;
+}
+.th-hologram .hl-tile-logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.th-hologram .hl-tile-name { font-weight: 700; font-size: 18px; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; }
+.th-hologram .hl-tile-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 3px;
+  font-family: var(--hl-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--hl-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.th-hologram .hl-tile-meta b { color: var(--hl-ink); font-weight: 400; font-size: 13px; }
+.th-hologram .hl-purse { position: relative; height: 4px; margin-top: 10px; background: rgba(34, 211, 238, 0.1); overflow: hidden; }
+.th-hologram .hl-purse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, rgba(3, 9, 19, 0.95) 6px 8px);
+}
+.th-hologram .hl-purse-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--tc);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.th-hologram .hl-tile-status {
+  position: relative;
+  margin-top: 9px;
+  font-family: var(--hl-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hl-pale);
+}
+.th-hologram .hl-tile-status b { font-weight: 400; color: #fff; font-size: 14px; letter-spacing: 0.08em; }
+.th-hologram .hl-tile-status[data-kind="warn"] { color: #fbbf24; }
+.th-hologram .hl-tile-status[data-kind="lead"] { color: var(--tc); }
+.th-hologram .hl-tag {
+  position: absolute;
+  right: 16px;
+  top: -9px;
+  padding: 1px 7px;
+  font-family: var(--hl-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #031018;
+  background: var(--tc);
+}
+
+/* ── Bid log ──────────────────────────────────────────────────────────── */
+.th-hologram .hl-log-row {
+  display: grid;
+  grid-template-columns: 26px 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.08);
+  font-size: 16px;
+  font-weight: 600;
+}
+.th-hologram .hl-log-row[data-top="true"] { background: linear-gradient(90deg, rgba(var(--tc-rgb), 0.22), transparent); }
+.th-hologram .hl-log-row .hl-dot { width: 8px; height: 8px; background: var(--tc); transform: rotate(45deg); }
+.th-hologram .hl-log-amt { font-family: var(--hl-display); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* ── Radar ────────────────────────────────────────────────────────────── */
+.th-hologram .hl-radar { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+.th-hologram .hl-radar-sweep {
+  position: absolute;
+  left: 4.55%;
+  top: 4.55%;
+  width: 90.9%;
+  height: 90.9%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.th-hologram .hl-radar-sweep > i {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.38), rgba(34, 211, 238, 0.08) 40deg, transparent 75deg);
+  animation: hologram-spin 7s linear infinite;
+}
+.th-hologram .hl-blip { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; }
+.th-hologram .hl-blip > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tc);
+  box-shadow: 0 0 0 3px rgba(var(--tc-rgb), 0.25), 0 0 12px var(--tc);
+}
+.th-hologram .hl-blip > span { font-family: var(--hl-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--hl-ink); white-space: nowrap; }
+
+/* ── Moments ──────────────────────────────────────────────────────────── */
+.th-hologram .hl-moment { display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: hidden; }
+.th-hologram .hl-moment-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(var(--tc-rgb), 0.28), transparent 70%),
+    linear-gradient(180deg, #02070f, #020812);
+}
+.th-hologram .hl-moment-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(var(--tc-rgb), 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--tc-rgb), 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+}
+.th-hologram .hl-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  border: 2px solid var(--tc);
+  pointer-events: none;
+}
+.th-hologram .hl-burst[data-thin="true"] { border-width: 1px; border-style: dashed; }
+.th-hologram .hl-moment-card { position: relative; text-align: center; padding: 48px 64px; max-width: min(1180px, 94vw); }
+.th-hologram .hl-moment-title {
+  font-family: var(--hl-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(var(--tc-rgb), 0.85), 0 0 2px #fff;
+}
+.th-hologram .hl-moment-name {
+  font-family: var(--hl-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.92;
+  color: #f2feff;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.th-hologram .hl-moment-amount {
+  font-family: var(--hl-display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 34px rgba(var(--tc-rgb), 0.8);
+  white-space: nowrap;
+}
+.th-hologram .hl-moment[data-kind="unsold"] .hl-moment-title { color: #b6c6d3; text-shadow: none; }
+.th-hologram .hl-strike { position: absolute; left: -2%; right: -2%; top: 52%; height: 3px; background: #94a3b8; transform-origin: left; }
+.th-hologram .hl-moment-portrait {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--tc);
+  box-shadow: 0 0 0 6px rgba(var(--tc-rgb), 0.14), 0 0 40px rgba(var(--tc-rgb), 0.45);
+  background: #04121f;
+}
+.th-hologram .hl-hazard { position: absolute; left: 0; right: 0; height: 18px; overflow: hidden; opacity: 0.9; }
+.th-hologram .hl-hazard > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: -64px;
+  background: repeating-linear-gradient(-45deg, var(--hl-amber) 0 16px, #120a02 16px 32px);
+  animation: hologram-hazard 1.6s linear infinite;
+}
+.th-hologram .hl-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border: 1px solid var(--hl-red);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+  font-family: var(--hl-mono);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.th-hologram .hl-alarm { animation: hologram-alarm 1.2s ease-in-out infinite; }
+.th-hologram .hl-alarm-lamp {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.55), transparent 65%);
+  pointer-events: none;
+}
+
+/* ── Stream ───────────────────────────────────────────────────────────── */
+.th-hologram .hl-sp-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 18, 34, 0.9), rgba(2, 9, 19, 0.92));
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+  border-top: 1px solid rgba(34, 211, 238, 0.5);
+}
+.th-hologram .hl-sp-edge { position: absolute; left: 0; right: 28px; top: 0; height: 2px; background: linear-gradient(90deg, var(--tc, var(--hl-c)), transparent 75%); transform-origin: left; }
+
+/* ── Keyframes ────────────────────────────────────────────────────────── */
+@keyframes hologram-spin { to { transform: rotate(360deg); } }
+@keyframes hologram-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes hologram-drift { from { transform: translateY(0); } to { transform: translateY(300px); } }
+@keyframes hologram-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hologram-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hologram-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hologram-pop { from { opacity: 0; transform: scale(0.82) rotate(-20deg); } to { opacity: 1; transform: none; } }
+@keyframes hologram-blink { 0% { opacity: 1; } 75% { opacity: 0.15; } 87% { opacity: 1; } }
+@keyframes hologram-shutter { 0% { transform: translateY(0); } 88%, 100% { transform: translateY(100%); } }
+@keyframes hologram-beam {
+  0% { transform: translateY(-100%); opacity: 1; }
+  88% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes hologram-name { from { transform: translateY(108%); } to { transform: none; } }
+@keyframes hologram-wipe {
+  0% { transform: scaleX(0); transform-origin: left; }
+  48% { transform: scaleX(1); transform-origin: left; }
+  52% { transform: scaleX(1); transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+@keyframes hologram-hazard { to { transform: translateX(-45.25px); } }
+@keyframes hologram-alarm { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Compact tiles (Fullscreen strip of eight) */
+.th-hologram .hl-tile[data-compact="true"] { padding: 10px 10px 10px 13px; }
+.th-hologram .hl-tile[data-compact="true"] .hl-tile-logo { width: 34px; height: 34px; }
+.th-hologram .hl-tile[data-compact="true"] .hl-tile-name { font-size: 16.5px; letter-spacing: 0; }
+.th-hologram .hl-tile[data-compact="true"] .hl-tile-meta { gap: 8px; letter-spacing: 0.06em; }
+
+/* Ruler with ticks, used to flank labels */
+.th-hologram .hl-ruler {
+  height: 9px;
+  flex: 1;
+  background:
+    linear-gradient(var(--cc, rgba(34, 211, 238, 0.6)), var(--cc, rgba(34, 211, 238, 0.6))) left center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.5) 0 1px, transparent 1px 12px) left center / 100% 9px no-repeat;
+  opacity: 0.7;
+}
+.th-hologram .hl-ring-spin { position: absolute; inset: -18%; pointer-events: none; animation: hologram-spin 30s linear infinite; }
+.th-hologram .hl-initials.hl-initials-sm { font-size: clamp(1.5rem, 3.2vw, 3.6rem); }
+.th-hologram [data-stage] .hl-initials.hl-initials-sm { font-size: 60px; }
+.th-hologram .hl-stream-hud .hl-label { color: rgba(186, 246, 255, 0.9); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.6); }

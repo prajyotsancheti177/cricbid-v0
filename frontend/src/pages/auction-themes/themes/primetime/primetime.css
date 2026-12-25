@@ -1,0 +1,192 @@
+/* Prime Time — every selector lives under .th-primetime, every keyframe is primetime-*. */
+
+.th-primetime {
+  --pt-navy: #050d26;
+  --pt-mid: #0a1a46;
+  --pt-royal: #13307f;
+  --pt-gold: #f5b301;
+  --pt-gold-hi: #ffe08a;
+  --pt-gold-lo: #a86f00;
+  color: #fff;
+  font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Room: one design unit = 1/1920 of a 1080p frame, shrunk to fit the viewport. */
+.th-primetime.pt-room {
+  --u: min(calc(100vw / 1920), calc((100vh - var(--pt-dock, 0px)) / 1080));
+}
+@media (max-width: 1023px) {
+  .th-primetime.pt-room {
+    --u: calc(100vw / 820);
+  }
+}
+.th-primetime.pt-fixed {
+  --u: 1px;
+}
+
+.th-primetime .pt-display {
+  font-family: "Anton", "Oswald", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+.th-primetime .pt-data {
+  font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+}
+.th-primetime .pt-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.th-primetime .pt-label {
+  font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* Metal */
+.th-primetime .pt-gold-metal {
+  background: linear-gradient(180deg, #fff4c9 0%, #ffd54f 22%, #f5b301 50%, #c48500 74%, #ffd866 100%);
+}
+.th-primetime .pt-gold-flat {
+  background: linear-gradient(90deg, #c98a00 0%, #f5b301 30%, #ffd75e 60%, #f5b301 100%);
+}
+.th-primetime .pt-gold-text {
+  background: linear-gradient(180deg, #fff7d6 0%, #ffd54f 38%, #f5b301 62%, #c58600 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.th-primetime .pt-navy-slab {
+  background: linear-gradient(180deg, #102660 0%, #0a1a46 46%, #061231 100%);
+}
+.th-primetime .pt-royal-slab {
+  background: linear-gradient(180deg, #1d44a8 0%, #13307f 55%, #0c2160 100%);
+}
+.th-primetime .pt-edge {
+  background: linear-gradient(90deg, rgba(245, 179, 1, 0) 0%, #f5b301 10%, #fff1b0 50%, #f5b301 90%, rgba(245, 179, 1, 0) 100%);
+}
+.th-primetime .pt-edge-solid {
+  background: linear-gradient(90deg, #b67a00 0%, #f5b301 25%, #fff1b0 55%, #f5b301 100%);
+}
+.th-primetime .pt-pinstripe {
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 16px);
+}
+
+/* Slanted shapes, cut sizes in design units */
+.th-primetime .pt-cr-s { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 14) 100%, 0 100%); }
+.th-primetime .pt-cr-m { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 28) 100%, 0 100%); }
+.th-primetime .pt-cr-l { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 56) 100%, 0 100%); }
+.th-primetime .pt-par-s { clip-path: polygon(calc(var(--u) * 14) 0, 100% 0, calc(100% - var(--u) * 14) 100%, 0 100%); }
+.th-primetime .pt-par-m { clip-path: polygon(calc(var(--u) * 26) 0, 100% 0, calc(100% - var(--u) * 26) 100%, 0 100%); }
+.th-primetime .pt-par-l { clip-path: polygon(calc(var(--u) * 48) 0, 100% 0, calc(100% - var(--u) * 48) 100%, 0 100%); }
+.th-primetime .pt-cl-m { clip-path: polygon(calc(var(--u) * 28) 0, 100% 0, 100% 100%, 0 100%); }
+.th-primetime .pt-photo-clip { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 150) 100%, 0 100%); }
+.th-primetime .pt-photo-clip-m { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 110) 100%, 0 100%); }
+.th-primetime .pt-photo-clip-s { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 48) 100%, 0 100%); }
+
+/* Light sweep: a bright band that crosses its overflow-hidden parent. */
+.th-primetime .pt-sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 250, 225, 0.0) 18%, rgba(255, 250, 225, 0.8) 50%, rgba(255, 250, 225, 0) 82%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-180%) skewX(-20deg);
+  will-change: transform;
+}
+.th-primetime .pt-sweep.pt-sweep-once {
+  animation: primetime-sweep var(--pt-dur, 0.55s) cubic-bezier(0.3, 0.6, 0.2, 1) var(--pt-delay, 0s) 1 both;
+}
+.th-primetime .pt-sweep.pt-sweep-loop {
+  animation: primetime-sweep-loop 4.5s cubic-bezier(0.45, 0, 0.2, 1) var(--pt-delay, 0s) infinite both;
+}
+.th-primetime .pt-sweep.pt-sweep-dim {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(148, 163, 184, 0.45) 50%, rgba(255, 255, 255, 0) 100%);
+}
+@keyframes primetime-sweep {
+  from { transform: translateX(-180%) skewX(-20deg); }
+  to { transform: translateX(420%) skewX(-20deg); }
+}
+@keyframes primetime-sweep-loop {
+  0% { transform: translateX(-180%) skewX(-20deg); }
+  24%, 100% { transform: translateX(420%) skewX(-20deg); }
+}
+
+/* Ambient: one slow beam across the backdrop */
+.th-primetime .pt-beam {
+  animation: primetime-beam 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes primetime-beam {
+  0% { transform: translateX(-60%) skewX(-22deg); opacity: 0; }
+  18% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(560%) skewX(-22deg); opacity: 0; }
+}
+
+.th-primetime .pt-live-dot {
+  animation: primetime-blink 4s ease-in-out infinite;
+}
+@keyframes primetime-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* Chevron run: each chevron brightens in turn */
+.th-primetime .pt-chev-run > * {
+  animation: primetime-chev 4s ease-in-out infinite;
+  opacity: 0.25;
+}
+.th-primetime .pt-chev-run > *:nth-child(2) { animation-delay: 0.25s; }
+.th-primetime .pt-chev-run > *:nth-child(3) { animation-delay: 0.5s; }
+.th-primetime .pt-chev-run > *:nth-child(4) { animation-delay: 0.75s; }
+@keyframes primetime-chev {
+  0%, 60%, 100% { opacity: 0.25; }
+  15% { opacity: 1; }
+}
+
+.th-primetime .pt-sunburst {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, 0.16) 0deg 6deg, rgba(255, 214, 90, 0) 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 35%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 35%, transparent 68%);
+  animation: primetime-spin 48s linear infinite;
+  will-change: transform;
+}
+@keyframes primetime-spin {
+  to { transform: rotate(360deg); }
+}
+
+.th-primetime .pt-outline-num {
+  color: transparent;
+  -webkit-text-stroke: calc(var(--u) * 2) rgba(255, 214, 90, 0.55);
+}
+
+.th-primetime .pt-team-btn {
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+.th-primetime .pt-team-btn:hover { transform: translateX(calc(var(--u) * -4)); }
+.th-primetime .pt-team-btn:active { transform: scale(0.985); }
+.th-primetime .pt-team-btn:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.th-primetime .pt-scroll::-webkit-scrollbar { width: 8px; }
+.th-primetime .pt-scroll::-webkit-scrollbar-thumb { background: rgba(245, 179, 1, 0.35); border-radius: 4px; }
+
+/* Motion off: kill every keyframe loop and hide the sweeps. */
+.th-primetime.pt-still .pt-beam,
+.th-primetime.pt-still .pt-sweep,
+.th-primetime.pt-still .pt-sunburst {
+  display: none;
+}
+.th-primetime.pt-still .pt-live-dot,
+.th-primetime.pt-still .pt-chev-run > * {
+  animation: none;
+  opacity: 1;
+}
+.th-primetime.pt-still .pt-team-btn { transition: none; }

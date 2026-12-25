@@ -23,7 +23,10 @@ const eventService = require("./eventService");
  */
 const ROW_ID = 2;
 
-const CONFIG_IDS = ["classic", "broadcast"];
+// classic and broadcast are built in; the cinematic themes come from the
+// catalogue the frontend also reads, so adding a theme there is enough.
+const THEME_IDS = require("../../shared/auction-room-themes.json").themes.map((t) => t.id);
+const CONFIG_IDS = ["classic", "broadcast", ...THEME_IDS];
 
 /** Every broadcast setting, its default, and how a submitted value is checked. */
 const BROADCAST_SCHEMA = {
@@ -75,7 +78,8 @@ const resolveForTournament = async (tournamentId) => {
     const configId = CONFIG_IDS.includes(assigned) ? assigned : all.defaultConfig;
     return {
         configId,
-        settings: configId === "broadcast" ? all.broadcast : {},
+        // Broadcast and every theme share the one set of motion settings.
+        settings: configId === "classic" ? {} : all.broadcast,
     };
 };
 
