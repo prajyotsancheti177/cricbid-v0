@@ -222,3 +222,10 @@
 .st-ed .st-tabs::-webkit-scrollbar {
   display: none;
 }
+
+
+/* A risen line that truncates with an ellipsis instead of clipping. */
+.st-ed .ed-mask.st-trunc > * {
+  display: block;
+  max-width: 100%;
+}

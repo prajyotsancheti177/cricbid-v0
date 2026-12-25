@@ -9,6 +9,7 @@ import apiConfig from "@/config/apiConfig";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { jsonAuthHeaders } from "@/lib/auth";
 import { AuctionRoomConfigCard } from "@/components/site-settings/AuctionRoomConfigCard";
+import { PageThemeCard } from "@/components/site-settings/PageThemeCard";
 
 const getUser = () => {
   try { return JSON.parse(localStorage.getItem("user") || "null"); } catch { return null; }
@@ -109,6 +110,7 @@ const SiteSettingsPage = () => {
 
       {/* Boss only: the API refuses any other role, this just hides the card. */}
       {getUser()?.role === "boss" && <AuctionRoomConfigCard />}
+      {getUser()?.role === "boss" && <PageThemeCard />}
 
       <Link to="/site-settings/visibility" className="block mt-4">
         <Card className="hover:border-primary/50 transition-colors">

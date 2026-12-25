@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { AnimatePresence, motion } from "framer-motion";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, TournamentStatus } from "../../contract";
-import { STATE_LABEL, squadFill } from "../../kit";
+import { STATE_LABEL, joinParts, squadFill } from "../../kit";
 import "./newsroom-site.css";
 
 /* ── Basics ───────────────────────────────────────────────────────────── */
@@ -27,12 +27,21 @@ export const STATUS_TAB: Record<TournamentStatus, { label: string; tone: string 
   completed: { label: "Final result", tone: "sn-tab--grey" },
 };
 
-/** An entrance that rises in, staggered by index (capped so long lists don't drag). */
-export const rise = (i = 0, y = 16) => ({
-  initial: { opacity: 0, y },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.45, delay: Math.min(i, 12) * 0.045, ease: EASE_OUT },
-});
+/** Cards past this index appear at once: a 300-player grid must not stagger for seconds. */
+const STAGGER_MAX = 24;
+
+/** An entrance that rises in, staggered by index; past STAGGER_MAX there is no entrance at all. */
+export const rise = (i = 0, y = 16) =>
+  i < STAGGER_MAX
+    ? {
+        initial: { opacity: 0, y },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.45, delay: Math.min(i, 12) * 0.04, ease: EASE_OUT },
+      }
+    : { initial: false as const };
+
+/** "Cat A" for a letter grade, the name itself for a named category ("Icon", "Marquee"); "" stays "". */
+export const catLabel = (c: string, long = false) => (!c ? "" : c.length <= 2 ? `${long ? "Category" : "Cat"} ${c}` : c);
 
 /* ── Clock + the masthead ─────────────────────────────────────────────── */
 
@@ -118,7 +127,7 @@ const Ticker = ({ data, helpers }: Pick<PageProps, "data" | "helpers">) => {
       `${t.name}: ${t.soldCount} of ${t.playerCount} players sold, ${helpers.formatPts(t.totalSpent)} Pts spent`,
       ...sold.slice(0, 6).map((p) => `Sold: ${p.name} to ${p.teamName} for ${helpers.formatPts(p.amtSold ?? 0)} Pts`),
       ...data.teams.map((tm) => `${tm.name} ${helpers.formatPts(tm.remainingBudget)} Pts left`),
-      ...data.tournaments.filter((x) => x.status === "upcoming").map((x) => `Coming up: ${x.name}, ${x.city}, ${helpers.formatDate(x.auctionDate)}`),
+      ...data.tournaments.filter((x) => x.status === "upcoming").map((x) => `Coming up: ${joinParts([x.name, x.city, helpers.formatDate(x.auctionDate)], ", ")}`),
     ];
     return list;
   }, [data, helpers]);
@@ -238,14 +247,16 @@ export const Strap = ({
       </h1>
       <Logo className="hidden w-20 shrink-0 flex-col text-[22px] sm:flex" />
     </div>
+    {sub.some(Boolean) && (
     <div className="sn-subbar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-[15px] sm:px-4 sm:text-[16px]">
-      {sub.map((s, i) => (
+      {sub.filter(Boolean).map((s, i) => (
         <span key={i} className="flex min-w-0 items-center gap-3">
           {i > 0 && <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[var(--sn-red)]" aria-hidden />}
           <span className="min-w-0 break-words">{s}</span>
         </span>
       ))}
     </div>
+    )}
   </motion.div>
 );
 
@@ -339,13 +350,19 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
       <div className="absolute left-2 top-2 z-[5] flex flex-col items-start gap-1">
         <span className="sn-tab sn-tab--paper sn-tnum h-6 pl-2 text-[13px] not-italic">#{String(p.auctionSerialNumber).padStart(2, "0")}</span>
       </div>
-      <span className={`sn-tab ${p.playerCategory === "Icon" ? "sn-tab--red" : "sn-tab--dark"} absolute right-0 top-2 z-[5] h-6 text-[13px]`}>
-        {p.playerCategory === "Icon" ? "Icon" : `Cat ${p.playerCategory}`}
-      </span>
+      {p.playerCategory && (
+        <span className="absolute right-0 top-2 z-[5] flex max-w-[60%] justify-end">
+          <span className={`sn-tab ${p.playerCategory === "Icon" ? "sn-tab--red" : "sn-tab--dark"} h-6 max-w-full text-[13px]`}>
+            <span className="truncate">{catLabel(p.playerCategory)}</span>
+          </span>
+        </span>
+      )}
       <div className="absolute inset-x-2 bottom-2 z-[5]">
-        <div className="sn-cond inline-flex max-w-full bg-[var(--sn-red)] px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.12em] text-white">
-          <span className="truncate">{p.skill}</span>
-        </div>
+        {p.skill && (
+          <div className="sn-cond inline-flex max-w-full bg-[var(--sn-red)] px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.12em] text-white">
+            <span className="truncate">{p.skill}</span>
+          </div>
+        )}
         <div className="sn-cond bg-[rgba(17,19,24,0.92)] px-1.5 pb-0.5 pt-1 text-[clamp(1rem,3.6vw,1.3rem)] font-extrabold uppercase leading-[0.98] text-white">
           <span className="line-clamp-2 break-words">{p.name}</span>
         </div>
@@ -415,7 +432,7 @@ export const TeamCard = ({ t, helpers, i = 0 }: { t: SiteTeam; helpers: SiteHelp
         <TeamBadge team={t} helpers={helpers} size={52} />
         <div className="min-w-0 flex-1">
           <div className="sn-cond line-clamp-2 text-[22px] font-extrabold uppercase leading-[0.95]">{t.name}</div>
-          <div className="mt-1 truncate text-[14px] text-white/65">Owner · {t.owner.name}</div>
+          <div className="mt-1 truncate text-[14px] text-white/65">{t.owner.name ? `Owner · ${t.owner.name}` : "Owner TBA"}</div>
         </div>
       </div>
       <div className="mt-4 flex items-end justify-between gap-3 px-4">
@@ -464,6 +481,37 @@ const Fact = ({ label, value, wide = false }: { label: string; value: ReactNode;
     <dd className="mt-0.5 break-words text-[15px] font-semibold text-white">{value}</dd>
   </div>
 );
+
+/** The subbar and fact sheet: only what the player actually has on file. */
+const PanelFacts = ({ p }: { p: SitePlayer }) => {
+  const sub = joinParts([p.skill, catLabel(p.playerCategory, true), p.city]);
+  const facts = (
+    [
+      ["Age", p.age ? `${p.age} yrs` : ""],
+      ["City", p.city],
+      ["Batting", p.battingStyle],
+      ["Bowling", p.bowlingStyle],
+    ] as const
+  ).filter(([, v]) => Boolean(v));
+  return (
+    <>
+      {sub && <div className="sn-subbar break-words px-3 py-2 text-[15px]">{sub}</div>}
+      {(facts.length > 0 || p.form) && (
+        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
+          {facts.map(([k, v], i) => (
+            <Fact key={k} label={k} value={v} wide={facts.length % 2 === 1 && i === facts.length - 1} />
+          ))}
+          {p.form && (
+            <div className="col-span-2 min-w-0 border-l-2 border-[var(--sn-red)] bg-white/[0.04] py-2 pl-3 pr-2">
+              <dt className="sn-cond text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--sn-red-soft)]">Form guide</dt>
+              <dd className="sn-cond sn-tnum mt-0.5 break-words text-[20px] font-bold uppercase leading-tight text-white">{p.form}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </>
+  );
+};
 
 const PanelOutcome = ({ p, helpers }: { p: SitePlayer; helpers: SiteHelpers }) => {
   if (p.state === "sold") {
@@ -564,11 +612,13 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps)
               <span className="sn-bracket tr" />
               <span className="sn-bracket bl" />
               <span className="sn-bracket br" />
-              <div className="absolute bottom-4 left-4 z-[4] flex flex-wrap gap-1.5">
-                <span className={`sn-tab ${p.playerCategory === "Icon" ? "sn-tab--red" : "sn-tab--dark"} h-7 text-[14px]`}>
-                  {p.playerCategory === "Icon" ? "Icon player" : `Category ${p.playerCategory}`}
-                </span>
-              </div>
+              {p.playerCategory && (
+                <div className="absolute bottom-4 left-4 right-4 z-[4] flex">
+                  <span className={`sn-tab ${p.playerCategory === "Icon" ? "sn-tab--red" : "sn-tab--dark"} h-7 max-w-full text-[14px]`}>
+                    <span className="truncate">{p.playerCategory === "Icon" ? "Icon player" : catLabel(p.playerCategory, true)}</span>
+                  </span>
+                </div>
+              )}
             </div>
             <div className="min-w-0 p-4 sm:p-6">
               <span className={`sn-tab ${p.state === "sold" ? "sn-tab--red" : p.state === "unsold" ? "sn-tab--grey" : "sn-tab--dark"} h-8 text-[16px] ${p.state === "remaining" ? "ring-1 ring-white/20" : ""}`}>
@@ -576,19 +626,7 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps)
                 {STATE_LABEL[p.state]}
               </span>
               <h2 className="sn-headbar break-words px-3 pb-1 pt-3 text-[clamp(1.9rem,5vw,2.9rem)]">{p.name}</h2>
-              <div className="sn-subbar px-3 py-2 text-[15px]">
-                {p.skill} · {p.playerCategory === "Icon" ? "Icon" : `Category ${p.playerCategory}`} · {p.city}
-              </div>
-              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
-                <Fact label="Age" value={`${p.age} yrs`} />
-                <Fact label="City" value={p.city} />
-                <Fact label="Batting" value={p.battingStyle} />
-                <Fact label="Bowling" value={p.bowlingStyle} />
-                <div className="col-span-2 min-w-0 border-l-2 border-[var(--sn-red)] bg-white/[0.04] py-2 pl-3 pr-2">
-                  <dt className="sn-cond text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--sn-red-soft)]">Form guide</dt>
-                  <dd className="sn-cond sn-tnum mt-0.5 break-words text-[20px] font-bold uppercase leading-tight text-white">{p.form}</dd>
-                </div>
-              </dl>
+              <PanelFacts p={p} />
               <div className="mt-5">
                 <PanelOutcome p={p} helpers={helpers} />
               </div>

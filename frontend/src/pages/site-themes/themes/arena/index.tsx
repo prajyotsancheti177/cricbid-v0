@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { CalendarDays, Mail, MapPin, Phone, User } from "lucide-react";
 import { PlayerPhoto, RollingNumber, rgb } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament } from "../../contract";
-import { purseUsed, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
+import { placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
 import {
   ActionButton,
   BackButton,
@@ -69,6 +69,14 @@ const Meta = ({ icon, children }: { icon: React.ReactNode; children: React.React
   </span>
 );
 
+/** Auction time for sorting; a missing date sorts as `fallback`. */
+const when = (iso: string, fallback: number) => {
+  const n = iso ? new Date(iso).getTime() : NaN;
+  return Number.isNaN(n) ? fallback : n;
+};
+
+const ownerName = (t: SiteTeam) => t.owner.name || "Owner TBA";
+
 const topBuys = (players: SitePlayer[], n: number) =>
   players
     .filter((p) => p.state === "sold")
@@ -109,11 +117,11 @@ const MainEvent = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteH
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ color: "var(--dim)" }}>
                   <Meta icon={<CalendarDays className="h-4 w-4" />}>{helpers.formatDate(t.auctionDate)}</Meta>
-                  <Meta icon={<MapPin className="h-4 w-4" />}>{t.city}</Meta>
-                  <Meta icon={<User className="h-4 w-4" />}>{t.hostName}</Meta>
+                  {placeOf(t) && <Meta icon={<MapPin className="h-4 w-4" />}>{placeOf(t)}</Meta>}
+                  {t.hostName && <Meta icon={<User className="h-4 w-4" />}>{t.hostName}</Meta>}
                 </div>
                 <div className="mt-5 flex flex-wrap gap-1.5">
-                  {t.playerCategories.map((c) => (
+                  {t.playerCategories.filter(Boolean).map((c) => (
                     <span key={c} className="a-slant a-label px-3.5 py-1 text-[10px] text-white" style={{ background: "rgba(255,255,255,0.08)", letterSpacing: "0.14em", ...cssVars({ "--s": "6px" }) }}>
                       {c}
                     </span>
@@ -186,10 +194,12 @@ const EventCard = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: Si
                 </span>
               </div>
               <h3 className="a-display mt-4 line-clamp-2 text-[21px] uppercase leading-[1.05] text-white">{t.name}</h3>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]" style={{ color: "var(--dim)" }}>
-                <Meta icon={<MapPin className="h-3.5 w-3.5" />}>{t.city}</Meta>
-                <Meta icon={<User className="h-3.5 w-3.5" />}>{t.hostName}</Meta>
-              </div>
+              {(t.city || t.hostName) && (
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]" style={{ color: "var(--dim)" }}>
+                  {t.city && <Meta icon={<MapPin className="h-3.5 w-3.5" />}>{t.city}</Meta>}
+                  {t.hostName && <Meta icon={<User className="h-3.5 w-3.5" />}>{t.hostName}</Meta>}
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden bg-white/[0.07]">
                 {[
                   ["Teams", String(t.noOfTeams)],
@@ -205,7 +215,7 @@ const EventCard = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: Si
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
-                {t.playerCategories.map((c) => (
+                {t.playerCategories.filter(Boolean).map((c) => (
                   <span key={c} className="a-slant a-label px-3 py-0.5 text-[10px] text-white/85" style={{ background: "rgba(255,255,255,0.07)", letterSpacing: "0.12em", ...cssVars({ "--s": "5px" }) }}>
                     {c}
                   </span>
@@ -234,8 +244,8 @@ const EventCard = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: Si
 const Tournaments = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
   const live = data.tournaments.filter((t) => t.status === "live");
-  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").sort((a, b) => +new Date(a.auctionDate) - +new Date(b.auctionDate));
-  const done = data.tournaments.filter((t) => t.status === "completed").sort((a, b) => +new Date(b.auctionDate) - +new Date(a.auctionDate));
+  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").sort((a, b) => when(a.auctionDate, Infinity) - when(b.auctionDate, Infinity));
+  const done = data.tournaments.filter((t) => t.status === "completed").sort((a, b) => when(b.auctionDate, -Infinity) - when(a.auctionDate, -Infinity));
   const main = live[0];
   const totalPlayers = data.tournaments.reduce((s, t) => s + t.playerCount, 0);
   return (
@@ -353,6 +363,8 @@ const Tournament = (props: PageProps) => {
   const record = tops[0];
   const share = t.playerCount ? t.soldCount / t.playerCount : 0;
   const catCount = (c: string) => data.players.filter((p) => p.playerCategory === c).length;
+  const cats = t.playerCategories.filter(Boolean);
+  const place = placeOf(t);
   return (
     <Shell props={props} active="tournaments">
       <BackButton label="All tournaments" onClick={helpers.go.tournaments} />
@@ -387,12 +399,12 @@ const Tournament = (props: PageProps) => {
                     {t.name}
                   </motion.h1>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ color: "var(--dim)" }}>
-                  <Meta icon={<MapPin className="h-4 w-4" />}>
-                    {t.venue}, {t.city}
-                  </Meta>
-                  <Meta icon={<User className="h-4 w-4" />}>Hosted by {t.hostName}</Meta>
-                </div>
+                {(place || t.hostName) && (
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ color: "var(--dim)" }}>
+                    {place && <Meta icon={<MapPin className="h-4 w-4" />}>{place}</Meta>}
+                    {t.hostName && <Meta icon={<User className="h-4 w-4" />}>Hosted by {t.hostName}</Meta>}
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
@@ -426,8 +438,10 @@ const Tournament = (props: PageProps) => {
         </CasterCall>
       )}
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      {(tops.length > 0 || cats.length > 0) && (
+      <div className={`mt-10 grid gap-10 ${tops.length && cats.length ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : ""}`}>
         {/* Top picks */}
+        {tops.length > 0 && (
         <section className="min-w-0">
           <SectionHead label="Top picks" right={`${t.soldCount} sold`} />
           <ol className="mt-4 space-y-2">
@@ -450,9 +464,11 @@ const Tournament = (props: PageProps) => {
                             <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
                               <span className="a-slant inline-block h-2.5 w-3 shrink-0" style={{ background: c, ...cssVars({ "--s": "3px" }) }} />
                               <span className="truncate text-[12px] font-semibold text-white/80">{p.teamName}</span>
-                              <span className="a-label hidden shrink-0 text-[9px] text-white/60 sm:inline" style={{ letterSpacing: "0.12em" }}>
-                                · Cat {p.playerCategory}
-                              </span>
+                              {p.playerCategory && (
+                                <span className="a-label hidden shrink-0 text-[9px] text-white/60 sm:inline" style={{ letterSpacing: "0.12em" }}>
+                                  · Cat {p.playerCategory}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <Pts n={p.amtSold ?? 0} helpers={helpers} size={15} />
@@ -465,12 +481,14 @@ const Tournament = (props: PageProps) => {
             })}
           </ol>
         </section>
+        )}
 
         {/* Category tiers */}
+        {cats.length > 0 && (
         <section className="min-w-0">
           <SectionHead label="Category tiers" right="Base price" />
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {t.playerCategories.map((c, i) => (
+          <div className={`mt-4 grid grid-cols-2 gap-2 ${tops.length ? "" : "md:grid-cols-4"}`}>
+            {cats.map((c, i) => (
               <motion.div key={c} className="min-w-0" {...enter(motionOn, i + 3, 24)}>
                 <Frame shape="chamfer" cut={14} fill="linear-gradient(150deg, #161a1f, #0e1115)" className="h-full">
                   <div className="flex items-center gap-3 p-3 sm:p-4">
@@ -479,7 +497,7 @@ const Tournament = (props: PageProps) => {
                       <div className="a-label truncate text-[10px]" style={{ color: "var(--dim)", letterSpacing: "0.14em" }}>
                         {c} · {catCount(c)} players
                       </div>
-                      <Pts n={t.categoryBasePrices[c] ?? 0} helpers={helpers} size={14} />
+                      {t.categoryBasePrices[c] !== undefined && <Pts n={t.categoryBasePrices[c]} helpers={helpers} size={14} />}
                     </div>
                   </div>
                 </Frame>
@@ -493,7 +511,9 @@ const Tournament = (props: PageProps) => {
             </span>
           </div>
         </section>
+        )}
       </div>
+      )}
 
       {/* Teams teaser */}
       <section className="mt-12">
@@ -529,7 +549,8 @@ const Players = (props: PageProps) => {
     { key: "unsold", label: "Unsold", count: f.counts.unsold, colour: ROSE },
     { key: "remaining", label: "Yet to bid", count: f.counts.remaining, colour: SKY },
   ];
-  const catItems = [{ key: "all", label: "All categories" }, ...t.playerCategories.map((c) => ({ key: c, label: `Cat ${c}` }))];
+  const catList = t.playerCategories.filter(Boolean);
+  const catItems = [{ key: "all", label: "All categories" }, ...catList.map((c) => ({ key: c, label: `Cat ${c}` }))];
   const left = data.players.filter((p) => p.state === "remaining").length;
   const record = topBuys(data.players, 1)[0];
   const reset = () => {
@@ -545,7 +566,7 @@ const Players = (props: PageProps) => {
           <>
             <span>Draft registry</span>
             <span className="text-white/40">/</span>
-            <span className="truncate text-white/75">{t.name}</span>
+            <span className="min-w-0 max-w-full truncate text-white/75">{t.name}</span>
           </>
         }
         lead="Player"
@@ -577,9 +598,11 @@ const Players = (props: PageProps) => {
       <motion.div className="mt-7 space-y-2" {...enter(motionOn, 3, -24)}>
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <SearchBox value={f.query} onChange={f.setQuery} placeholder="Search name, skill, city, team or #" label="Search players" />
-          <div className="min-w-0 lg:max-w-[50%]">
-            <Segments label="Category" items={catItems} value={f.category} onChange={f.setCategory} />
-          </div>
+          {catList.length > 0 && (
+            <div className="min-w-0 lg:max-w-[50%]">
+              <Segments label="Category" items={catItems} value={f.category} onChange={f.setCategory} />
+            </div>
+          )}
         </div>
         <Segments label="Auction state" items={stateItems} value={f.state} onChange={(k) => f.setState(k as StateFilter)} />
       </motion.div>
@@ -637,7 +660,7 @@ const TeamCard = ({ team, helpers, motionOn, i }: { team: SiteTeam; helpers: Sit
                   </div>
                   <h3 className="a-display line-clamp-2 text-[19px] uppercase leading-[1.05] text-white">{team.name}</h3>
                   <div className="mt-1 truncate text-[12px]" style={{ color: "var(--dim)" }}>
-                    Owner · {team.owner.name}
+                    {team.owner.name ? `Owner · ${team.owner.name}` : "Owner TBA"}
                   </div>
                 </div>
               </div>
@@ -713,7 +736,7 @@ const Teams = (props: PageProps) => {
           <>
             <span>Franchises</span>
             <span className="text-white/40">/</span>
-            <span className="truncate text-white/75">{data.tournament.name}</span>
+            <span className="min-w-0 max-w-full truncate text-white/75">{data.tournament.name}</span>
           </>
         }
         lead="Draft"
@@ -811,14 +834,25 @@ const Team = (props: PageProps) => {
               </div>
               <div className="mt-4 grid gap-x-6 gap-y-2 text-[14px] font-semibold sm:flex sm:flex-wrap" style={{ opacity: 0.92 }}>
                 <span className="inline-flex min-w-0 items-center gap-2">
-                  <User className="h-4 w-4 shrink-0" /> <span className="a-label text-[10px] opacity-80">Owner</span> {t.owner.name}
+                  <User className="h-4 w-4 shrink-0" />{" "}
+                  {t.owner.name ? (
+                    <>
+                      <span className="a-label text-[10px] opacity-80">Owner</span> <span className="min-w-0 break-words">{t.owner.name}</span>
+                    </>
+                  ) : (
+                    <span className="a-label text-[11px]">{ownerName(t)}</span>
+                  )}
                 </span>
-                <span className="inline-flex min-w-0 items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0" /> {t.owner.mobile}
-                </span>
-                <span className="inline-flex min-w-0 items-center gap-2">
-                  <Mail className="h-4 w-4 shrink-0" /> <span className="min-w-0 break-all">{t.owner.email}</span>
-                </span>
+                {t.owner.mobile && (
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <Phone className="h-4 w-4 shrink-0" /> {t.owner.mobile}
+                  </span>
+                )}
+                {t.owner.email && (
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <Mail className="h-4 w-4 shrink-0" /> <span className="min-w-0 break-all">{t.owner.email}</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, TournamentStatus } from "../../contract";
-import { STATE_LABEL } from "../../kit";
+import { STATE_LABEL, joinParts } from "../../kit";
 import "./arena-site.css";
 
 /* ── Constants and small helpers ──────────────────────────────────────── */
@@ -407,6 +407,9 @@ export const Segments = <K extends string>({ items, value, onChange, label }: { 
 
 /* ── Player card ─────────────────────────────────────────────────────── */
 
+/** Only the first cards of a long list slide in; the rest are simply there. */
+export const STAGGER_CAP = 24;
+
 export const playerEdge = (p: SitePlayer, helpers: SiteHelpers) => (p.state === "sold" ? helpers.teamColour(p.teamName) : p.state === "unsold" ? "rgba(148,163,184,0.45)" : `rgba(${LIME_RGB},0.55)`);
 
 export const PlayerCard = ({ p, helpers, motionOn, i = 0 }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; i?: number }) => {
@@ -415,7 +418,7 @@ export const PlayerCard = ({ p, helpers, motionOn, i = 0 }: { p: SitePlayer; hel
   const edge = playerEdge(p, helpers);
   const tint = sold ? edge : unsold ? SLATE : LIME;
   return (
-    <motion.div className="min-w-0" initial={motionOn ? { opacity: 0, y: 24 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: Math.min(i, 18) * 0.035, ease: EASE_OUT }}>
+    <motion.div className="min-w-0" initial={motionOn && i < STAGGER_CAP ? { opacity: 0, y: 24 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: i * 0.03, ease: EASE_OUT }}>
       <button type="button" onClick={() => helpers.openPlayer(p)} className="a-hover group block w-full text-left" aria-label={`${p.name}, ${p.state === "sold" ? `sold to ${p.teamName}` : STATE_LABEL[p.state]}`}>
         <div className="a-lift">
           <Frame shape="chamfer" cut={16} edge={edge} bw={2} fill="#0d1014">
@@ -437,15 +440,17 @@ export const PlayerCard = ({ p, helpers, motionOn, i = 0 }: { p: SitePlayer; hel
               </div>
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pb-2.5">
                 <RoleHex role={roleOf(p.skill)} size={30} colour={unsold ? SLATE : LIME} />
-                <span className="a-slant a-display px-3 py-0.5 text-[13px] uppercase text-white" style={{ background: "rgba(10,12,15,0.85)", ...cssVars({ "--s": "7px" }) }}>
-                  {p.playerCategory}
-                </span>
+                {p.playerCategory && (
+                  <span className="a-slant a-display max-w-[60%] truncate px-3 py-0.5 text-[13px] uppercase text-white" style={{ background: "rgba(10,12,15,0.85)", ...cssVars({ "--s": "7px" }) }}>
+                    {p.playerCategory}
+                  </span>
+                )}
               </div>
             </div>
             <div className="px-3 pb-3 pt-2.5">
               <div className="a-display truncate text-[15px] uppercase leading-tight text-white sm:text-base">{p.name}</div>
-              <div className="a-label mt-0.5 truncate text-[10px]" style={{ color: "var(--dim)", letterSpacing: "0.12em" }}>
-                {p.skill}
+              <div className="a-label mt-0.5 min-h-[15px] truncate text-[10px]" style={{ color: "var(--dim)", letterSpacing: "0.12em" }}>
+                {joinParts([p.skill, p.age ? `${p.age} yrs` : ""])}
               </div>
               <div className="mt-2 border-t border-white/[0.08] pt-2">
                 {sold ? (
@@ -627,13 +632,21 @@ const PanelBody = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: SiteHelpe
   const edge = playerEdge(p, helpers);
   const team = sold ? helpers.teamColour(p.teamName) : LIME;
   const [first, last] = splitName(p.name);
+  const facts = (
+    [
+      ["Age", p.age ? `${p.age} yrs` : ""],
+      ["City", p.city],
+      ["Batting", p.battingStyle],
+      ["Bowling", p.bowlingStyle],
+    ] as [string, string | undefined][]
+  ).filter((f): f is [string, string] => !!f[1]);
   const st = (i: number) => ({
     initial: motionOn ? { opacity: 0, x: 30 } : false,
     animate: { opacity: 1, x: 0 },
     transition: { duration: 0.45, delay: 0.15 + i * 0.06, ease: EASE_OUT },
   });
   return (
-    <div className="relative">
+    <div className="relative min-h-full">
       <div className="a-hexgrid pointer-events-none absolute inset-0 opacity-80" aria-hidden />
       <div className="absolute inset-y-0 left-0 hidden w-[4px] sm:block" style={{ background: edge }} aria-hidden />
       <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-white/20 sm:hidden" aria-hidden />
@@ -674,36 +687,51 @@ const PanelBody = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: SiteHelpe
         </motion.div>
         <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
           <motion.div {...st(1)}>
-            <div className="a-label flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" style={{ color: LIME, letterSpacing: "0.16em" }}>
-              <RoleIcon role={roleOf(p.skill)} style={{ width: 16, height: 16 }} />
-              {p.skill}
-            </div>
-            {first && <div className="a-display mt-2 break-words text-[15px] uppercase leading-tight text-white/65 sm:text-[18px]">{first}</div>}
+            {p.skill && (
+              <div className="a-label mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" style={{ color: LIME, letterSpacing: "0.16em" }}>
+                <RoleIcon role={roleOf(p.skill)} style={{ width: 16, height: 16 }} />
+                {p.skill}
+              </div>
+            )}
+            {first && <div className="a-display break-words text-[15px] uppercase leading-tight text-white/65 sm:text-[18px]">{first}</div>}
             <h2 className="a-display break-words uppercase leading-[1.02] text-white" style={{ fontSize: fitPx(last, 40, 190, 18) }}>
               {last}
             </h2>
           </motion.div>
-          <motion.div className="mt-3 flex items-center gap-2.5" {...st(2)}>
-            <HexBadge text={p.playerCategory} size={38} />
-            <div className="min-w-0">
-              <div className="a-label text-[9px]" style={{ color: "var(--dim)", letterSpacing: "0.16em" }}>
-                Category
+          {p.playerCategory ? (
+            <motion.div className="mt-3 flex items-center gap-2.5" {...st(2)}>
+              <HexBadge text={p.playerCategory.length > 3 ? p.playerCategory.slice(0, 1) : p.playerCategory} size={38} />
+              <div className="min-w-0">
+                <div className="a-label text-[9px]" style={{ color: "var(--dim)", letterSpacing: "0.16em" }}>
+                  Category
+                </div>
+                <div className="a-display truncate text-[15px] uppercase text-white">{p.playerCategory}</div>
               </div>
-              <div className="a-display text-[15px] uppercase text-white">{p.playerCategory}</div>
-            </div>
-          </motion.div>
+            </motion.div>
+          ) : (
+            <motion.div className="mt-3 flex items-center gap-2.5" {...st(2)}>
+              <RoleHex role={roleOf(p.skill)} size={38} colour={unsold ? SLATE : LIME} />
+              <span className="a-label text-[10px] text-white/75" style={{ letterSpacing: "0.16em" }}>
+                {STATE_LABEL[p.state]}
+              </span>
+            </motion.div>
+          )}
         </div>
       </div>
 
       {/* Facts */}
-      <motion.div className="relative mt-5 grid grid-cols-2 gap-2 px-5 sm:px-7" {...st(3)}>
-        <Fact k="Age" v={`${p.age} yrs`} />
-        <Fact k="City" v={p.city} />
-        <Fact k="Batting" v={p.battingStyle} />
-        <Fact k="Bowling" v={p.bowlingStyle} />
-      </motion.div>
+      {facts.length > 0 && (
+        <motion.div className="relative mt-5 grid grid-cols-2 gap-2 px-5 sm:px-7" {...st(3)}>
+          {facts.map(([k, v], i) => (
+            <div key={k} className={facts.length % 2 === 1 && i === facts.length - 1 ? "col-span-2" : undefined}>
+              <Fact k={k} v={v} />
+            </div>
+          ))}
+        </motion.div>
+      )}
 
       {/* Form */}
+      {p.form && (
       <motion.div className="relative mt-4 px-5 sm:px-7" {...st(4)}>
         <div className="a-label mb-1.5 flex items-center gap-2 text-[10px]" style={{ color: "var(--dim)", letterSpacing: "0.16em" }}>
           Recent form
@@ -714,6 +742,7 @@ const PanelBody = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: SiteHelpe
           <span className="a-num text-[22px] leading-tight text-white">{p.form}</span>
         </div>
       </motion.div>
+      )}
 
       {/* Outcome */}
       <motion.div className="relative mt-5 px-5 sm:px-7" {...st(5)}>

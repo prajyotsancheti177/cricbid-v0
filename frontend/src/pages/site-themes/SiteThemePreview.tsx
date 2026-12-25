@@ -4,6 +4,7 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Grid3x3 } from "lucide-react";
 import { PAGE_LABEL, SITE_PAGES, type SitePage, type SitePlayer } from "./contract";
 import { SITE_DEMO } from "./demo/siteDemo";
+import { SITE_DEMO_BIG, SITE_DEMO_SPARSE } from "./demo/siteDemoVariants";
 import { buildHelpers } from "./kit";
 import { THEMES, themeMeta, useSiteTheme } from "./registry";
 
@@ -14,6 +15,7 @@ import { THEMES, themeMeta, useSiteTheme } from "./registry";
  *
  *   ?chrome=0   hide the review bar (press H to toggle)
  *   ?motion=0   preview with motion off
+ *   ?data=sparse|big   stress data (see demo/siteDemoVariants.ts)
  */
 const SiteThemePreview = () => {
   const { themeId = "", page: rawPage = "tournaments" } = useParams();
@@ -22,6 +24,7 @@ const SiteThemePreview = () => {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const motionOn = params.get("motion") !== "0" && !reduced;
+  const data = params.get("data") === "sparse" ? SITE_DEMO_SPARSE : params.get("data") === "big" ? SITE_DEMO_BIG : SITE_DEMO;
   const [chrome, setChrome] = useState(params.get("chrome") !== "0");
   const [selected, setSelected] = useState<SitePlayer | null>(null);
   const { module, loading } = useSiteTheme(themeId);
@@ -84,7 +87,7 @@ const SiteThemePreview = () => {
       {loading || !Page ? (
         <div className="min-h-screen bg-black" />
       ) : (
-        <Page key={`${themeId}-${page}`} data={SITE_DEMO} helpers={helpers} selectedPlayer={selected} motionOn={motionOn} />
+        <Page key={`${themeId}-${page}-${params.get("data") ?? ""}`} data={data} helpers={helpers} selectedPlayer={selected} motionOn={motionOn} />
       )}
 
       {chrome && (

@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { PlayerPhoto, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam } from "../../contract";
-import { STATE_LABEL } from "../../kit";
+import { STATE_LABEL, joinParts } from "../../kit";
 import { ActionLines, Burst, Cloud, Rays, Speech, isLight, nameScale, seedOf, textOn } from "./parts";
 import "./comic.css";
 
@@ -31,12 +31,16 @@ export const panelPop: Variants = {
   hidden: { opacity: 0, scale: 0.6, rotate: -3 },
   show: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 430, damping: 14 } },
 };
-/** Per-card pop for long grids: a short delay by index instead of a parent stagger. */
-export const cardPop = (i: number) => ({
-  initial: { opacity: 0, scale: 0.7, rotate: i % 2 ? 3 : -3 },
-  animate: { opacity: 1, scale: 1, rotate: 0 },
-  transition: { type: "spring" as const, stiffness: 420, damping: 15, delay: Math.min(i, 14) * 0.035 },
-});
+/** Per-card pop for long grids: the first 24 cards pop in with a short stagger
+ *  (under a second in all); the rest of a big roster is simply there. */
+export const cardPop = (i: number) =>
+  i < 24
+    ? {
+        initial: { opacity: 0, scale: 0.7, rotate: i % 2 ? 3 : -3 },
+        animate: { opacity: 1, scale: 1, rotate: 0 },
+        transition: { type: "spring" as const, stiffness: 420, damping: 15, delay: Math.min(i, 16) * 0.035 },
+      }
+    : { initial: false as const };
 export const hoverLift = { y: -5, rotate: -0.8, transition: { type: "spring" as const, stiffness: 500, damping: 18 } };
 export const tapSink = { y: 2, scale: 0.985 };
 
@@ -200,9 +204,11 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
         <Burst fill={YELLOW} spikes={10} seed={p.auctionSerialNumber * 7} inner={0.7} shadow={INK} strokeWidth={3} className="absolute -left-1 -top-1 h-[50px] w-[50px] sm:h-[58px] sm:w-[58px]" style={{ transform: "rotate(-10deg)" }}>
           <span className="cm-sfx text-[16px] leading-none sm:text-[19px]">#{p.auctionSerialNumber}</span>
         </Burst>
-        <span className="cm-caption absolute right-1.5 top-1.5 text-[10px] sm:text-[11px]" style={{ background: "#fff", transform: "rotate(2deg)" }}>
-          Cat. {p.playerCategory}
-        </span>
+        {p.playerCategory && (
+          <span className="cm-caption absolute right-1.5 top-1.5 max-w-[60%] truncate text-[10px] sm:text-[11px]" style={{ background: "#fff", transform: "rotate(2deg)" }}>
+            Cat. {p.playerCategory}
+          </span>
+        )}
         {p.state === "sold" && (
           <Burst fill={RED} spikes={12} seed={p.auctionSerialNumber + 40} inner={0.66} shadow={INK} strokeWidth={3} className="absolute -bottom-2 -right-2 h-[52px] w-[74px] sm:h-[60px] sm:w-[86px]" style={{ transform: "rotate(-8deg)" }}>
             <span className="cm-sfx cm-stroke-sm text-[17px] leading-none text-white sm:text-[20px]">Sold!</span>
@@ -213,7 +219,7 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
         <div className="cm-sfx cm-clamp2 text-[21px] leading-[0.95] sm:text-[24px]">
           <span style={{ fontSize: `${Math.max(0.78, k)}em` }}>{p.name}</span>
         </div>
-        <div className="cm-cap truncate text-[12px] uppercase text-[#333] sm:text-[13px]">{p.skill}</div>
+        {p.skill && <div className="cm-cap truncate text-[12px] uppercase text-[#333] sm:text-[13px]">{p.skill}</div>}
       </div>
       {team ? (
         <div className="border-t-[3px] border-[#111] px-2.5 py-1.5 sm:px-3" style={{ background: team, color: textOn(team) }}>
@@ -300,7 +306,12 @@ const Outcome = ({ p, helpers }: { p: SitePlayer; helpers: SiteHelpers }) => {
   );
 };
 
-const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => (
+const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => {
+  const styles = p ? ([["Batting", p.battingStyle], ["Bowling", p.bowlingStyle]] as const).filter(([, v]) => v) : [];
+  // With no styles or form (common on real players), the outcome moves up beside the photo
+  // so the profile has no empty panel slot.
+  const hasDetails = !!p && (styles.length > 0 || !!p.form);
+  return (
   <AnimatePresence>
     {p && (
       <motion.div
@@ -349,51 +360,71 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => (
               <Rays a={RED} b="#f6612e" cx="0%" cy="100%" spin={motionOn} />
               <div className="cm-dots-big cm-fade-br absolute inset-0" />
               <div className="relative">
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="cm-panel-sm cm-cap px-1.5 py-0.5 text-[11px] uppercase" style={{ background: catColour(p.playerCategory), boxShadow: `2px 2px 0 ${INK}` }}>
-                    Cat. {p.playerCategory}
-                  </span>
-                  <span className="cm-panel-sm cm-cap bg-white px-1.5 py-0.5 text-[11px] uppercase" style={{ boxShadow: `2px 2px 0 ${INK}` }}>
-                    {p.skill}
-                  </span>
-                </div>
+                {(p.playerCategory || p.skill) && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {p.playerCategory && (
+                      <span className="cm-panel-sm cm-cap px-1.5 py-0.5 text-[11px] uppercase" style={{ background: catColour(p.playerCategory), boxShadow: `2px 2px 0 ${INK}` }}>
+                        Cat. {p.playerCategory}
+                      </span>
+                    )}
+                    {p.skill && (
+                      <span className="cm-panel-sm cm-cap bg-white px-1.5 py-0.5 text-[11px] uppercase" style={{ boxShadow: `2px 2px 0 ${INK}` }}>
+                        {p.skill}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <h2
-                  className="cm-sfx cm-stroke mt-2 text-white"
+                  className="cm-sfx cm-stroke text-white"
                   style={{ fontSize: `calc(clamp(1.9rem, 5vw, 3.4rem) * ${nameScale(p.name, 9)})`, lineHeight: 0.95, overflowWrap: "anywhere" }}
                 >
                   {p.name}
                 </h2>
-                <div className="cm-cap mt-2 text-[13px] text-white sm:text-[15px]" style={{ textShadow: `1.5px 1.5px 0 ${INK}` }}>
-                  {p.age} yrs · {p.city}
-                </div>
+                {joinParts([p.age ? `${p.age} yrs` : null, p.city]) && (
+                  <div className="cm-cap mt-2 text-[13px] text-white sm:text-[15px]" style={{ textShadow: `1.5px 1.5px 0 ${INK}` }}>
+                    {joinParts([p.age ? `${p.age} yrs` : null, p.city])}
+                  </div>
+                )}
               </div>
             </div>
-            <div className="col-span-2 grid min-w-0 gap-3 sm:col-span-1">
-              <dl className="cm-panel-sm grid grid-cols-2 bg-white text-[13px] sm:text-[14px]">
-                <div className="border-r-[3px] border-[#111] px-3 py-2">
-                  <dt className="cm-cap text-[10px] uppercase tracking-wider text-[#444]">Batting</dt>
-                  <dd className="cm-cap">{p.battingStyle}</dd>
-                </div>
-                <div className="px-3 py-2">
-                  <dt className="cm-cap text-[10px] uppercase tracking-wider text-[#444]">Bowling</dt>
-                  <dd className="cm-cap">{p.bowlingStyle}</dd>
-                </div>
-              </dl>
-              <div className="pb-6">
-                <Speech tail="left" className="text-[15px] sm:text-[17px]">
-                  <span className="cm-cap block text-[10px] uppercase tracking-wider text-[#555]">Recent form</span>
-                  {p.form}!
-                </Speech>
+            {!hasDetails && (
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <Outcome p={p} helpers={helpers} />
               </div>
+            )}
+            {hasDetails && (
+              <div className="col-span-2 grid min-w-0 content-start gap-3 sm:col-span-1">
+                {styles.length > 0 && (
+                  <dl className={`cm-panel-sm grid bg-white text-[13px] sm:text-[14px] ${styles.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {styles.map(([label, v], i) => (
+                      <div key={label} className={`min-w-0 px-3 py-2 ${i === 0 && styles.length > 1 ? "border-r-[3px] border-[#111]" : ""}`}>
+                        <dt className="cm-cap text-[10px] uppercase tracking-wider text-[#444]">{label}</dt>
+                        <dd className="cm-cap">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {p.form && (
+                  <div className="pb-6">
+                    <Speech tail="left" className="text-[15px] sm:text-[17px]">
+                      <span className="cm-cap block text-[10px] uppercase tracking-wider text-[#555]">Recent form</span>
+                      {p.form}!
+                    </Speech>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          {hasDetails && (
+            <div className="mt-4">
+              <Outcome p={p} helpers={helpers} />
             </div>
-          </div>
-          <div className="mt-4">
-            <Outcome p={p} helpers={helpers} />
-          </div>
+          )}
         </motion.div>
       </motion.div>
     )}
   </AnimatePresence>
-);
+  );
+};
 
 export { seedOf };

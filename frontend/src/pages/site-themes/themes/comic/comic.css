@@ -83,8 +83,11 @@
 }
 
 /* Caption box ("MEANWHILE...") */
-.sc-comic .cm-caption {
+/* display sits at zero specificity so Tailwind's hidden / md:hidden still win */
+:where(.sc-comic .cm-caption) {
   display: inline-block;
+}
+.sc-comic .cm-caption {
   background: var(--yellow);
   border: 3px solid var(--ink);
   box-shadow: 3px 3px 0 var(--ink);

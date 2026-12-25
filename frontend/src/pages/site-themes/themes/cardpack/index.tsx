@@ -4,7 +4,7 @@ import type { Player } from "@/types/auction";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import { Emblem, posOf, tierOf, tierVars, type Tier } from "../../../auction-themes/themes/cardpack/Card";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
-import { STATE_LABEL, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import "./cardpack-site.css";
 
 /**
@@ -41,6 +41,10 @@ const hash = (s: string) => {
 const RATING: Record<Tier["id"], number> = { legendary: 89, epic: 83, rare: 77, common: 70 };
 const ratingOf = (p: SitePlayer, t: Tier) => RATING[t.id] + (hash(p.name) % 5);
 const catLabel = (c: string) => (c.length <= 2 ? `Cat ${c}` : c);
+/** Categories with a name: real tournaments can carry a blank one. */
+const namedCats = (t: SiteTournament) => t.playerCategories.filter((c) => c && c.trim());
+/** Only the first cards get an entrance; the rest of a long list just appears. */
+const STAGGER = 24;
 const catTier = (cat: string, base: number) => tierOf({ playerCategory: cat, basePrice: base } as unknown as Player);
 const nameSize = (name: string) => {
   const n = name.length;
@@ -101,7 +105,7 @@ const PageTitle = ({ eyebrow, title, sub, motionOn }: { eyebrow: string; title: 
 );
 
 const Plate = ({ items, cols, style }: { items: { k: string; v: ReactNode }[]; cols?: number; style?: CSSProperties }) => (
-  <dl className="cps-plate" style={{ ...style, ...({ "--cols": cols ?? items.length } as CSSProperties) }}>
+  <dl className={cx("cps-plate", items.length === 5 && "is-five")} style={{ ...style, ...({ "--cols": cols ?? items.length } as CSSProperties) }}>
     {items.map((it) => (
       <div key={it.k}>
         <dt>{it.k}</dt>
@@ -142,7 +146,7 @@ const Progress = ({ label, value, of, motionOn }: { label: string; value: number
 
 const CatChips = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }) => (
   <div className="cps-cats">
-    {t.playerCategories.map((c) => {
+    {namedCats(t).map((c) => {
       const base = t.categoryBasePrices[c] ?? 0;
       return (
         <span key={c} className="cps-cat" style={tierVars(catTier(c, base))}>
@@ -233,6 +237,7 @@ const CardFace = ({ p, helpers }: { p: SitePlayer; helpers: SiteHelpers }) => {
   const tier = tierOf(p);
   const photo = helpers.photoUrl(p);
   const sold = p.state === "sold";
+  const sub = joinParts([p.skill, p.playerCategory && catLabel(p.playerCategory)]);
   return (
     <div className={cx("cps-card", `cps-t-${tier.id}`, p.state === "unsold" && "is-unsold")} style={tierVars(tier)}>
       <div className="cps-card-in">
@@ -256,9 +261,7 @@ const CardFace = ({ p, helpers }: { p: SitePlayer; helpers: SiteHelpers }) => {
             {p.name}
           </div>
           <i className="cps-namerule" aria-hidden />
-          <div className="cps-csub">
-            {p.skill} · {catLabel(p.playerCategory)}
-          </div>
+          {sub && <div className="cps-csub">{sub}</div>}
         </div>
         <div className={cx("cps-band", `is-${p.state}`)} style={sold ? teamVars(helpers.teamColour(p.teamName)) : undefined}>
           {sold ? (
@@ -326,23 +329,32 @@ const tiltHandlers = (on: boolean) =>
       }
     : {};
 
-const PlayerCard = ({ p, helpers, motionOn, i }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; i: number }) => (
-  <motion.div
-    initial={motionOn ? { opacity: 0, y: 26 } : false}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: Math.min(i, 18) * 0.035, duration: 0.4, ease: EASE_OUT }}
-  >
-    <button type="button" className="cps-cardbtn" onClick={() => helpers.openPlayer(p)} {...tiltHandlers(motionOn)}>
-      <div className="cps-tilt">
-        <div className="cps-cardbox">
-          <FlipIn motionOn={motionOn} delay={0.15 + Math.min(i, 18) * 0.045}>
-            <CardFace p={p} helpers={helpers} />
-          </FlipIn>
+const PlayerCard = ({ p, helpers, motionOn, i }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; i: number }) => {
+  // Only the first STAGGER cards deal in and flip; a 300-card registry just appears.
+  const intro = motionOn && i < STAGGER;
+  return (
+    <motion.div
+      className="cps-cell"
+      initial={intro ? { opacity: 0, y: 26 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(i, STAGGER) * 0.035, duration: 0.4, ease: EASE_OUT }}
+    >
+      <button type="button" className="cps-cardbtn" onClick={() => helpers.openPlayer(p)} {...tiltHandlers(motionOn)}>
+        <div className="cps-tilt">
+          <div className="cps-cardbox">
+            {intro ? (
+              <FlipIn motionOn delay={0.15 + i * 0.045}>
+                <CardFace p={p} helpers={helpers} />
+              </FlipIn>
+            ) : (
+              <CardFace p={p} helpers={helpers} />
+            )}
+          </div>
         </div>
-      </div>
-    </button>
-  </motion.div>
-);
+      </button>
+    </motion.div>
+  );
+};
 
 /* ── Player panel ─────────────────────────────────────────────────────── */
 
@@ -354,6 +366,15 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => {
   const close = () => helpers.openPlayer(null);
   const tier = p ? tierOf(p) : null;
   const sold = p?.state === "sold";
+  const meta = p ? joinParts([p.skill, p.age ? `${p.age} yrs` : null, p.city]) : "";
+  // Batting and bowling pair up; form takes a full row. Missing ones are left out.
+  const pair = p
+    ? [
+        { k: "Batting", v: p.battingStyle, wide: false },
+        { k: "Bowling", v: p.bowlingStyle, wide: false },
+      ].filter((f) => f.v)
+    : [];
+  const facts = p?.form ? [...pair, { k: "Form", v: p.form, wide: true }] : pair;
   return (
     <AnimatePresence>
       {p && tier && (
@@ -407,26 +428,20 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => {
                   {tier.label}
                 </span>
                 <span className="cps-chip">No. {p.auctionSerialNumber}</span>
-                <span className="cps-chip">{catLabel(p.playerCategory)}</span>
+                {p.playerCategory && <span className="cps-chip">{catLabel(p.playerCategory)}</span>}
               </div>
               <h2 className="cps-pname">{p.name}</h2>
-              <p className="cps-pmeta">
-                {p.skill} · {p.age} yrs · {p.city}
-              </p>
-              <dl className="cps-pgrid">
-                <div>
-                  <dt>Batting</dt>
-                  <dd>{p.battingStyle}</dd>
-                </div>
-                <div>
-                  <dt>Bowling</dt>
-                  <dd>{p.bowlingStyle}</dd>
-                </div>
-                <div className="is-wide">
-                  <dt>Form</dt>
-                  <dd>{p.form}</dd>
-                </div>
-              </dl>
+              {meta && <p className="cps-pmeta">{meta}</p>}
+              {facts.length > 0 && (
+                <dl className="cps-pgrid">
+                  {facts.map((f, i) => (
+                    <div key={f.k} className={f.wide || (i === facts.length - 1 && i % 2 === 0) ? "is-wide" : undefined}>
+                      <dt>{f.k}</dt>
+                      <dd>{f.v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <div className={cx("cps-outcome", `is-${p.state}`)}>
                 <motion.div
                   className="cps-stamp"
@@ -543,9 +558,13 @@ const FeaturedSet = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Sit
       </div>
       <div className="cps-feature-kicker">Pack opening now</div>
       <h2 className="cps-feature-name">{t.name}</h2>
-      <p className="cps-meta">
-        <b>{t.venue}</b>, {t.city} · Hosted by {t.hostName}
-      </p>
+      {(placeOf(t) || t.hostName) && (
+        <p className="cps-meta">
+          {placeOf(t) && <b>{placeOf(t)}</b>}
+          {placeOf(t) && t.hostName && " · "}
+          {t.hostName && `Hosted by ${t.hostName}`}
+        </p>
+      )}
       <Plate
         items={[
           { k: "Teams", v: t.noOfTeams },
@@ -582,9 +601,7 @@ const SetTile = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: Site
           <span className="cps-set-date">{helpers.formatDate(t.auctionDate)}</span>
         </div>
         <h3 className="cps-set-name">{t.name}</h3>
-        <div className="cps-set-where">
-          {t.city} · {t.hostName}
-        </div>
+        {joinParts([t.city, t.hostName]) && <div className="cps-set-where">{joinParts([t.city, t.hostName])}</div>}
       </div>
       <div className="cps-set-foot">
         <dl className="cps-set-stats">
@@ -695,7 +712,7 @@ const Tournament = (props: PageProps) => {
         >
           <div className="cps-chips">
             <StatusChip status={t.status} />
-            <span className="cps-chip">{t.city}</span>
+            {t.city && <span className="cps-chip">{t.city}</span>}
           </div>
           <h1 className="cps-tname">{t.name}</h1>
           <dl className="cps-facts">
@@ -703,18 +720,24 @@ const Tournament = (props: PageProps) => {
               <dt>Auction date</dt>
               <dd>{helpers.formatDate(t.auctionDate)}</dd>
             </div>
-            <div>
-              <dt>Hosted by</dt>
-              <dd>{t.hostName}</dd>
-            </div>
-            <div>
-              <dt>Venue</dt>
-              <dd>{t.venue}</dd>
-            </div>
-            <div>
-              <dt>City</dt>
-              <dd>{t.city}</dd>
-            </div>
+            {t.hostName && (
+              <div>
+                <dt>Hosted by</dt>
+                <dd>{t.hostName}</dd>
+              </div>
+            )}
+            {t.venue && (
+              <div>
+                <dt>Venue</dt>
+                <dd>{t.venue}</dd>
+              </div>
+            )}
+            {t.city && (
+              <div>
+                <dt>City</dt>
+                <dd>{t.city}</dd>
+              </div>
+            )}
           </dl>
           <Plate
             cols={5}
@@ -741,7 +764,7 @@ const Tournament = (props: PageProps) => {
       <section className="cps-sec" aria-label="Categories and base prices">
         <SectionHead title="Rarity table" note="Category · base price" />
         <div className="cps-rarity-grid">
-          {t.playerCategories.map((c, i) => {
+          {namedCats(t).map((c, i) => {
             const base = t.categoryBasePrices[c] ?? 0;
             const tier = catTier(c, base);
             const n = data.players.filter((p) => p.playerCategory === c).length;
@@ -847,7 +870,7 @@ const Players = (props: PageProps) => {
           <button type="button" className={cx("cps-gemchip", f.category === "all" && "is-on")} aria-pressed={f.category === "all"} onClick={() => f.setCategory("all")}>
             All
           </button>
-          {t.playerCategories.map((c) => {
+          {namedCats(t).map((c) => {
             const tier = catTier(c, t.categoryBasePrices[c] ?? 0);
             return (
               <button
@@ -878,7 +901,7 @@ const Players = (props: PageProps) => {
           <p className="cps-count" aria-live="polite">
             Showing <b>{f.filtered.length}</b> of {data.players.length} cards
           </p>
-          <div className="cps-grid">
+          <div className={cx("cps-grid", f.filtered.length > 48 && "is-long")}>
             {f.filtered.map((p, i) => (
               <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} i={i} />
             ))}
@@ -924,7 +947,7 @@ const Binder = ({ team, helpers, motionOn, i }: { team: SiteTeam; helpers: SiteH
               {team.name}
             </span>
             <span className="cps-binder-owner" style={{ display: "block" }}>
-              Owner · {team.owner.name}
+              {team.owner.name ? `Owner · ${team.owner.name}` : "Owner TBA"}
             </span>
           </span>
         </span>
@@ -1050,16 +1073,20 @@ const Team = (props: PageProps) => {
           <dl className="cps-owner">
             <div>
               <dt>Owner</dt>
-              <dd>{t.owner.name}</dd>
+              <dd>{t.owner.name || "TBA"}</dd>
             </div>
-            <div>
-              <dt>Mobile</dt>
-              <dd>{t.owner.mobile}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{t.owner.email}</dd>
-            </div>
+            {t.owner.mobile && (
+              <div>
+                <dt>Mobile</dt>
+                <dd>{t.owner.mobile}</dd>
+              </div>
+            )}
+            {t.owner.email && (
+              <div>
+                <dt>Email</dt>
+                <dd>{t.owner.email}</dd>
+              </div>
+            )}
           </dl>
         </div>
       </motion.section>

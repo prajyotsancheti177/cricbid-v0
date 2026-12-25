@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { RollingNumber, rgb } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SiteTeam, SiteThemeModule, SiteTournament } from "../../contract";
-import { STATE_LABEL, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { STATE_LABEL, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import {
   BackButton,
   Chevrons,
@@ -25,7 +25,11 @@ import {
   StatusTag,
   Tag,
   TeamBadge,
+  categoriesOf,
+  dateKey,
   dateParts,
+  MetaLine,
+  nameScale,
   fadeUp,
   featuredOf,
   inkOn,
@@ -44,8 +48,9 @@ import {
 /* ── Tournaments ──────────────────────────────────────────────────────── */
 
 const FeaturedHero = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean }) => {
-  const { d, m, y } = dateParts(helpers, t.auctionDate);
+  const { d, m, y, tba } = dateParts(helpers, t.auctionDate);
   const live = t.status === "live";
+  const cats = categoriesOf(t);
   return (
     <motion.section initial="hidden" animate="show" className="relative mt-8 overflow-hidden" aria-label={`Featured: ${t.name}`}>
       <motion.div variants={wipe(0.05)} className="absolute inset-0">
@@ -67,13 +72,13 @@ const FeaturedHero = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Si
             <Tag tone="navy">{live ? "Auction on air" : "Coming up next"}</Tag>
           </motion.div>
           <div className="mt-4 overflow-hidden pb-1">
-            <motion.h2 variants={rise(0.3)} className="pts-display text-[44px] sm:text-[72px] xl:text-[96px]" style={{ overflowWrap: "anywhere", textShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+            <motion.h2 variants={rise(0.3)} className={`pts-display ${nameScale(t.name, ["text-[44px] sm:text-[72px] xl:text-[96px]", "text-[38px] sm:text-[60px] xl:text-[76px]", "text-[32px] sm:text-[48px] xl:text-[60px]"])}`} style={{ overflowWrap: "anywhere", textShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
               {t.name}
             </motion.h2>
           </div>
-          <motion.p variants={fadeUp(0.4)} className="mt-3 text-[18px] font-semibold sm:text-[20px]" style={{ color: DIM }}>
-            {t.venue}, {t.city} <span style={{ color: GOLD }}>·</span> Hosted by {t.hostName}
-          </motion.p>
+          <motion.div variants={fadeUp(0.4)}>
+            <MetaLine parts={[placeOf(t), t.hostName && `Hosted by ${t.hostName}`]} className="mt-3 text-[18px] font-semibold sm:text-[20px]" style={{ color: DIM }} />
+          </motion.div>
           <motion.div variants={fadeUp(0.5)} className="mt-6">
             <StatRibbon
               size="lg"
@@ -85,10 +90,12 @@ const FeaturedHero = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Si
               ]}
             />
           </motion.div>
-          <motion.div variants={fadeUp(0.6)} className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="pts-label mr-1 text-[12px]" style={{ color: GOLD_DIM }}>Categories</span>
-            {t.playerCategories.map((c) => <Tag key={c} tone={c === "Icon" ? "gold" : "navy"}>{c}</Tag>)}
-          </motion.div>
+          {cats.length > 0 && (
+            <motion.div variants={fadeUp(0.6)} className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="pts-label mr-1 text-[12px]" style={{ color: GOLD_DIM }}>Categories</span>
+              {cats.map((c) => <Tag key={c} tone={c === "Icon" ? "gold" : "navy"}>{c}</Tag>)}
+            </motion.div>
+          )}
           <motion.div variants={fadeUp(0.7)} className="mt-7 flex flex-wrap gap-3">
             <SlabButton gold motionOn={motionOn} onClick={() => helpers.go.tournament(t._id)} label={`Open ${t.name}`}>
               {live ? "Enter the auction" : "Open tournament"}
@@ -100,10 +107,10 @@ const FeaturedHero = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Si
         <motion.div variants={fadeUp(0.45)} className="grid grid-cols-2 gap-3 self-end lg:grid-cols-1">
           <div className="relative overflow-hidden px-5 py-4" style={{ color: NAVY }}>
             <span className="pts-gold-metal pts-cr-m absolute inset-0" />
-            <div className="pts-label relative text-[12px]">Auction</div>
+            <div className="pts-label relative text-[12px]">{tba ? "Auction date" : "Auction"}</div>
             <div className="relative flex items-baseline gap-2">
               <span className="pts-display pts-num text-[56px] leading-none sm:text-[72px]">{d}</span>
-              <span className="pts-display text-[22px] leading-none sm:text-[26px]">{m}<br />{y}</span>
+              {!tba && <span className="pts-display text-[22px] leading-none sm:text-[26px]">{m}<br />{y}</span>}
             </div>
           </div>
           <div className="relative overflow-hidden px-5 py-4">
@@ -122,8 +129,9 @@ const FeaturedHero = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Si
 };
 
 const FixtureRow = ({ t, helpers, i, motionOn }: { t: SiteTournament; helpers: SiteHelpers; i: number; motionOn: boolean }) => {
-  const { d, m, y } = dateParts(helpers, t.auctionDate);
+  const { d, m, y, tba } = dateParts(helpers, t.auctionDate);
   const done = t.status === "completed";
+  const cats = categoriesOf(t);
   const cells = [
     { label: "Teams", value: String(t.noOfTeams) },
     { label: "Purse", value: helpers.formatPts(t.totalBudget) },
@@ -132,7 +140,7 @@ const FixtureRow = ({ t, helpers, i, motionOn }: { t: SiteTournament; helpers: S
     { label: "Sold", value: String(t.soldCount) },
   ];
   return (
-    <motion.li initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, delay: 0.15 + i * 0.07, ease: EASE }}>
+    <motion.li initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, delay: 0.15 + Math.min(i, 8) * 0.07, ease: EASE }}>
       <button type="button" onClick={() => helpers.go.tournament(t._id)} className="pts-hover-x group relative block w-full overflow-hidden text-left" aria-label={`${t.name}, ${t.status}, auction ${helpers.formatDate(t.auctionDate)}`}>
         <span className="pts-navy-slab pts-cr-l absolute inset-0" />
         <span className={`${done ? "bg-white/15" : "pts-edge"} absolute inset-x-0 top-0 h-[2px]`} />
@@ -142,18 +150,18 @@ const FixtureRow = ({ t, helpers, i, motionOn }: { t: SiteTournament; helpers: S
           <div className="relative flex flex-col items-center justify-center py-4" style={{ color: done ? "#fff" : NAVY }}>
             <span className={`${done ? "pts-slate-slab" : "pts-gold-metal"} pts-cr-s absolute inset-0`} />
             <span className="pts-display pts-num relative text-[40px] leading-none md:text-[48px]">{d}</span>
-            <span className="pts-label relative mt-1 text-[12px]">{m} {y}</span>
+            <span className="pts-label relative mt-1 text-[12px]">{tba ? "Date" : `${m} ${y}`}</span>
           </div>
           {/* identity */}
           <div className="min-w-0 py-4 pl-5 pr-6">
             <div className="flex flex-wrap items-center gap-2">
               <StatusTag status={t.status} motionOn={motionOn} />
-              <span className="pts-label text-[12px]" style={{ color: DIM }}>{t.city}</span>
+              {t.city && <span className="pts-label text-[12px]" style={{ color: DIM }}>{t.city}</span>}
             </div>
             <div className="pts-display mt-2 break-words text-[26px] leading-[1.02] md:text-[32px]">{t.name}</div>
-            <div className="mt-1 truncate text-[16px] font-semibold" style={{ color: DIM }}>{t.venue} · by {t.hostName}</div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {t.playerCategories.map((c) => (
+            <MetaLine parts={[t.venue, t.hostName && `by ${t.hostName}`]} className="mt-1 truncate text-[16px] font-semibold" style={{ color: DIM }} />
+            <div className="mt-2.5 flex flex-wrap gap-1.5 empty:hidden">
+              {cats.map((c) => (
                 <span key={c} className="pts-label inline-flex h-6 items-center border px-2 text-[11px]" style={{ borderColor: "rgba(245,179,1,0.4)", color: GOLD_HI, letterSpacing: "0.1em" }}>
                   {c} · {helpers.formatPts(t.categoryBasePrices[c] ?? 0)}
                 </span>
@@ -183,8 +191,8 @@ const Tournaments = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
   const featured = featuredOf(data.tournaments);
   const rest = data.tournaments.filter((t) => t._id !== featured._id);
-  const upcoming = rest.filter((t) => t.status !== "completed").sort((a, b) => a.auctionDate.localeCompare(b.auctionDate));
-  const done = rest.filter((t) => t.status === "completed").sort((a, b) => b.auctionDate.localeCompare(a.auctionDate));
+  const upcoming = rest.filter((t) => t.status !== "completed").sort((a, b) => dateKey(a.auctionDate).localeCompare(dateKey(b.auctionDate)));
+  const done = rest.filter((t) => t.status === "completed").sort((a, b) => dateKey(b.auctionDate).localeCompare(dateKey(a.auctionDate)));
   const counts = {
     live: data.tournaments.filter((t) => t.status === "live").length,
     upcoming: data.tournaments.filter((t) => t.status === "upcoming").length,
@@ -230,7 +238,7 @@ const Tournaments = (props: PageProps) => {
 const TeamStrip = ({ team, helpers, i }: { team: SiteTeam; helpers: SiteHelpers; i: number }) => {
   const c = helpers.teamColour(team);
   return (
-    <motion.li initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2 + i * 0.05, ease: EASE }}>
+    <motion.li initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2 + Math.min(i, 12) * 0.05, ease: EASE }}>
       <button type="button" onClick={() => helpers.go.team(team._id)} className="pts-hover-x relative flex min-h-[64px] w-full items-center gap-3 overflow-hidden py-2 pl-4 pr-8 text-left" aria-label={`${team.name}, ${pts(helpers, team.remainingBudget)} left`}>
         <span className="pts-cr-m absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(16,38,96,0.92) 0%, rgba(10,26,70,0.82) 100%)" }} />
         <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: c }} />
@@ -251,7 +259,7 @@ const TeamStrip = ({ team, helpers, i }: { team: SiteTeam; helpers: SiteHelpers;
 const Tournament = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
   const t = data.tournament;
-  const { d, m, y } = dateParts(helpers, t.auctionDate);
+  const cats = categoriesOf(t);
   const topBuys = data.players.filter((p) => p.state === "sold").sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0)).slice(0, 5);
   const teams = [...data.teams].sort((a, b) => b.totalSpent - a.totalSpent);
   const soldShare = t.playerCount ? t.soldCount / t.playerCount : 0;
@@ -263,17 +271,21 @@ const Tournament = (props: PageProps) => {
         <motion.div variants={fadeUp(0.05)} className="flex flex-wrap items-center gap-2">
           <Chevrons n={3} size={18} run={motionOn && t.status === "live"} />
           <StatusTag status={t.status} motionOn={motionOn} />
-          <Tag tone="navy">Auction {d} {m} {y}</Tag>
+          <Tag tone="navy">{t.auctionDate ? `Auction ${helpers.formatDate(t.auctionDate)}` : "Auction date TBA"}</Tag>
         </motion.div>
         <div className="mt-3 overflow-hidden pb-1">
-          <motion.h1 variants={rise(0.1)} className="pts-display text-[48px] sm:text-[80px] xl:text-[110px]" style={{ overflowWrap: "anywhere", textShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
+          <motion.h1 variants={rise(0.1)} className={`pts-display ${nameScale(t.name, ["text-[48px] sm:text-[80px] xl:text-[110px]", "text-[40px] sm:text-[64px] xl:text-[84px]", "text-[34px] sm:text-[52px] xl:text-[66px]"])}`} style={{ overflowWrap: "anywhere", textShadow: "0 8px 30px rgba(0,0,0,0.5)" }}>
             {t.name}
           </motion.h1>
         </div>
         <motion.div variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 0.7, delay: 0.3, ease: EASE } } }} className="pts-edge-solid mt-2 h-[5px] w-2/3 max-w-[560px] origin-left" />
-        <motion.p variants={fadeUp(0.3)} className="mt-4 text-[18px] font-semibold sm:text-[21px]" style={{ color: DIM }}>
-          {t.venue}, {t.city} <span style={{ color: GOLD }}>·</span> Hosted by <span className="text-white">{t.hostName}</span>
-        </motion.p>
+        <motion.div variants={fadeUp(0.3)}>
+          <MetaLine
+            parts={[placeOf(t), t.hostName && <>Hosted by <span className="text-white">{t.hostName}</span></>]}
+            className="mt-4 text-[18px] font-semibold sm:text-[21px]"
+            style={{ color: DIM }}
+          />
+        </motion.div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <motion.div variants={fadeUp(0.4)} className="min-w-0">
@@ -316,10 +328,11 @@ const Tournament = (props: PageProps) => {
       </motion.section>
 
       {/* rate card */}
+      {cats.length > 0 && (
       <section className="mt-14">
         <SectionHead title="Rate card" note="Base price by category" />
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {t.playerCategories.map((c, i) => {
+        <ul className={`grid gap-3 ${cats.length === 1 ? "grid-cols-1 sm:max-w-sm" : "grid-cols-2"} ${cats.length === 3 ? "md:grid-cols-3" : cats.length >= 4 ? "md:grid-cols-4" : ""}`}>
+          {cats.map((c, i) => {
             const icon = c === "Icon";
             const n = data.players.filter((p) => p.playerCategory === c).length;
             return (
@@ -339,11 +352,13 @@ const Tournament = (props: PageProps) => {
           })}
         </ul>
       </section>
+      )}
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* top buys ladder */}
         <section className="min-w-0">
-          <SectionHead title="Top buys" note="Biggest bids so far" />
+          <SectionHead title="Top buys" note={topBuys.length ? "Biggest bids so far" : undefined} />
+          {topBuys.length === 0 && <EmptyBoard title="No sales yet" line="The first player sold will lead this board." />}
           <ol className="flex flex-col gap-2">
             {topBuys.map((p, i) => {
               const c = helpers.teamColour(p.teamName);
@@ -361,7 +376,7 @@ const Tournament = (props: PageProps) => {
                       </span>
                     </span>
                     <span className="relative flex min-w-0 flex-1 flex-col">
-                      <span className="pts-display truncate text-[22px] leading-[1.05] sm:text-[26px]">{p.name}</span>
+                      <span className="pts-display line-clamp-2 break-words text-[19px] leading-[1.02] sm:line-clamp-1 sm:text-[26px]">{p.name}</span>
                       <span className="pts-label mt-1 flex min-w-0 items-center gap-2 text-[11px]" style={{ letterSpacing: "0.1em" }}>
                         <span className="block h-3 w-2.5 shrink-0" style={{ background: c, transform: "skewX(-18deg)" }} />
                         <span className="truncate" style={{ color: onNavy(c) }}>{p.teamName}</span>
@@ -429,7 +444,7 @@ const Players = (props: PageProps) => {
               style={{ letterSpacing: "0.1em" }}
             >
               <option value="all">All categories</option>
-              {data.tournament.playerCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+              {categoriesOf(data.tournament).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
             <svg viewBox="0 0 20 32" className="pointer-events-none absolute right-7 h-3.5 w-2.5 rotate-90" aria-hidden>
               <path d="M0 0 H9 L20 16 L9 32 H0 L11 16 Z" fill={GOLD} />
@@ -467,8 +482,8 @@ const TeamCard = ({ team, helpers, i }: { team: SiteTeam; helpers: SiteHelpers; 
   const c = helpers.teamColour(team);
   const tb = team.topBuy;
   return (
-    <motion.li initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 + i * 0.05, ease: EASE }} className="min-w-0">
-      <button type="button" onClick={() => helpers.go.team(team._id)} className="pts-hover group relative block h-full w-full overflow-hidden text-left" aria-label={`${team.name}, owner ${team.owner.name}, ${pts(helpers, team.remainingBudget)} left`} style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.4))" }}>
+    <motion.li initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 + Math.min(i, 12) * 0.05, ease: EASE }} className="min-w-0">
+      <button type="button" onClick={() => helpers.go.team(team._id)} className="pts-hover group relative flex h-full w-full flex-col overflow-hidden text-left" aria-label={`${team.name}, owner ${team.owner.name || "TBA"}, ${pts(helpers, team.remainingBudget)} left`} style={{ filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.4))" }}>
         <span className="pts-navy-slab pts-card-clip absolute inset-0" />
         <span className="pts-sweep pts-sweep-hover" />
         {/* team-colour header slab */}
@@ -477,16 +492,16 @@ const TeamCard = ({ team, helpers, i }: { team: SiteTeam; helpers: SiteHelpers; 
           <span className="pts-display pointer-events-none absolute -bottom-5 right-2 text-[110px] leading-none opacity-[0.16]" aria-hidden>{team.short}</span>
           <TeamBadge team={team} helpers={helpers} size={46} />
           <span className="relative min-w-0">
-            <span className="pts-display block truncate text-[25px] leading-[1.02]">{team.name}</span>
-            <span className="pts-label block truncate text-[11px] opacity-85">Owner · {team.owner.name}</span>
+            <span className="pts-display line-clamp-2 block break-words text-[25px] leading-[1.02]">{team.name}</span>
+            <span className="pts-label block truncate text-[11px] opacity-85">{team.owner.name ? `Owner · ${team.owner.name}` : "Owner TBA"}</span>
           </span>
         </div>
         <span className="pts-edge-solid relative block h-[3px]" />
         <div className="relative px-4 pb-6 pt-4">
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <div className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>Purse left</div>
-              <div className="pts-display pts-num text-[36px] leading-none" style={{ color: GOLD_HI }}>{helpers.formatPts(team.remainingBudget)}</div>
+              <div className="pts-label text-[11px]" style={{ color: team.remainingBudget < 0 ? "#ff8a8a" : GOLD_DIM }}>{team.remainingBudget < 0 ? "Over purse" : "Purse left"}</div>
+              <div className="pts-display pts-num text-[36px] leading-none" style={{ color: team.remainingBudget < 0 ? "#ff8a8a" : GOLD_HI }}>{helpers.formatPts(team.remainingBudget)}</div>
             </div>
             <div className="text-right">
               <div className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>Spent</div>
@@ -557,6 +572,11 @@ const Team = (props: PageProps) => {
   const t = data.team;
   const c = helpers.teamColour(t);
   const open = Math.max(0, t.maxPlayersPerTeam - t.players.length);
+  const ownerRows = [
+    ["Owner", t.owner.name || "TBA"],
+    ["Mobile", t.owner.mobile],
+    ["Email", t.owner.email],
+  ].filter((row) => Boolean(row[1]));
   return (
     <Shell active="teams" props={props}>
       <BackButton onClick={helpers.go.teams}>All teams</BackButton>
@@ -583,16 +603,12 @@ const Team = (props: PageProps) => {
         </div>
       </motion.section>
 
-      {/* owner card */}
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4, ease: EASE }} className="relative mt-3 overflow-hidden py-4 pl-5 pr-10">
+      {/* owner card: as wide as what it has to say */}
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4, ease: EASE }} className={`relative mt-3 overflow-hidden py-4 pl-5 pr-12 ${ownerRows.length === 1 ? "w-fit max-w-full" : ""}`}>
         <span className="pts-navy-slab pts-cr-m absolute inset-0" />
         <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: GOLD }} />
-        <dl className="relative grid gap-x-8 gap-y-3 sm:grid-cols-3">
-          {[
-            ["Owner", t.owner.name],
-            ["Mobile", t.owner.mobile],
-            ["Email", t.owner.email],
-          ].map(([k, v]) => (
+        <dl className={`relative grid gap-x-8 gap-y-3 ${ownerRows.length === 3 ? "sm:grid-cols-3" : ownerRows.length === 2 ? "sm:grid-cols-2" : ""}`}>
+          {ownerRows.map(([k, v]) => (
             <div key={k} className="min-w-0">
               <dt className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>{k}</dt>
               <dd className="truncate text-[18px] font-bold tracking-wide">{v}</dd>

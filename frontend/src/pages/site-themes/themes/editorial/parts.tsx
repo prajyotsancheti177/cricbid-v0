@@ -19,7 +19,7 @@ import {
   textEm,
 } from "../../../auction-themes/themes/editorial/parts";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam } from "../../contract";
-import { STATE_LABEL } from "../../kit";
+import { STATE_LABEL, joinParts } from "../../kit";
 import "../../../auction-themes/themes/editorial/editorial.css";
 import "./editorial-site.css";
 
@@ -35,10 +35,14 @@ export type Nav = "tournaments" | "players" | "teams";
 
 /* ── Fitted display type ──────────────────────────────────────────────── */
 
-/** Greedy line breaks: no line wider than the longest word (or `minEm`). */
-const breakLines = (text: string, minEm: number) => {
+/**
+ * Greedy line breaks: no line wider than the longest word (or `minEm`), and
+ * wide enough that a very long name still sets in about `maxLines` lines.
+ */
+const breakLines = (text: string, minEm: number, maxLines: number) => {
   const words = (text || "").toUpperCase().split(/\s+/).filter(Boolean);
-  const limit = Math.max(minEm, ...words.map(textEm));
+  const total = textEm(words.join(" "));
+  const limit = Math.max(minEm, total / Math.max(1, maxLines), ...words.map(textEm));
   const lines: string[] = [];
   for (const w of words) {
     const cur = lines[lines.length - 1];
@@ -64,6 +68,7 @@ export const FitLines = ({
   className,
   style,
   lineHeight = 0.84,
+  maxLines = 3,
 }: {
   text: string;
   as?: "h1" | "h2" | "h3" | "div";
@@ -75,8 +80,9 @@ export const FitLines = ({
   className?: string;
   style?: CSSProperties;
   lineHeight?: number;
+  maxLines?: number;
 }) => {
-  const lines = breakLines(text, minEm);
+  const lines = breakLines(text, minEm, maxLines);
   const em = Math.max(...lines.map(textEm));
   const size = `min(${(97 / em).toFixed(2)}cqw, ${max}px)`;
   let count = 0;
@@ -172,7 +178,7 @@ const Masthead = ({ helpers, active }: { helpers: SiteHelpers; active: Nav }) =>
       className="st-navlink ed-mono flex min-h-[44px] items-center justify-center gap-[0.55em] px-1 text-[11px] sm:justify-start sm:text-[12px]"
       style={{ fontWeight: active === it.k ? 600 : 500 }}
     >
-      <span style={{ color: active === it.k ? ACCENT : "var(--st-mute)" }}>{it.n}</span>
+      <span className="hidden sm:inline" style={{ color: active === it.k ? ACCENT : "var(--st-mute)" }}>{it.n}</span>
       <span>{it.label}</span>
       <span className="st-u" />
     </button>
@@ -249,6 +255,9 @@ export const SectionHead = ({ n, label, note, delay = 0.2, className }: { n: str
 );
 
 /** Rises in, staggered by index (capped so long lists don't lag). */
+/** Only the first screenful staggers in; past this index items are simply there. */
+export const STAGGER_MAX = 24;
+
 export const itemV: Variants = {
   hidden: { opacity: 0, y: 28 },
   show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE, delay: 0.25 + Math.min(i, 14) * 0.045 } }),
@@ -260,7 +269,7 @@ export const PlayerCard = ({ p, helpers, index }: { p: SitePlayer; helpers: Site
   const { first, last } = splitName(p.name);
   const sold = p.state === "sold";
   return (
-    <motion.li variants={itemV} custom={index} className="min-w-0">
+    <motion.li variants={index < STAGGER_MAX ? itemV : undefined} custom={index} className="st-card min-w-0">
       <button type="button" onClick={() => helpers.openPlayer(p)} className="st-hover relative block w-full pb-3 text-left" aria-label={`${p.name}: open player details`}>
         <div className="relative aspect-[4/5] w-full overflow-hidden">
           <div className="st-zoom absolute inset-0">
@@ -282,9 +291,9 @@ export const PlayerCard = ({ p, helpers, index }: { p: SitePlayer; helpers: Site
           )}
         </div>
         <div className="ed-mono st-mute mt-2.5 truncate text-[10px]">
-          {p.playerCategory} · {p.skill}
+          {joinParts([p.playerCategory, p.skill]) || "\u00a0"}
         </div>
-        <div className="ed-sub mt-1.5 truncate text-[15px] lg:text-[17px]">{first || "\u00a0"}</div>
+        <div className="ed-sub mt-1.5 truncate text-[15px] lg:text-[17px]">{first ? `${first} ` : "\u00a0"}</div>
         <div className="relative max-w-full">
           <div className="ed-display truncate text-[28px] sm:text-[32px] xl:text-[34px]" style={{ lineHeight: 0.92, color: p.state === "unsold" ? "rgba(13,13,13,.5)" : INK }}>
             {last}
@@ -536,18 +545,30 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps)
                   </div>
                 </div>
                 <div className="flex min-w-0 flex-col">
-                  <Rise delay={0.3} block className="text-[10px] sm:text-[11px]">
-                    <Caption n="01" label="Category" />
-                  </Rise>
-                  <div className="ed-display mt-1 truncate text-[48px] sm:text-[72px]" style={{ lineHeight: 0.84 }}>
-                    <Rise delay={0.35}>{p.playerCategory}</Rise>
-                  </div>
+                  {p.playerCategory ? (
+                    <>
+                      <Rise delay={0.3} block className="text-[10px] sm:text-[11px]">
+                        <Caption n="01" label="Category" />
+                      </Rise>
+                      <div className="ed-display mt-1 truncate text-[48px] sm:text-[72px]" style={{ lineHeight: 0.84 }}>
+                        <Rise delay={0.35}>{p.playerCategory}</Rise>
+                      </div>
+                    </>
+                  ) : (
+                    <Rise delay={0.3} block className="text-[10px] sm:text-[11px]">
+                      <Caption n="01" label="Player" />
+                    </Rise>
+                  )}
                   <dl className="mt-auto border-t-[3px] pt-1 text-[13px] sm:text-[14px]" style={{ borderColor: INK }}>
                     {[
                       ["Role", p.skill],
-                      ["Age", `${p.age} yrs`],
+                      ["Age", p.age ? `${p.age} yrs` : ""],
                       ["City", p.city],
-                    ].map(([k, v]) => (
+                      ["Base", `${helpers.formatPts(p.basePrice)} Pts`],
+                      ["Status", STATE_LABEL[p.state]],
+                    ]
+                      .filter((row) => Boolean(row[1]))
+                      .map(([k, v]) => (
                       <div key={k} className="flex items-baseline justify-between gap-3 border-b py-[6px]" style={{ borderColor: "var(--ed-hair)" }}>
                         <dt className="ed-mono st-mute text-[9px] sm:text-[10px]">{k}</dt>
                         <dd className="ed-num truncate font-semibold">{v}</dd>
@@ -557,7 +578,7 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps)
                 </div>
               </div>
               <div className="ed-mono st-mute mt-2 truncate text-[10px]">
-                Fig. {pad2(p.auctionSerialNumber)} — {p.name}, {p.skill}
+                Fig. {pad2(p.auctionSerialNumber)} — {joinParts([p.name, p.skill], ", ")}
               </div>
 
               <div className="mt-6">
@@ -579,9 +600,10 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps)
                     ["Batting", p.battingStyle],
                     ["Bowling", p.bowlingStyle],
                     ["Form", p.form],
-                    ["Category", `${p.playerCategory} · base ${helpers.formatPts(p.basePrice)} Pts`],
                     ["Serial", `No. ${p.auctionSerialNumber}`],
-                  ].map(([k, v]) => (
+                  ]
+                    .filter((row) => Boolean(row[1]))
+                    .map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3 border-b py-2.5" style={{ borderColor: "var(--ed-hair)" }}>
                       <dt className="ed-mono st-mute text-[10px]">{k}</dt>
                       <dd className="ed-num min-w-0 break-words font-semibold">{v}</dd>

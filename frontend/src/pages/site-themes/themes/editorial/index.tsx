@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
-import { STATE_LABEL, purseUsed, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
 import {
   ACCENT,
   BackLink,
@@ -47,6 +48,15 @@ const StatusMark = ({ status, onAccent }: { status: TournamentStatus; onAccent?:
 
 const ptsRange = (t: SiteTournament) => `${t.minPlayersPerTeam}–${t.maxPlayersPerTeam}`;
 
+/** Categories with a name (real data can carry an empty one). */
+const catsOf = (t: SiteTournament) => t.playerCategories.filter((c) => Boolean(c && c.trim()));
+
+/** Auction time for sorting; a missing or bad date sorts last. */
+const when = (t: SiteTournament) => {
+  const v = t.auctionDate ? new Date(t.auctionDate).getTime() : NaN;
+  return Number.isNaN(v) ? Number.POSITIVE_INFINITY : v;
+};
+
 /* ════════════════════════════════════════════════════════════════════════
    TOURNAMENTS — the index
    ════════════════════════════════════════════════════════════════════════ */
@@ -71,10 +81,8 @@ const LiveFeature = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }
           </span>
           <span className="block min-w-0 lg:col-span-8">
             <FitLines text={t.name} as="h2" max={190} delay={0.7} stagger={0.02} accentDigits={false} />
-            <span className="ed-sub mt-4 block text-[18px] lg:text-[26px]">
-              {t.venue}, {t.city}
-            </span>
-            <span className="ed-mono mt-2 block text-[11px]">Hosted by {t.hostName}</span>
+            {placeOf(t) && <span className="ed-sub mt-4 block text-[18px] lg:text-[26px]">{placeOf(t)}</span>}
+            {t.hostName && <span className="ed-mono mt-2 block text-[11px]">Hosted by {t.hostName}</span>}
           </span>
           <span className="block min-w-0 lg:col-span-4">
             <span className="block border-t-[3px] text-[14px] lg:text-[15px]" style={{ borderColor: INK }}>
@@ -82,9 +90,11 @@ const LiveFeature = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }
                 ["Teams", String(t.noOfTeams)],
                 ["Budget / team", `${helpers.formatPts(t.totalBudget)} Pts`],
                 ["Players / team", ptsRange(t)],
-                ["Categories", t.playerCategories.join(" · ")],
+                ["Categories", catsOf(t).join(" · ")],
                 ["Spent so far", `${helpers.formatPts(t.totalSpent)} Pts`],
-              ].map(([k, v]) => (
+              ]
+                .filter((row) => Boolean(row[1]))
+                .map(([k, v]) => (
                 <span key={k} className="flex items-baseline justify-between gap-3 border-b py-2" style={{ borderColor: "rgba(13,13,13,.25)" }}>
                   <span className="ed-mono text-[10px]">{k}</span>
                   <span className="ed-num truncate font-bold">{v}</span>
@@ -118,7 +128,7 @@ const TournamentRow = ({ t, i, helpers }: { t: SiteTournament; i: number; helper
   const share = t.playerCount ? t.soldCount / t.playerCount : 0;
   const live = t.status === "live";
   return (
-    <motion.li variants={itemV} custom={i} className="border-b" style={{ borderColor: "var(--ed-hair)" }}>
+    <motion.li variants={i < 16 ? itemV : undefined} custom={i} className="border-b" style={{ borderColor: "var(--ed-hair)" }}>
       <button type="button" onClick={() => helpers.go.tournament(t._id)} className="st-hover relative grid w-full grid-cols-12 gap-x-3 gap-y-3 py-5 text-left lg:gap-x-6 lg:py-7">
         <span className="ed-mono ed-num col-span-12 flex items-center gap-3 text-[11px] lg:col-span-1 lg:flex-col lg:items-start lg:gap-2 lg:text-[12px]">
           <span style={{ color: live ? ACCENT : "var(--st-mute)" }}>{pad2(i + 1)}</span>
@@ -131,9 +141,9 @@ const TournamentRow = ({ t, i, helpers }: { t: SiteTournament; i: number; helper
           <span className="st-shift block text-[30px] font-black sm:text-[38px] lg:text-[44px]" style={{ fontStretch: "76%", letterSpacing: "-0.025em", lineHeight: 0.92, textTransform: "uppercase" }}>
             {t.name}
           </span>
-          <span className="ed-mono st-mute mt-2 block truncate text-[10px] lg:text-[11px]">
-            {t.city} — {t.hostName}
-          </span>
+          {joinParts([t.city, t.hostName], " — ") && (
+            <span className="ed-mono st-mute mt-2 block truncate text-[10px] lg:text-[11px]">{joinParts([t.city, t.hostName], " — ")}</span>
+          )}
         </span>
         <span className="col-span-2 hidden flex-col gap-1.5 lg:flex">
           <span className="ed-mono flex items-center gap-2 text-[11px]">
@@ -143,7 +153,7 @@ const TournamentRow = ({ t, i, helpers }: { t: SiteTournament; i: number; helper
           <span className="ed-num text-[18px] font-bold" style={{ fontStretch: "85%" }}>
             {helpers.formatDate(t.auctionDate)}
           </span>
-          <span className="ed-mono st-mute text-[10px]">{t.venue}</span>
+          {t.venue && <span className="ed-mono st-mute text-[10px]">{t.venue}</span>}
         </span>
         <span className="col-span-12 min-w-0 sm:col-span-8 lg:col-span-3">
           <span className="grid grid-cols-3 gap-3">
@@ -160,13 +170,15 @@ const TournamentRow = ({ t, i, helpers }: { t: SiteTournament; i: number; helper
               </span>
             ))}
           </span>
+          {catsOf(t).length > 0 && (
           <span className="mt-2.5 flex flex-wrap gap-1">
-            {t.playerCategories.map((c) => (
+            {catsOf(t).map((c) => (
               <span key={c} className="ed-mono px-1.5 py-0.5 text-[10px]" style={{ boxShadow: `inset 0 0 0 1.5px ${INK}` }}>
                 {c} {helpers.formatPts(t.categoryBasePrices[c] ?? 0)}
               </span>
             ))}
           </span>
+          )}
         </span>
         <span className="col-span-12 flex items-end justify-between gap-3 sm:col-span-4 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-start">
           <span className="block min-w-0 flex-1 lg:flex-none">
@@ -193,8 +205,12 @@ const Tournaments = (props: PageProps) => {
   const list = [...data.tournaments].sort((a, b) => {
     const s = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
     if (s) return s;
-    const d = new Date(a.auctionDate).getTime() - new Date(b.auctionDate).getTime();
-    return a.status === "completed" ? -d : d;
+    const ta = when(a);
+    const tb = when(b);
+    if (ta === tb) return 0;
+    if (ta === Number.POSITIVE_INFINITY) return 1;
+    if (tb === Number.POSITIVE_INFINITY) return -1;
+    return a.status === "completed" ? tb - ta : ta - tb;
   });
   const live = list.find((t) => t.status === "live");
   const n = (s: TournamentStatus) => list.filter((t) => t.status === s).length;
@@ -283,6 +299,10 @@ const Tournament = (props: PageProps) => {
   const share = t.playerCount ? t.soldCount / t.playerCount : 0;
   const perCat = (c: string) => data.players.filter((p) => p.playerCategory === c).length;
   const leadName = lead ? splitName(lead.name) : null;
+  const cats = catsOf(t);
+  // Where it is, when known; otherwise the size of it (never an empty slot).
+  const deck =
+    t.venue && t.city ? [`${t.venue},`, t.city] : t.venue || t.city ? [t.venue || t.city] : [`${t.noOfTeams} teams,`, `${t.playerCount} players.`];
 
   return (
     <Page props={props} active="tournaments">
@@ -306,19 +326,20 @@ const Tournament = (props: PageProps) => {
         <DrawRule className="ed-rule mt-5 lg:mt-7" delay={0.5} />
         <div className="mt-4 grid gap-5 lg:grid-cols-12 lg:gap-x-6">
           <div className="ed-sub text-[22px] lg:col-span-7 lg:text-[34px]">
-            <Rise delay={0.55} block>
-              {t.venue},
-            </Rise>
-            <Rise delay={0.6} block>
-              {t.city}
-            </Rise>
+            {deck.map((line, i) => (
+              <Rise key={i} delay={0.55 + i * 0.05} block>
+                {line}
+              </Rise>
+            ))}
           </div>
           <dl className="border-t-[3px] text-[14px] lg:col-span-4 lg:col-start-9" style={{ borderColor: INK }}>
             {[
               ["Host", t.hostName],
               ["Auction", helpers.formatDate(t.auctionDate)],
               ["Status", STATUS_LABEL[t.status]],
-            ].map(([k, v]) => (
+            ]
+              .filter((row) => Boolean(row[1]))
+              .map(([k, v]) => (
               <div key={k} className="flex items-baseline justify-between gap-3 border-b py-2" style={{ borderColor: "var(--ed-hair)" }}>
                 <dt className="ed-mono st-mute text-[10px]">{k}</dt>
                 <dd className="truncate font-semibold">{v}</dd>
@@ -359,10 +380,11 @@ const Tournament = (props: PageProps) => {
 
       {/* Categories + way in */}
       <section className="mt-16 grid gap-10 lg:mt-24 lg:grid-cols-12 lg:gap-x-6">
+        {cats.length > 0 && (
         <div className="lg:col-span-6">
           <SectionHead n="06" label="Categories" note="Base price" delay={0.5} />
           <ul>
-            {t.playerCategories.map((c) => (
+            {cats.map((c) => (
               <li key={c} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-b py-3" style={{ borderColor: "var(--ed-hair)" }}>
                 <span className="min-w-0">
                   <span className="ed-display block truncate text-[48px] lg:text-[64px]" style={{ lineHeight: 0.84 }}>
@@ -380,7 +402,8 @@ const Tournament = (props: PageProps) => {
             ))}
           </ul>
         </div>
-        <div className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
+        )}
+        <div className={`flex flex-col gap-3 ${cats.length > 0 ? "lg:col-span-5 lg:col-start-8 lg:justify-end" : "lg:col-span-12 lg:flex-row"}`}>
           <BigButton label="Players" count={`${pad2(t.playerCount)} registered — ${t.soldCount} sold`} onClick={helpers.go.players} />
           <BigButton label="Teams" count={`${pad2(t.noOfTeams)} teams — purses and squads`} onClick={helpers.go.teams} variant="line" />
         </div>
@@ -404,7 +427,7 @@ const Tournament = (props: PageProps) => {
                 </span>
               </span>
               <span className="flex min-w-0 flex-col justify-end lg:mt-4 lg:block">
-                <span className="ed-mono st-mute block text-[10px]">Record buy · {lead.playerCategory} · {lead.skill}</span>
+                <span className="ed-mono st-mute block text-[10px]">{joinParts(["Record buy", lead.playerCategory, lead.skill])}</span>
                 <span className="ed-sub mt-2 block truncate text-[20px] lg:text-[28px]">{leadName.first}</span>
                 <FitLines text={leadName.last} max={110} accentDigits={false} delay={0.6} />
                 <span className="mt-3 flex min-w-0 items-center gap-2">
@@ -495,9 +518,17 @@ const Tournament = (props: PageProps) => {
 
 const TABS: StateFilter[] = ["all", "sold", "unsold", "remaining"];
 
+/** A big register is set a page at a time, so 300 duotone photos never paint at once. */
+const PAGE_SIZE = 60;
+
 const Players = (props: PageProps) => {
   const { data, helpers } = props;
   const f = usePlayerFilters(data.players);
+  const catOptions = ["all", ...catsOf(data.tournament)];
+  const [shown, setShown] = useState(PAGE_SIZE);
+  useEffect(() => setShown(PAGE_SIZE), [f.query, f.category, f.state]);
+  const visible = f.filtered.slice(0, shown);
+  const more = f.filtered.length - visible.length;
   const clear = () => {
     f.setQuery("");
     f.setCategory("all");
@@ -507,11 +538,11 @@ const Players = (props: PageProps) => {
     <Page props={props} active="players">
       <section className="pt-8 lg:pt-14">
         <div className="flex items-baseline justify-between gap-4 text-[11px] lg:text-[12px]">
-          <Rise>
+          <Rise className="shrink-0">
             <Caption n="00" label="The register" />
           </Rise>
-          <Rise delay={0.05}>
-            <span className="ed-mono st-mute truncate">{data.tournament.name}</span>
+          <Rise delay={0.05} className="st-trunc min-w-0">
+            <span className="ed-mono st-mute block truncate">{data.tournament.name}</span>
           </Rise>
         </div>
         <div className="mt-4 grid items-end gap-4 lg:mt-6 lg:grid-cols-12 lg:gap-x-6">
@@ -541,8 +572,8 @@ const Players = (props: PageProps) => {
         </label>
         <div className="min-w-0 lg:col-span-5">
           <Caption n="02" label="Category" className="text-[10px] lg:text-[11px]" />
-          <div className="mt-2 grid grid-cols-5 gap-1.5" role="group" aria-label="Filter by category">
-            {["all", ...data.tournament.playerCategories].map((c) => {
+          <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(6, catOptions.length)}, minmax(0, 1fr))` }} role="group" aria-label="Filter by category">
+            {catOptions.map((c) => {
               const on = f.category === c;
               return (
                 <button
@@ -597,11 +628,37 @@ const Players = (props: PageProps) => {
           className="mb-6"
         />
         {f.filtered.length ? (
+          <>
           <CardGrid key={`${f.state}-${f.category}`}>
-            {f.filtered.map((p, i) => (
+            {visible.map((p, i) => (
               <PlayerCard key={p._id} p={p} helpers={helpers} index={i} />
             ))}
           </CardGrid>
+          {more > 0 && (
+            <div className="mt-12 lg:mt-16">
+              <div className="ed-rule" />
+              <button
+                type="button"
+                onClick={() => setShown((n) => n + PAGE_SIZE)}
+                className="st-fillable st-hover flex min-h-[72px] w-full items-center justify-between gap-4 px-1 py-3 text-left lg:min-h-[104px] lg:px-2"
+              >
+                <span className="st-fill" />
+                <span className="min-w-0">
+                  <span className="ed-mono st-mute block text-[10px] lg:text-[11px]">
+                    Showing {visible.length} of {f.filtered.length}
+                  </span>
+                  <span className="ed-display mt-1 block text-[36px] lg:text-[64px]" style={{ lineHeight: 0.84 }}>
+                    Next {Math.min(PAGE_SIZE, more)}
+                  </span>
+                </span>
+                <span className="st-arrow ed-display shrink-0 text-[36px] lg:text-[64px]" style={{ lineHeight: 0.84 }} aria-hidden>
+                  ↓
+                </span>
+              </button>
+              <div className="ed-rule" />
+            </div>
+          )}
+          </>
         ) : (
           <Empty
             line="No player matches these filters. Loosen the search or pick another category."
@@ -650,7 +707,7 @@ const TeamTile = ({ t, i, helpers }: { t: SiteTeam; i: number; helpers: SiteHelp
           <span className="line-clamp-2 min-h-[2em] text-[28px] font-black uppercase lg:text-[32px]" style={{ fontStretch: "76%", letterSpacing: "-0.02em", lineHeight: 0.95 }}>
             {t.name}
           </span>
-          <span className="ed-mono st-mute truncate text-[10px]">Owner — {t.owner.name}</span>
+          <span className="ed-mono st-mute truncate text-[10px]">{t.owner.name ? `Owner — ${t.owner.name}` : "Owner TBA"}</span>
           <span className="mt-1 flex items-baseline gap-1.5 border-t-[3px] pt-2" style={{ borderColor: "currentColor" }}>
             <span className="ed-display ed-num text-[48px] lg:text-[56px]" style={{ lineHeight: 0.84 }}>
               {helpers.formatPts(t.remainingBudget)}
@@ -702,16 +759,16 @@ const Teams = (props: PageProps) => {
     <Page props={props} active="teams">
       <section className="pt-8 lg:pt-14">
         <div className="flex items-baseline justify-between gap-4 text-[11px] lg:text-[12px]">
-          <Rise>
+          <Rise className="shrink-0">
             <Caption n="00" label="The teams" />
           </Rise>
-          <Rise delay={0.05}>
-            <span className="ed-mono st-mute truncate">{data.tournament.name}</span>
+          <Rise delay={0.05} className="st-trunc min-w-0">
+            <span className="ed-mono st-mute block truncate">{data.tournament.name}</span>
           </Rise>
         </div>
         <div className="mt-4 grid items-end gap-5 lg:mt-6 lg:grid-cols-12 lg:gap-x-6">
           <FitLines text="Teams" as="h1" max={360} delay={0.1} stagger={0.05} className="lg:col-span-7" />
-          <dl className="grid grid-cols-3 gap-3 lg:col-span-5">
+          <dl className="grid grid-cols-[minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1.5fr)] gap-3 lg:col-span-5">
             {[
               ["Teams", pad2(data.teams.length)],
               ["Signed", String(signed)],
@@ -817,17 +874,19 @@ const Team = (props: PageProps) => {
                 02 — Owner
               </span>
               <Rise delay={0.55} block className="mt-1">
-                {t.owner.name}
+                {t.owner.name || <span className="st-mute">Owner TBA</span>}
               </Rise>
             </div>
             <dl className="border-t-[3px] text-[14px]" style={{ borderColor: INK }}>
               {[
                 ["Mobile", t.owner.mobile],
                 ["Email", t.owner.email],
-              ].map(([k, v]) => (
+                ["Top buy", t.topBuy ? `${t.topBuy.name} · ${helpers.formatPts(t.topBuy.amtSold ?? 0)} Pts` : ""],
+                ["Squad", `${t.players.length} of ${t.maxPlayersPerTeam} signed`],
+              ].filter((row) => Boolean(row[1])).map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[64px_minmax(0,1fr)] items-baseline gap-3 border-b py-2" style={{ borderColor: "var(--ed-hair)" }}>
                   <dt className="ed-mono st-mute text-[10px]">{k}</dt>
-                  <dd className="ed-num min-w-0 break-all text-right font-semibold">{v}</dd>
+                  <dd className={`ed-num min-w-0 text-right font-semibold ${k === "Email" ? "break-all" : "break-words"}`}>{v}</dd>
                 </div>
               ))}
             </dl>

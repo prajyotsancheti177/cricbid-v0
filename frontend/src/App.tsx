@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
+import { useThemedChrome } from "@/lib/siteTheme";
 import { toast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -41,16 +42,20 @@ const GuideVideosPage = lazy(() => import("./pages/guides/GuideVideosPage"));
 // The room a tournament gets (classic or broadcast) is chosen by the boss; the
 // switch resolves it and lazy-loads only that room.
 const AuctionRoomSwitch = lazy(() => import("./pages/AuctionRoomSwitch"));
+// The five public tournament pages: classic, or the page theme the boss chose
+// (Site Settings). Each switch lazy-loads only the version it renders.
+const TournamentsSwitch = lazy(() => import("./pages/site-themes/real/SitePageSwitch").then((m) => ({ default: m.TournamentsSwitch })));
+const TournamentSwitch = lazy(() => import("./pages/site-themes/real/SitePageSwitch").then((m) => ({ default: m.TournamentSwitch })));
+const PlayersSwitch = lazy(() => import("./pages/site-themes/real/SitePageSwitch").then((m) => ({ default: m.PlayersSwitch })));
+const TeamsSwitch = lazy(() => import("./pages/site-themes/real/SitePageSwitch").then((m) => ({ default: m.TeamsSwitch })));
+const TeamSwitch = lazy(() => import("./pages/site-themes/real/SitePageSwitch").then((m) => ({ default: m.TeamSwitch })));
 const LiveAuctionLobby = lazy(() => import("./pages/LiveAuctionLobby"));
 const Teams = lazy(() => import("./pages/Teams"));
-const TeamDetail = lazy(() => import("./pages/TeamDetail"));
 const Players = lazy(() => import("./pages/Players"));
 const PlayerRegistration = lazy(() => import("./pages/PlayerRegistration"));
 const PublicPlayerRegistration = lazy(() => import("./pages/PublicPlayerRegistration"));
 const PublicTeamRegistration = lazy(() => import("./pages/PublicTeamRegistration"));
 const AddPlayer = lazy(() => import("./pages/AddPlayer"));
-const Tournaments = lazy(() => import("./pages/Tournaments"));
-const TournamentDetail = lazy(() => import("./pages/TournamentDetail"));
 const TournamentManagement = lazy(() => import("./pages/TournamentManagement"));
 const TournamentWorkspace = lazy(() => import("./pages/workspace/TournamentWorkspace"));
 const TournamentOverview = lazy(() => import("./pages/workspace/TournamentOverview"));
@@ -210,9 +215,11 @@ const PageTransition = ({ children }: { children: React.ReactNode }) => (
 // Layout with Navbar
 const AppLayout = () => {
   const location = useLocation();
+  // A themed tournament page brings its own header.
+  const themed = useThemedChrome();
   return (
     <>
-      <Navbar />
+      {!themed && <Navbar />}
       <AnimatePresence mode="wait">
         <PageTransition key={location.pathname}>
           <Outlet />
@@ -285,11 +292,11 @@ const App = () => (
 
             {/* App Routes - With Navbar */}
             <Route element={<AppLayout />}>
-              <Route path="/tournaments" element={<Tournaments />} />
-              <Route path="/tournament/:tournamentId" element={<TournamentDetail />} />
-              <Route path="/players" element={<Players />} />
-              <Route path="/teams" element={<Teams />} />
-              <Route path="/team/:teamId" element={<TeamDetail />} />
+              <Route path="/tournaments" element={<TournamentsSwitch />} />
+              <Route path="/tournament/:tournamentId" element={<TournamentSwitch />} />
+              <Route path="/players" element={<PlayersSwitch />} />
+              <Route path="/teams" element={<TeamsSwitch />} />
+              <Route path="/team/:teamId" element={<TeamSwitch />} />
               {/* Host-side planner links; not linked from the workspace yet. */}
               <Route path="/tournament/:tournamentId/planner-links" element={<PlannerLinks />} />
               <Route path="/register" element={<PlayerRegistration />} />

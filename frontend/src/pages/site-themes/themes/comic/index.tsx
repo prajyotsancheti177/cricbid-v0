@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import type { PageProps, SiteHelpers, SiteThemeModule, SiteTournament } from "../../contract";
-import { STATE_LABEL, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import {
   BackLink,
   CYAN,
@@ -32,6 +32,11 @@ import { ActionLines, Burst, Rays, Speech, isLight, nameScale, textOn } from "./
  * tournament is a splash page; every sale is a KA-BOOM.
  */
 
+/** "Meanwhile, in Nagpur..." when the city is known, a generic caption when it is not. */
+const meanwhile = (t: SiteTournament) => (t.city ? `Meanwhile, in ${t.city}...` : "Meanwhile, at the auction...");
+const categoriesOf = (t: SiteTournament) => t.playerCategories.filter(Boolean);
+const ownerName = (name: string) => name || "Owner TBA";
+
 const STATUS = {
   live: { label: "Live now!", fill: RED, band: "Auction live" },
   upcoming: { label: "Coming soon!", fill: CYAN, band: "Coming soon" },
@@ -56,7 +61,7 @@ const LiveSplash = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Site
     <div className="relative grid gap-5 p-4 sm:p-7 md:grid-cols-[minmax(0,1fr)_300px] md:items-center md:gap-8">
       <div className="min-w-0">
         <span className="cm-caption text-[12px] sm:text-sm" style={{ transform: "rotate(-1.5deg)" }}>
-          Meanwhile, in {t.city}...
+          {meanwhile(t)}
         </span>
         <h2
           className="cm-sfx cm-stroke mt-3 text-white"
@@ -65,9 +70,13 @@ const LiveSplash = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Site
           {t.name}
         </h2>
         <div className="cm-cap mt-3 text-[14px] text-white sm:text-[17px]" style={{ textShadow: `2px 2px 0 ${INK}` }}>
-          Auction {helpers.formatDate(t.auctionDate)} · {t.venue}, {t.city}
-          <br />
-          Presented by {t.hostName}
+          {joinParts([`Auction ${helpers.formatDate(t.auctionDate)}`, placeOf(t)])}
+          {t.hostName && (
+            <>
+              <br />
+              Presented by {t.hostName}
+            </>
+          )}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           {(
@@ -84,16 +93,18 @@ const LiveSplash = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: Site
             </div>
           ))}
         </div>
+        {categoriesOf(t).length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="cm-cap text-[12px] uppercase text-white" style={{ textShadow: `1.5px 1.5px 0 ${INK}` }}>
             Categories
           </span>
-          {t.playerCategories.map((c) => (
+          {categoriesOf(t).map((c) => (
             <span key={c} className="cm-panel-sm cm-cap px-2 py-0.5 text-[12px] uppercase" style={{ background: catColour(c), boxShadow: `2px 2px 0 ${INK}` }}>
               {c}
             </span>
           ))}
         </div>
+        )}
       </div>
       <div className="relative mx-auto h-[190px] w-full max-w-[300px] sm:h-[230px]">
         <div className={motionOn ? "cm-wobble h-full w-full" : "h-full w-full"} style={motionOn ? undefined : { transform: "rotate(-6deg)" }}>
@@ -136,9 +147,9 @@ const TournamentPanel = ({ t, helpers, wide }: { t: SiteTournament; helpers: Sit
       <div className="relative flex flex-1 flex-col gap-3 p-3 sm:p-4">
         <div className="min-w-0">
           <h3 className="cm-sfx cm-clamp2 text-[28px] leading-[0.95] sm:text-[32px]">{t.name}</h3>
-          <div className="cm-cap mt-1 text-[14px] text-[#333]">
-            {t.city} · by {t.hostName}
-          </div>
+          {joinParts([t.city, t.hostName && `by ${t.hostName}`]) && (
+            <div className="cm-cap mt-1 text-[14px] text-[#333]">{joinParts([t.city, t.hostName && `by ${t.hostName}`])}</div>
+          )}
         </div>
         <div className="grid grid-cols-3 border-[3px] border-[#111]">
           {(
@@ -154,13 +165,15 @@ const TournamentPanel = ({ t, helpers, wide }: { t: SiteTournament; helpers: Sit
             </div>
           ))}
         </div>
+        {categoriesOf(t).length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {t.playerCategories.map((c) => (
+          {categoriesOf(t).map((c) => (
             <span key={c} className="cm-cap border-2 border-[#111] px-1.5 text-[11px] uppercase" style={{ background: catColour(c) }}>
               {c}
             </span>
           ))}
         </div>
+        )}
         <div className="mt-auto">
           <div className="cm-cap mb-1 flex justify-between gap-2 text-[12px] uppercase">
             <span>{t.playerCount} registered</span>
@@ -222,7 +235,7 @@ const Tournament = (props: PageProps) => {
     .slice(0, 4);
   const teams = [...data.teams].sort((a, b) => b.totalSpent - a.totalSpent);
   return (
-    <Shell props={props} active="tournaments" issue={`Issue: ${t.city}`}>
+    <Shell props={props} active="tournaments" issue={t.city ? `Issue: ${t.city}` : "Special issue"}>
       <BackLink onClick={helpers.go.tournaments}>All tournaments</BackLink>
       <motion.div variants={pageStagger} initial="hidden" animate="show" className="grid gap-6 sm:gap-8">
         {/* Cover */}
@@ -233,7 +246,7 @@ const Tournament = (props: PageProps) => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="cm-caption text-[12px] sm:text-sm" style={{ transform: "rotate(-1.5deg)" }}>
-                  Meanwhile, in {t.city}...
+                  {meanwhile(t)}
                 </span>
                 <span className="cm-caption text-[12px] sm:text-sm" style={{ background: "#fff", transform: "rotate(1deg)" }}>
                   {s.band}
@@ -246,8 +259,17 @@ const Tournament = (props: PageProps) => {
                 {t.name}
               </h1>
               <div className="mt-4 max-w-[560px] pb-7">
-                <Speech tail="left" className="text-[14px] sm:text-[16px]">
-                  The auction hits the table on <b>{helpers.formatDate(t.auctionDate)}</b> at {t.venue}, {t.city}. Hosted by {t.hostName}.
+                <Speech tail="left" className="inline-block max-w-full text-[14px] sm:text-[16px]">
+                  {helpers.formatDate(t.auctionDate) !== "Date TBA" ? (
+                    <>
+                      The auction hits the table on <b>{helpers.formatDate(t.auctionDate)}</b>
+                    </>
+                  ) : (
+                    <>
+                      The auction date is <b>still under wraps</b>
+                    </>
+                  )}
+                  {placeOf(t) ? ` at ${placeOf(t)}` : ""}.{t.hostName ? ` Hosted by ${t.hostName}.` : ""}
                 </Speech>
               </div>
             </div>
@@ -272,10 +294,11 @@ const Tournament = (props: PageProps) => {
         </motion.div>
 
         {/* Categories */}
+        {categoriesOf(t).length > 0 && (
         <motion.section variants={panelPop}>
           <span className="cm-caption text-[12px] sm:text-sm">The price of admission</span>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
-            {t.playerCategories.map((c, i) => (
+            {categoriesOf(t).map((c, i) => (
               <Burst key={c} fill={catColour(c)} spikes={14} seed={seedOf(c) + 3} inner={0.78} jitter={0.1} shadow={INK} className="h-[110px] w-full sm:h-[130px]" style={{ transform: `rotate(${i % 2 ? 3 : -3}deg)` }}>
                 <span className="cm-cap text-[11px] uppercase">Category</span>
                 <span className="cm-sfx text-[30px] leading-none sm:text-[36px]">{c}</span>
@@ -286,6 +309,7 @@ const Tournament = (props: PageProps) => {
             ))}
           </div>
         </motion.section>
+        )}
 
         {/* Doors */}
         <motion.div variants={pageStagger} className="grid gap-4 sm:grid-cols-2 sm:gap-6">
@@ -376,7 +400,7 @@ const STATE_FILL = { all: "#fff", sold: RED, unsold: "#d4d4d4", remaining: YELLO
 const Players = (props: PageProps) => {
   const { data, helpers } = props;
   const f = usePlayerFilters(data.players);
-  const cats = ["all", ...data.tournament.playerCategories];
+  const cats = ["all", ...data.tournament.playerCategories.filter(Boolean)];
   return (
     <Shell props={props} active="players" issue={`${data.players.length} characters`}>
       <motion.div variants={pageStagger} initial="hidden" animate="show" className="grid gap-5">
@@ -476,13 +500,13 @@ const Teams = (props: PageProps) => {
                 {...{
                   initial: { opacity: 0, scale: 0.7, rotate: i % 2 ? 3 : -3 },
                   animate: { opacity: 1, scale: 1, rotate: 0 },
-                  transition: { ...spring, delay: i * 0.05 },
+                  transition: { ...spring, delay: Math.min(i, 12) * 0.05 },
                 }}
                 whileHover={hoverLift}
                 whileTap={tapSink}
                 onClick={() => helpers.go.team(t._id)}
                 className="cm-panel flex min-w-0 flex-col bg-white text-left"
-                aria-label={`${t.name}, owner ${t.owner.name}. Open team`}
+                aria-label={`${t.name}, ${t.owner.name ? `owner ${t.owner.name}` : "owner to be announced"}. Open team`}
               >
                 <div className="relative flex items-center gap-3 border-b-4 border-[#111] px-3 py-3" style={{ background: c }}>
                   <div className={`${isLight(c) ? "cm-dots" : "cm-dots-light"} absolute inset-0`} />
@@ -492,7 +516,7 @@ const Teams = (props: PageProps) => {
                   <span className="relative min-w-0">
                     <span className={`cm-sfx cm-clamp2 text-[25px] leading-[0.95] ${isLight(c) ? "" : "cm-stroke-sm text-white"}`}>{t.name}</span>
                     <span className="cm-cap mt-0.5 block truncate text-[12px] uppercase" style={{ color: textOn(c) }}>
-                      Owner · {t.owner.name}
+                      {t.owner.name ? `Owner · ${t.owner.name}` : "Owner TBA"}
                     </span>
                   </span>
                 </div>
@@ -577,11 +601,11 @@ const Team = (props: PageProps) => {
                 {t.name}
               </h1>
               <div className="mt-4 max-w-[520px] pb-7">
-                <Speech tail="left" className="text-[14px] sm:text-[16px]">
+                <Speech tail="left" className="inline-block max-w-full text-[14px] sm:text-[16px]">
                   <span className="cm-cap block text-[10px] uppercase tracking-wider text-[#555]">The owner</span>
-                  <span className="cm-sfx block text-[24px] leading-none sm:text-[28px]">{t.owner.name}</span>
-                  <span className="mt-1 block">{t.owner.mobile}</span>
-                  <span className="block break-all">{t.owner.email}</span>
+                  <span className="cm-sfx block text-[24px] leading-none sm:text-[28px]">{ownerName(t.owner.name)}</span>
+                  {t.owner.mobile && <span className="mt-1 block">{t.owner.mobile}</span>}
+                  {t.owner.email && <span className="block break-all">{t.owner.email}</span>}
                 </Speech>
               </div>
             </div>

@@ -28,6 +28,21 @@ const ROW_ID = 2;
 const THEME_IDS = require("../../shared/auction-room-themes.json").themes.map((t) => t.id);
 const CONFIG_IDS = ["classic", "broadcast", ...THEME_IDS];
 
+/**
+ * Page themes: how the public tournament pages look (/tournaments,
+ * /tournament/:id, /players, /teams, /team/:id).
+ *
+ *   classic  the pages as they have always been.
+ *   match    the theme of the tournament's auction room, when that room is
+ *            one of the cinematic themes; classic otherwise.
+ *   <theme>  that theme, whatever the auction room is.
+ *
+ * Same resolution as rooms: the tournament's own choice, else the site-wide
+ * default, else classic. The tournament list belongs to no tournament and
+ * uses the default.
+ */
+const PAGE_THEME_IDS = ["classic", "match", ...THEME_IDS];
+
 /** Every broadcast setting, its default, and how a submitted value is checked. */
 const BROADCAST_SCHEMA = {
     // Viewers get motion without having to find a switch. The auctioneer can
@@ -56,7 +71,16 @@ const EMPTY = () => ({
     defaultConfig: "classic",
     tournaments: {},
     broadcast: broadcastDefaults(),
+    pages: { defaultTheme: "classic", tournaments: {} },
 });
+
+const readPages = (stored) => {
+    const pages = stored && typeof stored === "object" ? stored : {};
+    return {
+        defaultTheme: PAGE_THEME_IDS.includes(pages.defaultTheme) ? pages.defaultTheme : "classic",
+        tournaments: pages.tournaments && typeof pages.tournaments === "object" ? pages.tournaments : {},
+    };
+};
 
 const readRaw = async () => {
     const row = await prisma.siteSettings.findUnique({ where: { id: ROW_ID } });
@@ -67,6 +91,7 @@ const readRaw = async () => {
         tournaments: stored.tournaments && typeof stored.tournaments === "object" ? stored.tournaments : {},
         // Merged over defaults, so a setting added later needs no backfill.
         broadcast: { ...base.broadcast, ...(stored.broadcast || {}) },
+        pages: readPages(stored.pages),
         updatedAt: row ? row.updatedAt : null,
     };
 };
@@ -83,6 +108,21 @@ const resolveForTournament = async (tournamentId) => {
     };
 };
 
+/**
+ * The page theme for a tournament's public pages, or for the tournament list
+ * when no tournament is given. Public. Always a theme id or "classic".
+ */
+const resolvePageTheme = async (tournamentId) => {
+    const all = await readRaw();
+    const id = tournamentId ? String(tournamentId) : null;
+    const assigned = id ? all.pages.tournaments[id] : undefined;
+    const choice = PAGE_THEME_IDS.includes(assigned) ? assigned : all.pages.defaultTheme;
+    if (choice !== "match") return { themeId: choice };
+    const roomAssigned = id ? all.tournaments[id] : undefined;
+    const room = CONFIG_IDS.includes(roomAssigned) ? roomAssigned : all.defaultConfig;
+    return { themeId: THEME_IDS.includes(room) ? room : "classic" };
+};
+
 /** Everything, for the boss's editor. */
 const getAll = async () => {
     const all = await readRaw();
@@ -95,6 +135,7 @@ const getAll = async () => {
     return {
         ...all,
         configIds: CONFIG_IDS,
+        pageThemeIds: PAGE_THEME_IDS,
         broadcastDefaults: broadcastDefaults(),
         tournamentList: tournaments.map((t) => ({
             id: t.id,
@@ -138,6 +179,7 @@ const sanitiseBroadcast = (input) => {
  * patch.defaultConfig   "classic" | "broadcast"
  * patch.tournaments     { [tournamentId]: "classic" | "broadcast" | null }  null removes the override
  * patch.broadcast       partial broadcast settings
+ * patch.pages           { defaultTheme?, tournaments?: { [id]: pageThemeId | null } }
  */
 const update = async (patch, actorId) => {
     if (!patch || typeof patch !== "object") fail("Nothing to update");
@@ -146,6 +188,7 @@ const update = async (patch, actorId) => {
         defaultConfig: current.defaultConfig,
         tournaments: { ...current.tournaments },
         broadcast: { ...current.broadcast },
+        pages: { defaultTheme: current.pages.defaultTheme, tournaments: { ...current.pages.tournaments } },
     };
 
     if (patch.defaultConfig !== undefined) {
@@ -173,6 +216,30 @@ const update = async (patch, actorId) => {
         Object.assign(next.broadcast, sanitiseBroadcast(patch.broadcast));
     }
 
+    if (patch.pages !== undefined) {
+        const pages = patch.pages;
+        if (!pages || typeof pages !== "object") fail("pages must be an object");
+        if (pages.defaultTheme !== undefined) {
+            if (!PAGE_THEME_IDS.includes(pages.defaultTheme)) fail("Unknown page theme");
+            next.pages.defaultTheme = pages.defaultTheme;
+        }
+        if (pages.tournaments !== undefined) {
+            if (!pages.tournaments || typeof pages.tournaments !== "object") fail("pages.tournaments must be an object");
+            const ids = Object.keys(pages.tournaments);
+            if (ids.length) {
+                const found = await prisma.tournament.findMany({ where: { id: { in: ids } }, select: { id: true } });
+                const known = new Set(found.map((t) => t.id));
+                for (const id of ids) {
+                    const value = pages.tournaments[id];
+                    if (value === null) { delete next.pages.tournaments[id]; continue; }
+                    if (!known.has(id)) fail(`Unknown tournament: ${id}`);
+                    if (!PAGE_THEME_IDS.includes(value)) fail("Unknown page theme");
+                    next.pages.tournaments[id] = value;
+                }
+            }
+        }
+    }
+
     await prisma.siteSettings.upsert({
         where: { id: ROW_ID },
         update: { settings: next },
@@ -188,10 +255,11 @@ const update = async (patch, actorId) => {
             defaultConfig: patch.defaultConfig,
             tournaments: patch.tournaments,
             broadcast: patch.broadcast,
+            pages: patch.pages,
         },
     }).catch(() => {});
 
     return getAll();
 };
 
-module.exports = { resolveForTournament, getAll, update, CONFIG_IDS, BROADCAST_SCHEMA };
+module.exports = { resolveForTournament, resolvePageTheme, getAll, update, CONFIG_IDS, PAGE_THEME_IDS, BROADCAST_SCHEMA };

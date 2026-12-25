@@ -30,12 +30,15 @@ export type TournamentStatus = "upcoming" | "live" | "completed";
 export interface SiteTournament {
   _id: string;
   name: string;
-  /** ISO date of the auction. */
+  /** ISO date of the auction, or "" when not set: print through helpers.formatDate (gives "Date TBA"). */
   auctionDate: string;
   createdAt: string;
   status: TournamentStatus;
+  /** May be "" on real tournaments: print through placeOf() from ../kit. */
   venue: string;
+  /** May be "" on real tournaments. */
   city: string;
+  /** "" on real tournaments (host names are not published): hide it, with its label, when empty. */
   hostName: string;
   totalBudget: number;
   noOfTeams: number;
@@ -57,11 +60,14 @@ export interface SitePlayer extends Player {
   _id: string;
   name: string;
   state: PlayerState;
+  /** May be "" on real players. Same for playerCategory. */
   skill: string;
   playerCategory: string;
   basePrice: number;
   auctionSerialNumber: number;
-  age: number;
+  /** Missing on many real players. */
+  age?: number;
+  /** "" on real players (only the demo has it). Same for the two styles. */
   city: string;
   battingStyle: string;
   bowlingStyle: string;
@@ -69,7 +75,7 @@ export interface SitePlayer extends Player {
   teamId?: string;
   teamName?: string;
   amtSold?: number;
-  /** A short line of form, for detail panels ("412 runs · SR 148"). */
+  /** A short line of form, for detail panels ("412 runs · SR 148"). "" when unknown. */
   form: string;
 }
 
@@ -78,6 +84,7 @@ export interface SiteTeam extends Team {
   name: string;
   /** Two- or three-letter code ("NK"). */
   short: string;
+  /** email and mobile are "" unless the viewer manages the tournament: hide them when empty. */
   owner: { name: string; email: string; mobile: string };
   players: SitePlayer[];
   totalSpent: number;
@@ -100,7 +107,7 @@ export interface SiteData {
 
 export interface SiteHelpers {
   formatPts: (n: number) => string;
-  /** "14 Feb 2027". */
+  /** "14 Feb 2027", or "Date TBA" for "". */
   formatDate: (iso: string) => string;
   /** The team's colour (hex), from its name. */
   teamColour: (team: { name: string } | string | null | undefined) => string;

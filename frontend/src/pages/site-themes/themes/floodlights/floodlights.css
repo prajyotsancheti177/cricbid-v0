@@ -40,6 +40,8 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+  isolation: isolate;
   background: linear-gradient(180deg, #010207 0%, #02050f 32%, #050a17 62%, #070e1b 100%);
 }
 .sfl-stars {
@@ -377,7 +379,6 @@
 
 .sfl .sfl-card {
   position: relative;
-  display: block;
   width: 100%;
   text-align: left;
   overflow: hidden;
@@ -536,7 +537,6 @@
 .sfl .sfl-row {
   display: grid;
   align-items: center;
-  gap: 12px;
   width: 100%;
   min-height: 48px;
   padding: 0 12px;
@@ -545,6 +545,12 @@
   transition: background-color 0.15s;
 }
 .sfl button.sfl-row:hover { background: rgba(125, 211, 252, 0.1); }
+
+/* Cards past the stagger cap: let the browser skip off-screen ones (300-player registries) */
+.sfl .sfl-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
 
 /* Outfield at the foot of every page */
 .sfl .sfl-grass {

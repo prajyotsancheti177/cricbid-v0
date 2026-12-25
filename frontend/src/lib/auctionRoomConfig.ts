@@ -75,6 +75,8 @@ export interface AllRoomConfigs {
   broadcast: BroadcastSettings;
   broadcastDefaults: BroadcastSettings;
   tournamentList: Array<{ id: string; name: string; isPrivate: boolean; auctionDate: string | null }>;
+  /** Page themes for the public tournament pages: "classic", "match" or a theme id. */
+  pages: { defaultTheme: string; tournaments: Record<string, string> };
   updatedAt: string | null;
 }
 
@@ -82,6 +84,7 @@ export interface RoomConfigPatch {
   defaultConfig?: AuctionRoomConfigId;
   tournaments?: Record<string, AuctionRoomConfigId | null>;
   broadcast?: Partial<BroadcastSettings>;
+  pages?: { defaultTheme?: string; tournaments?: Record<string, string | null> };
 }
 
 const post = async <T,>(path: string, body: unknown): Promise<T> => {

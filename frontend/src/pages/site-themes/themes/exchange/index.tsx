@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import type { CSSProperties } from "react";
 import { PlayerPhoto, RollingNumber, rgb } from "../../../auction-themes/kit";
 import type { PageProps, SiteThemeModule, SiteTournament } from "../../contract";
-import { STATE_LABEL, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
+import { STATE_LABEL, placeOf, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
 import {
   AMBER,
   Badge,
@@ -114,12 +114,16 @@ const Featured = ({ t, props }: { t: SiteTournament; props: PageProps }) => {
               <span>
                 Auction <b>{helpers.formatDate(t.auctionDate)}</b>
               </span>
-              <span>
-                <b>{t.city}</b>
-              </span>
-              <span>
-                Host <b>{t.hostName}</b>
-              </span>
+              {t.city && (
+                <span>
+                  <b>{t.city}</b>
+                </span>
+              )}
+              {t.hostName && (
+                <span>
+                  Host <b>{t.hostName}</b>
+                </span>
+              )}
             </div>
             <div className="kpis c3" style={{ marginTop: 16 }}>
               <Kpi k="Teams" v={t.noOfTeams} />
@@ -176,13 +180,13 @@ const ScreenerRow = ({ t, props }: { t: SiteTournament; props: PageProps }) => {
   const colour = STATUS[t.status].colour;
   const share = t.playerCount ? t.soldCount / t.playerCount : 0;
   return (
-    <button type="button" className={`scr-row ${t.status === "live" ? "is-live" : ""}`} onClick={() => helpers.go.tournament(t._id)} aria-label={`${t.name}, ${STATUS[t.status].code}`}>
+    <button type="button" className={`scr-row ${t.status === "live" ? "is-live" : ""} ${t.city ? "" : "no-city"}`} onClick={() => helpers.go.tournament(t._id)} aria-label={`${t.name}, ${STATUS[t.status].code}`}>
       <span className="scr-name">
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span className={`tk ${up ? "amb" : t.status === "completed" ? "gry" : ""}`}>{tSym(t.name)}</span>
         </span>
         <span className="n">{t.name}</span>
-        <span className="h">by {t.hostName}</span>
+        {t.hostName && <span className="h">by {t.hostName}</span>}
       </span>
       <span className="c-st">
         <span className={`st ${t.status}`}>
@@ -194,9 +198,9 @@ const ScreenerRow = ({ t, props }: { t: SiteTournament; props: PageProps }) => {
         <span className="k">Auction</span>
         {helpers.formatDate(t.auctionDate)}
       </span>
-      <span className="cell c-city">
+      <span className={`cell c-city ${t.city ? "" : "is-empty"}`}>
         <span className="k">City</span>
-        {t.city}
+        {t.city || <span className="dim" aria-label="No city">&mdash;</span>}
       </span>
       <span className="cell rt">
         <span className="k">Teams</span>
@@ -213,7 +217,7 @@ const ScreenerRow = ({ t, props }: { t: SiteTournament; props: PageProps }) => {
       <span className="cell c-cats" style={{ whiteSpace: "normal" }}>
         <span className="k">Categories</span>
         <span className="cats">
-          {t.playerCategories.map((c) => (
+          {t.playerCategories.filter(Boolean).map((c) => (
             <span key={c}>{c}</span>
           ))}
         </span>
@@ -249,6 +253,7 @@ const Tournament = (props: PageProps) => {
   const maxSpent = Math.max(1, ...teams.map((x) => x.totalSpent));
   const avg = sold.length ? Math.round(t.totalSpent / sold.length) : 0;
   const hi = top[0];
+  const cats = t.playerCategories.filter(Boolean);
   return (
     <Shell props={props} active="tournaments">
       <motion.div {...enter(motionOn)} style={{ display: "grid", gap: 16 }}>
@@ -262,7 +267,7 @@ const Tournament = (props: PageProps) => {
         </motion.div>
 
         <motion.section variants={itemV} className="pn">
-          <PH n={1} right={<>HOST <b>{t.hostName}</b></>}>
+          <PH n={1} right={t.hostName ? <>HOST <b>{t.hostName}</b></> : <>{STATUS[t.status].code}</>}>
             Index &middot; {tSym(t.name)}
           </PH>
           <div className="feat-body">
@@ -278,12 +283,16 @@ const Tournament = (props: PageProps) => {
                 <span>
                   Auction <b>{helpers.formatDate(t.auctionDate)}</b>
                 </span>
-                <span>
-                  Venue <b>{t.venue}</b>, <b>{t.city}</b>
-                </span>
-                <span>
-                  Host <b>{t.hostName}</b>
-                </span>
+                {placeOf(t) && (
+                  <span>
+                    {t.venue ? "Venue" : "City"} <b>{placeOf(t)}</b>
+                  </span>
+                )}
+                {t.hostName && (
+                  <span>
+                    Host <b>{t.hostName}</b>
+                  </span>
+                )}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
                 <button type="button" className="btn" onClick={() => helpers.go.players()}>
@@ -388,12 +397,13 @@ const Tournament = (props: PageProps) => {
           </motion.section>
         </div>
 
+        {cats.length > 0 && (
         <motion.section variants={itemV} className="pn">
-          <PH n={4} right={<>{t.playerCategories.length} BOOKS</>}>
+          <PH n={4} right={<>{cats.length} BOOKS</>}>
             Categories &middot; base prices
           </PH>
           <div className="catgrid">
-            {t.playerCategories.map((c) => {
+            {cats.map((c) => {
               const inCat = data.players.filter((p) => p.playerCategory === c);
               const soldIn = inCat.filter((p) => p.state === "sold");
               const avgIn = soldIn.length ? Math.round(soldIn.reduce((s, p) => s + (p.amtSold ?? 0), 0) / soldIn.length) : 0;
@@ -409,21 +419,26 @@ const Tournament = (props: PageProps) => {
                       <span>
                         avg <b>{helpers.formatPts(avgIn)}</b>
                       </span>
-                      {avgIn > 0 && <span className="up">&#9650; {pct(avgIn, t.categoryBasePrices[c])}</span>}
+                      {avgIn > 0 && t.categoryBasePrices[c] > 0 && <span className="up">&#9650; {pct(avgIn, t.categoryBasePrices[c])}</span>}
                     </div>
                     <div className="fillbar">
                       <i className="grow" style={{ transform: `scaleX(${share})` }} />
                     </div>
                   </div>
-                  <div className="bp">
-                    <div className="k">BASE</div>
-                    <div className="v">{helpers.formatPts(t.categoryBasePrices[c])}</div>
-                  </div>
+                  {t.categoryBasePrices[c] > 0 ? (
+                    <div className="bp">
+                      <div className="k">BASE</div>
+                      <div className="v">{helpers.formatPts(t.categoryBasePrices[c])}</div>
+                    </div>
+                  ) : (
+                    <span />
+                  )}
                 </div>
               );
             })}
           </div>
         </motion.section>
+        )}
       </motion.div>
     </Shell>
   );
@@ -441,7 +456,7 @@ const TABS: { k: StateFilter; code: string; label: string; colour: string }[] = 
 const Players = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
   const f = usePlayerFilters(data.players);
-  const cats = ["all", ...data.tournament.playerCategories];
+  const cats = ["all", ...data.tournament.playerCategories.filter(Boolean)];
   return (
     <Shell props={props} active="players">
       <motion.div {...enter(motionOn)} style={{ display: "grid", gap: 14 }}>
@@ -494,8 +509,8 @@ const Players = (props: PageProps) => {
 
         {f.filtered.length ? (
           <motion.div key={`${f.state}-${f.category}`} className="pgrid" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }} initial={motionOn ? "hidden" : false} animate="show">
-            {f.filtered.map((p) => (
-              <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} />
+            {f.filtered.map((p, i) => (
+              <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} index={i} />
             ))}
           </motion.div>
         ) : (
@@ -558,13 +573,13 @@ const Teams = (props: PageProps) => {
                   className="tc"
                   style={{ ["--tc" as string]: rgb(c) } as CSSProperties}
                   onClick={() => helpers.go.team(t._id)}
-                  aria-label={`${t.name}, owner ${t.owner.name}`}
+                  aria-label={t.owner.name ? `${t.name}, owner ${t.owner.name}` : t.name}
                 >
                   <div className="tc-top">
                     <Badge team={t} helpers={helpers} size={48} />
                     <div style={{ minWidth: 0 }}>
                       <div className="tc-nm">{t.name}</div>
-                      <div className="tc-ow">OWNER {t.owner.name}</div>
+                      <div className="tc-ow">{t.owner.name ? `OWNER ${t.owner.name}` : "OWNER TBA"}</div>
                     </div>
                   </div>
                   <div className="tc-q">
@@ -659,20 +674,43 @@ const Team = (props: PageProps) => {
                   </h1>
                 </div>
               </div>
-              <div className="acct" style={{ marginTop: 16, border: "1px solid var(--l)" }}>
+              <div
+                className="acct"
+                style={{ marginTop: 16, border: "1px solid var(--l)", ["--n" as string]: String(1 + (t.owner.mobile ? 1 : 0) + (t.owner.email ? 1 : 0)) } as CSSProperties}
+              >
                 <div>
                   <div className="k">Owner</div>
-                  <div className="v">{t.owner.name}</div>
+                  <div className={`v ${t.owner.name ? "" : "dim"}`}>{t.owner.name || "Owner TBA"}</div>
                 </div>
-                <div>
-                  <div className="k">Mobile</div>
-                  <div className="v">{t.owner.mobile}</div>
-                </div>
-                <div>
-                  <div className="k">Email</div>
-                  <div className="v">{t.owner.email}</div>
-                </div>
+                {t.owner.mobile && (
+                  <div>
+                    <div className="k">Mobile</div>
+                    <div className="v">{t.owner.mobile}</div>
+                  </div>
+                )}
+                {t.owner.email && (
+                  <div>
+                    <div className="k">Email</div>
+                    <div className="v">{t.owner.email}</div>
+                  </div>
+                )}
               </div>
+              {t.topBuy && (
+                <button type="button" className="hold" style={{ ["--tc" as string]: rgb(c) } as CSSProperties} onClick={() => helpers.openPlayer(t.topBuy)}>
+                  <span className="thumb">
+                    <PlayerPhoto player={t.topBuy} src={helpers.photoUrl(t.topBuy)} masked={false} initialsClassName="initials text-[15px]" />
+                  </span>
+                  <span style={{ minWidth: 0, display: "grid", gap: 3 }}>
+                    <span className="sub" style={{ fontSize: 10 }}>
+                      <b className="amb">TOP</b> holding &middot; {tickerOf(t.topBuy.name)}
+                    </span>
+                    <span className="pc-name">{t.topBuy.name}</span>
+                  </span>
+                  <span className="mono" style={{ fontWeight: 800, fontSize: 17, color: c, whiteSpace: "nowrap" }}>
+                    {helpers.formatPts(t.topBuy.amtSold ?? 0)}
+                  </span>
+                </button>
+              )}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
               <div className="quote">
@@ -743,8 +781,8 @@ const Team = (props: PageProps) => {
           </div>
           {t.players.length ? (
             <motion.div className="pgrid" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04 } } }}>
-              {t.players.map((p) => (
-                <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} />
+              {t.players.map((p, i) => (
+                <PlayerCard key={p._id} p={p} helpers={helpers} motionOn={motionOn} index={i} />
               ))}
             </motion.div>
           ) : (

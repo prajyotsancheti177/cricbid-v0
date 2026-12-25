@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { PlayerPhoto, initials, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
-import { STATE_LABEL, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import "./synthwave-site.css";
 
 /**
@@ -72,10 +72,16 @@ const useFonts = () => useGoogleFonts(FONTS);
 
 /* ── Motion ───────────────────────────────────────────────────────────── */
 
-const listV: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.08 } } };
+/**
+ * Lists animate in with a stagger that stops growing after STAGGER_CAP items,
+ * so a 300-player registry finishes its entrance in about a second. Each item
+ * passes its index as `custom`.
+ */
+const STAGGER_CAP = 24;
+const listV: Variants = { hidden: {}, show: {} };
 const itemV: Variants = {
   hidden: { opacity: 0, y: 22 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+  show: (i: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: 0.08 + Math.min(i, STAGGER_CAP) * 0.045 } }),
 };
 
 const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => (
@@ -167,7 +173,7 @@ const PageTitle = ({ kicker, title, sub }: { kicker: string; title: string; sub?
     </motion.h1>
     {sub && (
       <Reveal delay={0.2}>
-        <div className="sws-legible mt-2 text-[13px] uppercase tracking-[0.2em] sm:text-[14px]" style={{ fontFamily: F_MONO, color: "var(--sws-dim)" }}>
+        <div className="mt-3 inline-block max-w-full rounded-[4px] px-2.5 py-1.5 text-[13px] uppercase tracking-[0.2em] sm:text-[14px]" style={{ fontFamily: F_MONO, color: "var(--sws-dim)", background: "rgba(8,1,24,0.72)" }}>
           {sub}
         </div>
       </Reveal>
@@ -249,13 +255,13 @@ const Coin = ({ team, helpers, size = 44 }: { team: SiteTeam; helpers: SiteHelpe
 );
 
 /** HUD readout: mono label over a neon or white Orbitron number. */
-const Hud = ({ label, value, unit, colour, big }: { label: string; value: ReactNode; unit?: string; colour?: string; big?: boolean }) => (
-  <div className="min-w-0">
+const Hud = ({ label, value, unit, colour, big, className }: { label: string; value: ReactNode; unit?: string; colour?: string; big?: boolean; className?: string }) => (
+  <div className={cx("min-w-0", className)}>
     <div className="truncate text-[11px] uppercase tracking-[0.25em] sm:text-[12px]" style={{ fontFamily: F_MONO, color: "var(--sws-faint)" }}>
       {label}
     </div>
     <div className="mt-1 flex min-w-0 items-baseline gap-1.5 leading-none">
-      <span className={cx("sws-tnum truncate font-black", big ? "text-[26px] sm:text-[32px]" : "text-[19px] sm:text-[22px]")} style={{ fontFamily: F_HEAD, ...(colour ? neonText(colour, 0.6) : { color: "#fff" }) }}>
+      <span className={cx("sws-tnum truncate font-black", colour && "sws-padglow", big ? "text-[24px] sm:text-[32px]" : "text-[19px] sm:text-[22px]")} style={{ fontFamily: F_HEAD, ...(colour ? neonText(colour, 0.6) : { color: "#fff" }) }}>
         {value}
       </span>
       {unit && (
@@ -307,7 +313,7 @@ const Screen = ({ p, helpers, className, initialsPx = 40, osd = true }: { p: Sit
         <PlayerPhoto player={p} src={src} masked={false} />
       ) : (
         <div className="sws-mini relative h-full w-full overflow-hidden">
-          <Scene mountains={false} style={{ "--h": "70%", "--sun": "72%" }} />
+          <Scene mountains={false} className="sws-still" style={{ "--h": "70%", "--sun": "72%" }} />
           <div className="absolute inset-0 flex items-center justify-center pb-[22%]">
             <Chrome style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: initialsPx, letterSpacing: "0.04em", transform: "skewX(-8deg)", paddingInline: "0.06em" }}>{initials(p.name)}</Chrome>
           </div>
@@ -329,22 +335,26 @@ const Screen = ({ p, helpers, className, initialsPx = 40, osd = true }: { p: Sit
   );
 };
 
-const Cartridge = ({ p, helpers, cats }: { p: SitePlayer; helpers: SiteHelpers; cats: string[] }) => {
+const Cartridge = ({ p, helpers, cats, i }: { p: SitePlayer; helpers: SiteHelpers; cats: string[]; i: number }) => {
   const cc = catColour(p.playerCategory, cats);
   const tc = p.teamName ? helpers.teamColour(p.teamName) : MAG;
   return (
-    <motion.button variants={itemV} type="button" onClick={() => helpers.openPlayer(p)} className="sws-cart" aria-label={`${p.name}, open details`}>
+    <motion.button variants={itemV} custom={i} type="button" onClick={() => helpers.openPlayer(p)} className="sws-cart" aria-label={`${p.name}, open details`}>
       <Screen p={p} helpers={helpers} className="aspect-[4/5] w-full" initialsPx={44} />
       <div className="sws-label mt-2">
         <div className={cx("sws-stripes", p.state === "unsold" && "is-grey", p.state === "remaining" && "is-cool")} />
         <div className="px-2.5 pb-2 pt-1.5" style={{ fontFamily: F_MONO }}>
-          <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[#4a2e6e]">
-            <span className="truncate">{p.skill}</span>
-            <span className="shrink-0 rounded-[2px] px-1.5 font-bold text-[#1a0333]" style={{ background: cc }}>
-              {p.playerCategory}
-            </span>
-          </div>
-          <div className="mt-1 truncate text-[14px] font-extrabold uppercase leading-tight tracking-[0.03em] text-[#1b0738] sm:text-[15px]" style={{ fontFamily: F_HEAD }} title={p.name}>
+          {(p.skill || p.playerCategory) && (
+            <div className="mb-1 flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[#4a2e6e]">
+              <span className="truncate">{p.skill}</span>
+              {p.playerCategory && (
+                <span className="shrink-0 rounded-[2px] px-1.5 font-bold text-[#1a0333]" style={{ background: cc }}>
+                  {p.playerCategory}
+                </span>
+              )}
+            </div>
+          )}
+          <div className="truncate text-[14px] font-extrabold uppercase leading-tight tracking-[0.03em] text-[#1b0738] sm:text-[15px]" style={{ fontFamily: F_HEAD }} title={p.name}>
             {p.name}
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-dashed border-[#1b0738]/25 pt-1.5 text-[12px] uppercase">
@@ -374,8 +384,8 @@ const Cartridge = ({ p, helpers, cats }: { p: SitePlayer; helpers: SiteHelpers; 
 
 const CartGrid = ({ players, helpers, cats }: { players: SitePlayer[]; helpers: SiteHelpers; cats: string[] }) => (
   <motion.div variants={listV} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
-    {players.map((p) => (
-      <Cartridge key={p._id} p={p} helpers={helpers} cats={cats} />
+    {players.map((p, i) => (
+      <Cartridge key={p._id} p={p} helpers={helpers} cats={cats} i={i} />
     ))}
   </motion.div>
 );
@@ -385,6 +395,15 @@ const CartGrid = ({ players, helpers, cats }: { players: SitePlayer[]; helpers: 
 const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => {
   const team = p?.teamId ? data.teams.find((t) => t._id === p.teamId) ?? null : null;
   const cats = data.tournament.playerCategories;
+  const facts = p
+    ? ([
+        ["Age", p.age ? `${p.age} yrs` : ""],
+        ["City", p.city],
+        ["Bat", p.battingStyle],
+        ["Bowl", p.bowlingStyle],
+        ["Form", p.form],
+      ] as const).filter(([, v]) => Boolean(v))
+    : [];
   return (
     <AnimatePresence>
       {p && (
@@ -411,7 +430,7 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => {
           >
             <div className="sws-marquee">
               <span className="min-w-0 truncate text-[12px] font-black uppercase tracking-[0.2em] sm:text-[13px]">
-                Player {pad2(p.auctionSerialNumber)} · Category {p.playerCategory}
+                {joinParts([`Player ${pad2(p.auctionSerialNumber)}`, p.playerCategory && `Category ${p.playerCategory}`])}
               </span>
               <button type="button" className="sws-x shrink-0" onClick={() => helpers.openPlayer(null)} aria-label="Close player details">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -427,8 +446,8 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => {
 
               <div className="min-w-0">
                 <div className="flex flex-wrap gap-2 text-[12px]">
-                  <Chip colour={catColour(p.playerCategory, cats)}>{p.playerCategory}</Chip>
-                  <Chip colour={CYAN}>{p.skill}</Chip>
+                  {p.playerCategory && <Chip colour={catColour(p.playerCategory, cats)}>{p.playerCategory}</Chip>}
+                  {p.skill && <Chip colour={CYAN}>{p.skill}</Chip>}
                   <Chip colour={SUN}>#{p.auctionSerialNumber}</Chip>
                 </div>
                 <h2 className="mt-3 min-w-0">
@@ -440,29 +459,18 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => {
                   </Chrome>
                 </h2>
 
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]" style={{ fontFamily: F_MONO }}>
-                  {(
-                    [
-                      ["Age", `${p.age} yrs`],
-                      ["City", p.city],
-                      ["Bat", p.battingStyle],
-                      ["Bowl", p.bowlingStyle],
-                    ] as const
-                  ).map(([k, v]) => (
-                    <div key={k} className="min-w-0">
-                      <dt className="text-[11px] uppercase tracking-[0.28em]" style={{ color: CYAN }}>
-                        {k}
-                      </dt>
-                      <dd className="mt-0.5 text-white">{v}</dd>
-                    </div>
-                  ))}
-                  <div className="col-span-2 min-w-0">
-                    <dt className="text-[11px] uppercase tracking-[0.28em]" style={{ color: CYAN }}>
-                      Form
-                    </dt>
-                    <dd className="mt-0.5 text-white">{p.form}</dd>
-                  </div>
-                </dl>
+                {facts.length > 0 && (
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]" style={{ fontFamily: F_MONO }}>
+                    {facts.map(([k, v]) => (
+                      <div key={k} className={cx("min-w-0", k === "Form" && "col-span-2")}>
+                        <dt className="text-[11px] uppercase tracking-[0.28em]" style={{ color: CYAN }}>
+                          {k}
+                        </dt>
+                        <dd className="mt-0.5 break-words text-white">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
 
                 <Outcome p={p} team={team} helpers={helpers} />
               </div>
@@ -504,7 +512,7 @@ const Outcome = ({ p, team, helpers }: { p: SitePlayer; team: SiteTeam | null; h
             To
           </span>
           {team && <Coin team={team} helpers={helpers} size={34} />}
-          <span className="min-w-0 truncate text-[16px] font-extrabold uppercase tracking-[0.04em]" style={{ fontFamily: F_HEAD, ...neonText(colour, 0.3) }}>
+          <span className="sws-padglow min-w-0 truncate text-[16px] font-extrabold uppercase tracking-[0.04em]" style={{ fontFamily: F_HEAD, ...neonText(colour, 0.3) }}>
             {p.teamName}
           </span>
         </div>
@@ -578,17 +586,19 @@ const LiveCabinet = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }
           Now playing
         </div>
         <div className="mt-2 min-w-0">
-          <Chrome className="uppercase" style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: "clamp(28px, 5.2vw, 60px)", lineHeight: 1.05, letterSpacing: "0.03em", transform: "skewX(-7deg)", paddingInline: "0.06em" }}>
+          <Chrome className="uppercase" style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: t.name.length > 40 ? "clamp(24px, 4vw, 44px)" : "clamp(28px, 5.2vw, 60px)", lineHeight: 1.05, letterSpacing: "0.03em", transform: "skewX(-7deg)", paddingInline: "0.06em", overflowWrap: "anywhere" }}>
             {t.name}
           </Chrome>
         </div>
-        <div className="sws-legible mt-3 text-[13px] uppercase tracking-[0.18em] text-white/80" style={{ fontFamily: F_MONO }}>
-          {t.venue}, {t.city} · by {t.hostName}
-        </div>
+        {(placeOf(t) || t.hostName) && (
+          <div className="sws-legible mt-3 text-[13px] uppercase tracking-[0.18em] text-white/80" style={{ fontFamily: F_MONO }}>
+            {joinParts([placeOf(t), t.hostName && `by ${t.hostName}`])}
+          </div>
+        )}
         <div className="mt-4 flex flex-wrap gap-1.5 text-[12px]">
-          {t.playerCategories.map((c) => (
+          {t.playerCategories.filter(Boolean).map((c) => (
             <Chip key={c} colour={catColour(c, t.playerCategories)}>
-              {c} · {helpers.formatPts(t.categoryBasePrices[c] ?? 0)}
+              {joinParts([c, t.categoryBasePrices[c] != null && helpers.formatPts(t.categoryBasePrices[c])])}
             </Chip>
           ))}
         </div>
@@ -618,10 +628,10 @@ const LiveCabinet = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }
   </motion.button>
 );
 
-const Tape = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }) => {
+const Tape = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHelpers; i: number }) => {
   const s = STATUS[t.status];
   return (
-    <motion.button variants={itemV} type="button" onClick={() => helpers.go.tournament(t._id)} className="sws-tape" aria-label={`${t.name}, ${s.label}, open tournament`}>
+    <motion.button variants={itemV} custom={i} type="button" onClick={() => helpers.go.tournament(t._id)} className="sws-tape" aria-label={`${t.name}, ${s.label}, open tournament`}>
       <div className="sws-label">
         <div className={cx("sws-stripes", s.stripes)} />
         <div className="px-3 pb-3 pt-2">
@@ -632,9 +642,11 @@ const Tape = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }) => {
           <div className="mt-1.5 line-clamp-2 min-h-[2.3em] text-[17px] font-black uppercase leading-[1.15] tracking-[0.02em] text-[#1b0738]" style={{ fontFamily: F_HEAD }}>
             {t.name}
           </div>
-          <div className="mt-1 truncate text-[12px] uppercase tracking-[0.12em] text-[#4a2e6e]" style={{ fontFamily: F_MONO }}>
-            {t.city} · {t.hostName}
-          </div>
+          {joinParts([t.city, t.hostName]) && (
+            <div className="mt-1 truncate text-[12px] uppercase tracking-[0.12em] text-[#4a2e6e]" style={{ fontFamily: F_MONO }}>
+              {joinParts([t.city, t.hostName])}
+            </div>
+          )}
         </div>
       </div>
 
@@ -659,7 +671,7 @@ const Tape = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers }) => {
 
       <div className="mt-3 px-1" style={{ fontFamily: F_MONO }}>
         <div className="flex flex-wrap gap-1.5 text-[11px]">
-          {t.playerCategories.map((c) => (
+          {t.playerCategories.filter(Boolean).map((c) => (
             <Chip key={c} colour={t.status === "completed" ? "#c9c3d9" : catColour(c, t.playerCategories)}>
               {c}
             </Chip>
@@ -703,8 +715,8 @@ const Tournaments = (props: PageProps) => {
       <div className="mt-10 sm:mt-14">
         <SectionHead title="The tape shelf" colour={MAG} aside={`${rest.length} tapes`} />
         <motion.div variants={listV} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {rest.map((t) => (
-            <Tape key={t._id} t={t} helpers={helpers} />
+          {rest.map((t, i) => (
+            <Tape key={t._id} t={t} helpers={helpers} i={i} />
           ))}
         </motion.div>
       </div>
@@ -726,6 +738,7 @@ const Tournament = (props: PageProps) => {
   const s = STATUS[t.status];
   const top = useMemo(() => data.players.filter((p) => p.state === "sold").sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0)).slice(0, 5), [data.players]);
   const teamsByPurse = useMemo(() => [...data.teams].sort((a, b) => b.totalSpent - a.totalSpent), [data.teams]);
+  const cats = t.playerCategories.filter(Boolean);
 
   return (
     <Shell props={props} active="tournaments">
@@ -747,16 +760,17 @@ const Tournament = (props: PageProps) => {
             <motion.h1 className="mt-5 max-w-full" initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.15 }}>
               <Chrome
                 className="uppercase"
-                style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: "clamp(30px, 6.6vw, 82px)", lineHeight: 1.04, letterSpacing: "0.03em", transform: "skewX(-8deg)", paddingInline: "0.08em", textWrap: "balance" } as CSSProperties}
+                style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: t.name.length > 40 ? "clamp(26px, 5vw, 60px)" : "clamp(30px, 6.6vw, 82px)", lineHeight: 1.04, letterSpacing: "0.03em", transform: "skewX(-8deg)", paddingInline: "0.08em", textWrap: "balance", overflowWrap: "anywhere" } as CSSProperties}
               >
                 {t.name}
               </Chrome>
             </motion.h1>
-            <div className="sws-legible mt-4 max-w-2xl text-[13px] uppercase tracking-[0.18em] text-white/85 sm:text-[14px]" style={{ fontFamily: F_MONO }}>
-              {t.venue}, {t.city}
-              <br />
-              Hosted by {t.hostName}
-            </div>
+            {(placeOf(t) || t.hostName) && (
+              <div className="sws-legible mt-4 max-w-2xl text-[13px] uppercase tracking-[0.18em] text-white/85 sm:text-[14px]" style={{ fontFamily: F_MONO }}>
+                {placeOf(t) && <div>{placeOf(t)}</div>}
+                {t.hostName && <div>Hosted by {t.hostName}</div>}
+              </div>
+            )}
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={helpers.go.players} className="sws-btn sws-btn-hot text-[13px]" style={{ fontFamily: F_HEAD }}>
                 Players <span aria-hidden>▶</span>
@@ -776,14 +790,14 @@ const Tournament = (props: PageProps) => {
           <Hud label="Budget / team" value={helpers.formatPts(t.totalBudget)} unit="PTS" big />
           <Hud label="Players / team" value={`${t.minPlayersPerTeam}–${t.maxPlayersPerTeam}`} big />
           <Hud label="Sold / registered" value={`${t.soldCount}/${t.playerCount}`} colour={MAG} big />
-          <Hud label="Total spent" value={helpers.formatPts(t.totalSpent)} unit="PTS" colour={SUN} big />
+          <Hud label="Total spent" value={helpers.formatPts(t.totalSpent)} unit="PTS" colour={SUN} big className="col-span-2 sm:col-span-1" />
           <div className="col-span-2 sm:col-span-3 lg:col-span-5">
             <Bar value={t.soldCount / Math.max(1, t.playerCount)} colour={MAG} />
           </div>
         </div>
       </Reveal>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6">
+      <div className={cx("mt-10 grid gap-8 lg:gap-6", cats.length > 0 && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
         {/* high scores */}
         <section className="min-w-0">
           <SectionHead title="High scores" colour={CYAN} aside="Top buys" />
@@ -793,7 +807,7 @@ const Tournament = (props: PageProps) => {
                 {top.map((p, i) => {
                   const c = helpers.teamColour(p.teamName);
                   return (
-                    <motion.li key={p._id} variants={itemV}>
+                    <motion.li key={p._id} variants={itemV} custom={i}>
                       <button type="button" onClick={() => helpers.openPlayer(p)} className="sws-row flex w-full min-w-0 items-center gap-3 rounded-[4px] px-2 py-2 text-left sm:px-3" style={colourVars(c)}>
                         <span className="w-9 shrink-0 text-[14px] sm:w-11" style={{ color: i === 0 ? SUN : "var(--sws-faint)" }}>
                           {["1ST", "2ND", "3RD", "4TH", "5TH"][i]}
@@ -826,36 +840,40 @@ const Tournament = (props: PageProps) => {
         </section>
 
         {/* categories */}
+        {cats.length > 0 && (
         <section className="min-w-0">
           <SectionHead title="Categories" colour={SUN} aside="Base price" />
           <motion.ul variants={listV} initial="hidden" animate="show" className="flex flex-col gap-2.5">
-            {t.playerCategories.map((c, i) => {
+            {cats.map((c, i) => {
               const cc = catColour(c, t.playerCategories);
               const n = data.players.filter((p) => p.playerCategory === c).length;
               return (
-                <motion.li key={c} variants={itemV} className="sws-tile items-center gap-4 px-4 py-3.5" style={{ ...colourVars(cc), flexDirection: "row" }}>
+                <motion.li key={c} variants={itemV} custom={i} className="sws-tile items-center gap-4 px-4 py-3.5" style={{ ...colourVars(cc), flexDirection: "row" }}>
                   <span className="w-14 shrink-0 text-[11px] uppercase tracking-[0.2em] text-white/60" style={{ fontFamily: F_MONO }}>
                     Lvl {i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[18px] font-black uppercase tracking-[0.06em]" style={{ fontFamily: F_HEAD, ...neonText(cc, 0.4) }}>
+                    <span className="sws-padglow block truncate text-[18px] font-black uppercase tracking-[0.06em]" style={{ fontFamily: F_HEAD, ...neonText(cc, 0.4) }}>
                       {c}
                     </span>
                     <span className="block text-[12px] uppercase tracking-[0.18em] text-white/70" style={{ fontFamily: F_MONO }}>
                       {n} players
                     </span>
                   </span>
-                  <span className="shrink-0 text-right leading-none">
-                    <span className="sws-tnum text-[20px] font-black text-white" style={{ fontFamily: F_HEAD }}>
-                      {helpers.formatPts(t.categoryBasePrices[c] ?? 0)}
+                  {t.categoryBasePrices[c] != null && (
+                    <span className="shrink-0 text-right leading-none">
+                      <span className="sws-tnum text-[20px] font-black text-white" style={{ fontFamily: F_HEAD }}>
+                        {helpers.formatPts(t.categoryBasePrices[c])}
+                      </span>
+                      <span className="ml-1 text-[11px] font-bold tracking-[0.18em] text-white/70">PTS</span>
                     </span>
-                    <span className="ml-1 text-[11px] font-bold tracking-[0.18em] text-white/70">PTS</span>
-                  </span>
+                  )}
                 </motion.li>
               );
             })}
           </motion.ul>
         </section>
+        )}
       </div>
 
       {/* teams teaser */}
@@ -870,8 +888,8 @@ const Tournament = (props: PageProps) => {
           }
         />
         <motion.div variants={listV} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-          {teamsByPurse.map((tm) => (
-            <motion.button key={tm._id} variants={itemV} type="button" onClick={() => helpers.go.team(tm._id)} className="sws-tile p-3.5" style={colourVars(helpers.teamColour(tm))} aria-label={`${tm.name}, open team`}>
+          {teamsByPurse.map((tm, i) => (
+            <motion.button key={tm._id} variants={itemV} custom={i} type="button" onClick={() => helpers.go.team(tm._id)} className="sws-tile p-3.5" style={colourVars(helpers.teamColour(tm))} aria-label={`${tm.name}, open team`}>
               <span className="flex min-w-0 items-center gap-3">
                 <Coin team={tm} helpers={helpers} size={38} />
                 <span className="min-w-0 flex-1">
@@ -919,7 +937,7 @@ const SearchBox = ({ value, onChange, label, placeholder }: { value: string; onC
 const Players = (props: PageProps) => {
   const { data, helpers } = props;
   const f = usePlayerFilters(data.players);
-  const cats = data.tournament.playerCategories;
+  const cats = data.tournament.playerCategories.filter(Boolean);
   const tabs = [
     ["all", "All", LILAC],
     ["sold", STATE_LABEL.sold, MAG],
@@ -988,10 +1006,10 @@ const Players = (props: PageProps) => {
 
 /* ── Teams ────────────────────────────────────────────────────────────── */
 
-const TeamCard = ({ t, helpers }: { t: SiteTeam; helpers: SiteHelpers }) => {
+const TeamCard = ({ t, helpers, i }: { t: SiteTeam; helpers: SiteHelpers; i: number }) => {
   const colour = helpers.teamColour(t);
   return (
-    <motion.button variants={itemV} type="button" onClick={() => helpers.go.team(t._id)} className="sws-tile" style={colourVars(colour)} aria-label={`${t.name}, open team`}>
+    <motion.button variants={itemV} custom={i} type="button" onClick={() => helpers.go.team(t._id)} className="sws-tile" style={colourVars(colour)} aria-label={`${t.name}, open team`}>
       <div className="flex min-w-0 items-center gap-3 px-4 pb-3 pt-4">
         <Coin team={t} helpers={helpers} size={52} />
         <div className="min-w-0 flex-1">
@@ -999,7 +1017,7 @@ const TeamCard = ({ t, helpers }: { t: SiteTeam; helpers: SiteHelpers }) => {
             {t.name}
           </div>
           <div className="mt-1 truncate text-[12px] uppercase tracking-[0.14em] text-white/70" style={{ fontFamily: F_MONO }}>
-            Owner {t.owner.name}
+            Owner {t.owner.name || "TBA"}
           </div>
         </div>
       </div>
@@ -1059,8 +1077,8 @@ const Teams = (props: PageProps) => {
       <div className="mt-6">
         {s.filtered.length ? (
           <motion.div key={s.query} variants={listV} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {s.filtered.map((t) => (
-              <TeamCard key={t._id} t={t} helpers={helpers} />
+            {s.filtered.map((t, i) => (
+              <TeamCard key={t._id} t={t} helpers={helpers} i={i} />
             ))}
           </motion.div>
         ) : (
@@ -1097,18 +1115,18 @@ const Team = (props: PageProps) => {
                 {data.tournament.name}
               </div>
               <h1 className="mt-2 min-w-0">
-                <Chrome className="uppercase" style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: "clamp(30px, 6vw, 68px)", lineHeight: 1.04, letterSpacing: "0.03em", transform: "skewX(-8deg)", paddingInline: "0.08em" }}>
+                <Chrome className="uppercase" style={{ fontFamily: F_HEAD, fontWeight: 900, fontSize: t.name.length > 24 ? "clamp(26px, 5vw, 56px)" : "clamp(30px, 6vw, 68px)", lineHeight: 1.04, letterSpacing: "0.03em", transform: "skewX(-8deg)", paddingInline: "0.08em", overflowWrap: "anywhere" }}>
                   {t.name}
                 </Chrome>
               </h1>
               <dl className="mt-4 grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:justify-start" style={{ fontFamily: F_MONO }}>
                 {(
                   [
-                    ["Owner", t.owner.name],
+                    ["Owner", t.owner.name || "TBA"],
                     ["Tel", t.owner.mobile],
                     ["Mail", t.owner.email],
                   ] as const
-                ).map(([k, v]) => (
+                ).filter((row) => Boolean(row[row.length - 1])).map(([k, v]) => (
                   <div key={k} className="flex min-w-0 items-baseline gap-2">
                     <dt className="w-12 shrink-0 text-[11px] uppercase tracking-[0.25em] sm:w-auto" style={{ color: CYAN }}>
                       {k}

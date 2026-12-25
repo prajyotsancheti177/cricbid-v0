@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { RollingNumber } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SiteTeam, SiteThemeModule, SiteTournament } from "../../contract";
-import { purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { joinParts, placeOf, purseUsed, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import {
   BackLink,
   Bar,
@@ -36,8 +36,10 @@ import {
  * colour in the sky; a sold player's sheet blooms in the buyer's colour.
  */
 
+/** Day / month / year for the date block, or null when the date is not set. */
 const dateParts = (iso: string) => {
-  const d = new Date(iso);
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return null;
   return {
     day: d.toLocaleDateString("en-IN", { day: "2-digit" }),
     month: d.toLocaleDateString("en-IN", { month: "short" }),
@@ -46,7 +48,7 @@ const dateParts = (iso: string) => {
 };
 
 const SearchField = ({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) => (
-  <label className="aus-field min-w-0 flex-1">
+  <label className="aus-field min-w-0 flex-auto">
     <Icon d={ICON.search} size={18} className="aus-ink3 shrink-0" />
     <span className="sr-only">{label}</span>
     <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} />
@@ -66,7 +68,7 @@ const Mini = ({ label, value }: { label: string; value: string }) => (
 
 const CategoryChips = ({ t, helpers, prices = false }: { t: SiteTournament; helpers: SiteHelpers; prices?: boolean }) => (
   <div className="flex flex-wrap gap-1.5">
-    {t.playerCategories.map((c) => (
+    {t.playerCategories.filter(Boolean).map((c) => (
       <span key={c} className="aur-chip">
         {c}
         {prices && <span className="aur-num text-white/90">{helpers.formatPts(t.categoryBasePrices[c] ?? 0)}</span>}
@@ -80,7 +82,7 @@ const FeaturedTournament = ({ t, helpers }: { t: SiteTournament; helpers: SiteHe
   const frac = t.playerCount ? t.soldCount / t.playerCount : 0;
   return (
     <Rise i={3}>
-      <button type="button" onClick={() => helpers.go.tournament(t._id)} className="aus-card aur-glass group relative overflow-hidden p-5 sm:p-8 lg:p-10" style={{ borderRadius: 32 }}>
+      <button type="button" onClick={() => helpers.go.tournament(t._id)} className="aus-card aur-glass group relative block overflow-hidden p-5 sm:p-8 lg:p-10" style={{ borderRadius: 32 }}>
         <Wash />
         <span className="aus-card-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -92,12 +94,12 @@ const FeaturedTournament = ({ t, helpers }: { t: SiteTournament; helpers: SiteHe
               </span>
             </div>
             <h2 className="aur-display mt-5 text-[clamp(30px,4.6vw,64px)] font-light leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">{t.name}</h2>
-            <p className="aus-ink2 mt-3 flex items-start gap-2 text-[14.5px] leading-relaxed">
-              <Icon d={ICON.pin} size={16} className="mt-0.5 shrink-0" />
-              <span>
-                {t.venue}, {t.city} · hosted by {t.hostName}
-              </span>
-            </p>
+            {(placeOf(t) || t.hostName) && (
+              <p className="aus-ink2 mt-3 flex items-start gap-2 text-[14.5px] leading-relaxed">
+                <Icon d={placeOf(t) ? ICON.pin : ICON.user} size={16} className="mt-0.5 shrink-0" />
+                <span>{joinParts([placeOf(t), t.hostName && `Hosted by ${t.hostName}`])}</span>
+              </p>
+            )}
             <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
               <Mini label="Teams" value={String(t.noOfTeams)} />
               <Mini label="Budget / team" value={`${helpers.formatPts(t.totalBudget)} Pts`} />
@@ -141,19 +143,17 @@ const TournamentCard = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHel
         <span className="aus-card-glow" />
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex items-baseline gap-2">
-            <span className={`aur-display text-[44px] font-extralight leading-none tracking-[-0.05em] ${done ? "text-white/70" : ""}`}>{d.day}</span>
+            <span className={`aur-display text-[44px] font-extralight leading-none tracking-[-0.05em] ${done ? "text-white/70" : ""}`}>{d ? d.day : "TBA"}</span>
             <span className="aus-ink2 text-[12px] font-semibold uppercase leading-tight tracking-[0.14em]">
-              {d.month}
+              {d ? d.month : "Auction"}
               <br />
-              {d.year}
+              {d ? d.year : "date"}
             </span>
           </div>
           <StatusChip status={t.status} />
         </div>
         <h3 className="aur-display relative mt-5 text-[21px] font-semibold leading-tight tracking-[-0.02em] [text-wrap:balance]">{t.name}</h3>
-        <p className="aus-ink2 relative mt-1.5 truncate text-[13.5px]">
-          {t.city} · {t.hostName}
-        </p>
+        {joinParts([t.city, t.hostName]) && <p className="aus-ink2 relative mt-1.5 truncate text-[13.5px]">{joinParts([t.city, t.hostName])}</p>}
         <div className="relative mt-5 grid grid-cols-3 gap-3">
           <Mini label="Teams" value={String(t.noOfTeams)} />
           <Mini label="Budget" value={helpers.formatPts(t.totalBudget)} />
@@ -181,11 +181,16 @@ const TournamentCard = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHel
 const Tournaments = (props: PageProps) => {
   const { data, helpers } = props;
   const { live, upcoming, completed } = useMemo(() => {
-    const by = (a: SiteTournament, b: SiteTournament) => +new Date(a.auctionDate) - +new Date(b.auctionDate);
+    // Undated tournaments sort after dated ones.
+    const when = (t: SiteTournament) => {
+      const n = t.auctionDate ? +new Date(t.auctionDate) : NaN;
+      return Number.isNaN(n) ? Number.MAX_SAFE_INTEGER : n;
+    };
+    const by = (a: SiteTournament, b: SiteTournament) => when(a) - when(b);
     return {
       live: data.tournaments.filter((t) => t.status === "live"),
       upcoming: data.tournaments.filter((t) => t.status === "upcoming").sort(by),
-      completed: data.tournaments.filter((t) => t.status === "completed").sort((a, b) => by(b, a)),
+      completed: data.tournaments.filter((t) => t.status === "completed").sort((a, b) => (a.auctionDate && b.auctionDate ? by(b, a) : by(a, b))),
     };
   }, [data.tournaments]);
   return (
@@ -234,7 +239,8 @@ const Tournament = (props: PageProps) => {
   const frac = t.playerCount ? t.soldCount / t.playerCount : 0;
   const top = useMemo(() => data.players.filter((p) => p.state === "sold").sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0)).slice(0, 5), [data.players]);
   const teams = useMemo(() => [...data.teams].sort((a, b) => b.totalSpent - a.totalSpent), [data.teams]);
-  const maxBase = Math.max(1, ...t.playerCategories.map((c) => t.categoryBasePrices[c] ?? 0));
+  const cats = t.playerCategories.filter(Boolean);
+  const maxBase = Math.max(1, ...cats.map((c) => t.categoryBasePrices[c] ?? 0));
 
   return (
     <Shell props={props} active="tournaments">
@@ -252,16 +258,22 @@ const Tournament = (props: PageProps) => {
                 </span>
               </div>
               <h1 className="aur-display mt-6 text-[clamp(36px,6.2vw,88px)] font-extralight leading-[0.98] tracking-[-0.04em] [text-wrap:balance]">{t.name}</h1>
-              <div className="aus-ink2 mt-5 flex flex-col gap-2 text-[14.5px] sm:flex-row sm:flex-wrap sm:gap-x-6">
-                <span className="flex items-start gap-2">
-                  <Icon d={ICON.pin} size={16} className="mt-0.5 shrink-0" />
-                  {t.venue}, {t.city}
-                </span>
-                <span className="flex items-start gap-2">
-                  <Icon d={ICON.user} size={16} className="mt-0.5 shrink-0" />
-                  Hosted by {t.hostName}
-                </span>
-              </div>
+              {(placeOf(t) || t.hostName) && (
+                <div className="aus-ink2 mt-5 flex flex-col gap-2 text-[14.5px] sm:flex-row sm:flex-wrap sm:gap-x-6">
+                  {placeOf(t) && (
+                    <span className="flex items-start gap-2">
+                      <Icon d={ICON.pin} size={16} className="mt-0.5 shrink-0" />
+                      {placeOf(t)}
+                    </span>
+                  )}
+                  {t.hostName && (
+                    <span className="flex items-start gap-2">
+                      <Icon d={ICON.user} size={16} className="mt-0.5 shrink-0" />
+                      Hosted by {t.hostName}
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="mt-8 flex flex-wrap gap-3">
                 <button type="button" onClick={() => helpers.go.players()} className="aus-btn aus-btn-primary">
                   Explore players <Icon d={ICON.arrowR} className="aus-arrow" />
@@ -299,10 +311,11 @@ const Tournament = (props: PageProps) => {
         </div>
       </div>
 
+      {cats.length > 0 && (
       <section className="mt-14 sm:mt-20">
-        <SectionHead title="Categories & base prices" count={t.playerCategories.length} />
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {t.playerCategories.map((c, i) => {
+        <SectionHead title="Categories & base prices" count={cats.length} />
+        <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${cats.length === 3 ? "lg:grid-cols-3" : cats.length <= 2 ? "" : "lg:grid-cols-4"}`}>
+          {cats.map((c, i) => {
             const v = t.categoryBasePrices[c] ?? 0;
             return (
               <Rise key={c} i={i} className="aus-card relative overflow-hidden px-4 py-5 sm:px-6 sm:py-6">
@@ -321,6 +334,7 @@ const Tournament = (props: PageProps) => {
           })}
         </div>
       </section>
+      )}
 
       {top.length > 0 && (
         <section className="mt-14 sm:mt-20">
@@ -330,7 +344,7 @@ const Tournament = (props: PageProps) => {
               const c = helpers.teamColour(p.teamName);
               return (
                 <Rise key={p._id} i={i} className="min-w-0">
-                  <button type="button" onClick={() => helpers.openPlayer(p)} className="aus-card overflow-hidden p-2" style={{ "--c": rgb(glowable(c)) } as CSSProperties}>
+                  <button type="button" onClick={() => helpers.openPlayer(p)} className="aus-card block overflow-hidden p-2" style={{ "--c": rgb(glowable(c)) } as CSSProperties}>
                     <span className="aus-card-glow" />
                     <div className="relative aspect-[3/4] overflow-hidden rounded-[16px] bg-[#0a0f22]">
                       <Portrait p={p} helpers={helpers} monogram={44} />
@@ -409,7 +423,7 @@ const Tournament = (props: PageProps) => {
 const Players = (props: PageProps) => {
   const { data, helpers } = props;
   const f = usePlayerFilters(data.players);
-  const cats = ["all", ...data.tournament.playerCategories];
+  const cats = ["all", ...data.tournament.playerCategories.filter(Boolean)];
   const clear = () => {
     f.setQuery("");
     f.setCategory("all");
@@ -482,7 +496,7 @@ const TeamCard = ({ t, helpers, i }: { t: SiteTeam; helpers: SiteHelpers; i: num
           <TeamBadge team={t} helpers={helpers} size={54} />
           <div className="min-w-0">
             <div className="aur-display truncate text-[18px] font-semibold tracking-[-0.015em]">{t.name}</div>
-            <div className="aus-ink2 truncate text-[13px]">Owner · {t.owner.name}</div>
+            <div className="aus-ink2 truncate text-[13px]">{t.owner.name ? `Owner · ${t.owner.name}` : "Owner TBA"}</div>
           </div>
         </div>
         <div className="relative mt-6 flex items-end justify-between gap-3">
@@ -587,6 +601,14 @@ const Team = (props: PageProps) => {
   const c = helpers.teamColour(t);
   const rc = readable(c);
   const open = Math.max(0, t.maxPlayersPerTeam - t.players.length);
+  // Owner always shows ("TBA" when unnamed); mobile and email only when present.
+  const contacts = (
+    [
+      [ICON.user, "Owner", t.owner.name || "TBA"],
+      [ICON.phone, "Mobile", t.owner.mobile],
+      [ICON.mail, "Email", t.owner.email],
+    ] as const
+  ).filter((row) => Boolean(row[2]));
   return (
     <Shell props={props} active="teams" tint={c}>
       <BackLink label="All teams" onClick={() => helpers.go.teams()} />
@@ -604,14 +626,8 @@ const Team = (props: PageProps) => {
                   <h1 className="aur-display mt-3 break-words text-[clamp(36px,6vw,80px)] font-extralight leading-[0.98] tracking-[-0.04em]">{t.name}</h1>
                 </div>
               </div>
-              <div className="mt-8 grid gap-2 sm:grid-cols-3">
-                {(
-                  [
-                    [ICON.user, "Owner", t.owner.name],
-                    [ICON.phone, "Mobile", t.owner.mobile],
-                    [ICON.mail, "Email", t.owner.email],
-                  ] as const
-                ).map(([d, label, v]) => (
+              <div className={`mt-8 grid gap-2 ${contacts.length === 3 ? "sm:grid-cols-3" : contacts.length === 2 ? "sm:grid-cols-2" : "sm:max-w-[360px]"}`}>
+                {contacts.map(([d, label, v]) => (
                   <div key={label} className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-3">
                     <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06]" style={{ color: rc }}>
                       <Icon d={d} size={16} />

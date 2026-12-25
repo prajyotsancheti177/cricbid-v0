@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { PlayerPhoto, RollingNumber } from "../../../auction-themes/kit";
 import type { PageProps, SiteHelpers, SitePlayer, SiteThemeModule, SiteTournament } from "../../contract";
-import { STATE_LABEL, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, squadFill, usePlayerFilters, useTeamSearch } from "../../kit";
 import {
   BackTab,
   EASE_OUT,
@@ -16,6 +16,7 @@ import {
   Strap,
   TeamBadge,
   TeamCard,
+  catLabel,
   inkOn,
   rise,
 } from "./parts";
@@ -29,8 +30,10 @@ import {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** Day / month / year / time of an ISO date, or null when there is no (valid) date. */
 const dateParts = (iso: string) => {
-  const d = new Date(iso);
+  const d = new Date(iso || "");
+  if (!iso || Number.isNaN(+d)) return null;
   return {
     day: d.toLocaleDateString("en-IN", { day: "2-digit" }),
     month: d.toLocaleDateString("en-IN", { month: "short" }).toUpperCase(),
@@ -39,20 +42,32 @@ const dateParts = (iso: string) => {
   };
 };
 
+/** Sort key for an auction date; undated tournaments go last (upcoming) or first-from-bottom (completed). */
+const when = (iso: string, missing: number) => {
+  const n = +new Date(iso || "");
+  return iso && !Number.isNaN(n) ? n : missing;
+};
+
+const hostLine = (t: SiteTournament) => (t.hostName ? `Host ${t.hostName}` : "");
+
 /* ── Tournaments ──────────────────────────────────────────────────────── */
 
-const CategoryChips = ({ t, light = false }: { t: SiteTournament; light?: boolean }) => (
+const CategoryChips = ({ t, light = false }: { t: SiteTournament; light?: boolean }) => {
+  const cats = t.playerCategories.filter(Boolean);
+  if (!cats.length) return null;
+  return (
   <div className="flex flex-wrap gap-1">
-    {t.playerCategories.map((c) => (
+    {cats.map((c) => (
       <span
         key={c}
         className={`sn-cond px-2 py-0.5 text-[13px] font-bold uppercase tracking-[0.1em] ${light ? "bg-[var(--sn-ink)] text-white" : "bg-white/[0.08] text-white/85 ring-1 ring-inset ring-white/10"}`}
       >
-        {c === "Icon" ? "Icon" : `Cat ${c}`}
+        {catLabel(c)}
       </span>
     ))}
   </div>
-);
+  );
+};
 
 const MiniStat = ({ label, value }: { label: string; value: string }) => (
   <div className="min-w-0 bg-[rgba(20,22,28,0.9)] px-3 py-2">
@@ -83,9 +98,7 @@ const LeadStory = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteH
           <span className="sn-tab sn-tab--red h-8 text-[17px]">
             <span className="sn-dot text-white" /> Live now
           </span>
-          <span className="sn-tab sn-tab--paper sn-tnum h-7 text-[14px]">
-            {d.day} {d.month} · {d.time}
-          </span>
+          <span className="sn-tab sn-tab--paper sn-tnum h-7 text-[14px]">{d ? `${d.day} ${d.month} · ${d.time}` : helpers.formatDate(t.auctionDate)}</span>
         </div>
         <div className="relative z-[5]">
           <div className="sn-cond text-[14px] font-bold uppercase tracking-[0.2em] text-white/70">Spent so far</div>
@@ -106,9 +119,7 @@ const LeadStory = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteH
       <div className="flex min-w-0 flex-col p-4 sm:p-6">
         <span className="sn-tab sn-tab--dark h-8 self-start text-[16px] ring-1 ring-white/15">Breaking</span>
         <h2 className="sn-headbar break-words px-3 pb-1 pt-3 text-[clamp(2rem,5vw,3.4rem)]">{t.name}</h2>
-        <div className="sn-subbar px-3 py-2 text-[15px]">
-          {t.venue}, {t.city} · Host {t.hostName}
-        </div>
+        {joinParts([placeOf(t), hostLine(t)]) && <div className="sn-subbar break-words px-3 py-2 text-[15px]">{joinParts([placeOf(t), hostLine(t)])}</div>}
         <div className="mt-4 grid grid-cols-2 gap-px bg-white/10 sm:grid-cols-4">
           <MiniStat label="Teams" value={String(t.noOfTeams)} />
           <MiniStat label="Budget / team" value={helpers.formatPts(t.totalBudget)} />
@@ -144,21 +155,28 @@ const StoryCard = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHelpers;
     >
       {/* date block */}
       <div className={`sn-cond flex w-[70px] shrink-0 flex-col items-center justify-center text-center sm:w-[92px] ${done ? "bg-[#2a2e36]" : "bg-[var(--sn-red)]"}`}>
-        <span className="sn-tnum text-[34px] font-black leading-none sm:text-[44px]">{d.day}</span>
-        <span className="text-[16px] font-extrabold tracking-[0.12em] sm:text-[18px]">{d.month}</span>
-        <span className="sn-tnum mt-0.5 text-[13px] font-bold text-white/80">{d.year}</span>
+        {d ? (
+          <>
+            <span className="sn-tnum text-[34px] font-black leading-none sm:text-[44px]">{d.day}</span>
+            <span className="text-[16px] font-extrabold tracking-[0.12em] sm:text-[18px]">{d.month}</span>
+            <span className="sn-tnum mt-0.5 text-[13px] font-bold text-white/80">{d.year}</span>
+          </>
+        ) : (
+          <>
+            <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-white/85">Date</span>
+            <span className="text-[30px] font-black leading-none sm:text-[38px]">TBA</span>
+          </>
+        )}
       </div>
       <div className="min-w-0 flex-1 p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={`sn-tab ${st.tone} h-7 text-[14px] ${t.status === "upcoming" ? "ring-1 ring-white/20" : ""}`}>{st.label}</span>
-          <span className="sn-cond text-[14px] font-bold uppercase tracking-[0.12em] text-white/65">
-            {t.city} · {d.time}
-          </span>
+          {joinParts([t.city, d?.time]) && (
+            <span className="sn-cond text-[14px] font-bold uppercase tracking-[0.12em] text-white/65">{joinParts([t.city, d?.time])}</span>
+          )}
         </div>
         <div className={`sn-headbar ${done ? "sn-headbar--grey" : ""} mt-1.5 break-words px-2.5 pb-1 pt-2.5 text-[clamp(1.45rem,3.4vw,1.9rem)]`}>{t.name}</div>
-        <div className="sn-subbar truncate px-2.5 py-1.5 text-[14px]">
-          Host {t.hostName} · {t.venue}
-        </div>
+        {joinParts([hostLine(t), t.venue]) && <div className="sn-subbar truncate px-2.5 py-1.5 text-[14px]">{joinParts([hostLine(t), t.venue])}</div>}
         <div className="sn-cond sn-tnum mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[15px] font-bold uppercase tracking-[0.04em] sm:grid-cols-4">
           <span className="text-white/60">
             Teams <b className="text-white">{t.noOfTeams}</b>
@@ -173,7 +191,7 @@ const StoryCard = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHelpers;
             {done ? "Sold" : "Reg."} <b className="text-white">{done ? `${t.soldCount}/${t.playerCount}` : t.playerCount}</b>
           </span>
         </div>
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <CategoryChips t={t} />
           {done && (
             <span className="sn-cond sn-tnum shrink-0 text-[14px] font-bold uppercase tracking-[0.08em] text-white/70">{helpers.formatPts(t.totalSpent)} Pts spent</span>
@@ -188,8 +206,8 @@ const StoryCard = ({ t, helpers, i }: { t: SiteTournament; helpers: SiteHelpers;
 const Tournaments = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
   const live = data.tournaments.filter((t) => t.status === "live");
-  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").sort((a, b) => +new Date(a.auctionDate) - +new Date(b.auctionDate));
-  const done = data.tournaments.filter((t) => t.status === "completed").sort((a, b) => +new Date(b.auctionDate) - +new Date(a.auctionDate));
+  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").sort((a, b) => when(a.auctionDate, Infinity) - when(b.auctionDate, Infinity));
+  const done = data.tournaments.filter((t) => t.status === "completed").sort((a, b) => when(b.auctionDate, -Infinity) - when(a.auctionDate, -Infinity));
   const players = data.tournaments.reduce((s, t) => s + t.playerCount, 0);
   return (
     <Shell props={props} active="tournaments">
@@ -263,7 +281,7 @@ const BreakingSold = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: SiteHe
         <span className="sn-bracket tr" />
         <div className="absolute left-3 top-3 z-[4] flex flex-col items-start gap-1">
           <span className="sn-tab sn-tab--red h-8 text-[17px]">Record buy</span>
-          <span className="sn-tab sn-tab--paper sn-tnum h-6 text-[13px]">#{String(p.auctionSerialNumber).padStart(2, "0")} · {p.skill}</span>
+          <span className="sn-tab sn-tab--paper sn-tnum h-6 text-[13px]">{joinParts([`#${String(p.auctionSerialNumber).padStart(2, "0")}`, p.skill])}</span>
         </div>
         <div className="absolute inset-x-3 bottom-3 z-[4]">
           <div className="sn-cond inline-flex items-center gap-2 bg-[var(--sn-red)] px-2 py-1 text-[15px] font-extrabold uppercase italic tracking-[0.08em] text-white">
@@ -296,6 +314,8 @@ const Tournament = (props: PageProps) => {
   const d = dateParts(t.auctionDate);
   const teams = [...data.teams].sort((a, b) => b.remainingBudget - a.remainingBudget);
   const perCat = (c: string) => data.players.filter((p) => p.playerCategory === c);
+  const cats = t.playerCategories.filter(Boolean);
+  const rateCols = ["", "md:grid-cols-1", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"][Math.min(cats.length, 4)];
   return (
     <Shell props={props} active="tournaments">
       <BackTab label="All tournaments" onClick={helpers.go.tournaments} />
@@ -307,12 +327,12 @@ const Tournament = (props: PageProps) => {
             live={t.status === "live"}
             aside={
               <span className="sn-tab sn-tab--dark sn-tnum h-7 text-[14px] not-italic tracking-[0.1em] ring-1 ring-white/15">
-                Auction {helpers.formatDate(t.auctionDate)} · {d.time}
+                {d ? `Auction ${helpers.formatDate(t.auctionDate)} · ${d.time}` : "Auction date TBA"}
               </span>
             }
             headline={t.name}
             size="text-[clamp(2.2rem,6vw,4.4rem)]"
-            sub={[`${t.venue}, ${t.city}`, `Host ${t.hostName}`]}
+            sub={[placeOf(t), hostLine(t)]}
           />
           {/* the numbers desk */}
           <motion.div {...rise(1)} className="mt-6">
@@ -342,7 +362,7 @@ const Tournament = (props: PageProps) => {
               onClick={helpers.go.players}
               className="sn-focus sn-cond group flex h-14 min-w-0 items-center justify-between gap-2 bg-[var(--sn-red)] px-4 text-[19px] font-extrabold uppercase italic tracking-[0.04em] text-white hover:brightness-110"
             >
-              <span className="truncate">Player registry</span>
+              <span className="truncate"><span className="sm:hidden">Players</span><span className="hidden sm:inline">Player registry</span></span>
               <span className="sn-tnum shrink-0 bg-white px-1.5 text-[15px] not-italic text-[var(--sn-red)]">{data.players.length}</span>
             </button>
             <button
@@ -363,15 +383,16 @@ const Tournament = (props: PageProps) => {
       </div>
 
       {/* rate card */}
+      {cats.length > 0 && (
       <section className="mt-10" aria-labelledby="sn-rate">
         <Slug id="sn-rate" label="Rate card" meta="Base price by category" />
-        <div className="grid grid-cols-2 gap-px bg-white/10 md:grid-cols-4">
-          {t.playerCategories.map((c, i) => {
+        <div className={`grid gap-px bg-white/10 ${cats.length === 1 ? "grid-cols-1" : "grid-cols-2"} ${rateCols}`}>
+          {cats.map((c, i) => {
             const ps = perCat(c);
             return (
               <motion.div key={c} {...rise(i)} className="relative min-w-0 bg-[rgba(17,19,24,0.94)] p-4">
                 {c === "Icon" && <span className="absolute inset-x-0 top-0 h-1 bg-[var(--sn-red)]" />}
-                <div className="sn-cond text-[15px] font-extrabold uppercase tracking-[0.14em] text-white/70">{c === "Icon" ? "Icon" : `Category ${c}`}</div>
+                <div className="sn-cond text-[15px] font-extrabold uppercase tracking-[0.14em] text-white/70">{catLabel(c, true)}</div>
                 <div className="sn-cond sn-tnum mt-1 text-[clamp(2rem,5vw,2.8rem)] font-black leading-none">
                   {helpers.formatPts(t.categoryBasePrices[c] ?? 0)}
                   <span className="ml-1 text-[15px] font-bold text-[var(--sn-red-soft)]">PTS</span>
@@ -384,6 +405,7 @@ const Tournament = (props: PageProps) => {
           })}
         </div>
       </section>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-8">
         {/* top buys as a wire */}
@@ -409,7 +431,7 @@ const Tournament = (props: PageProps) => {
                       <span className="flex min-w-0 flex-1 flex-col justify-center px-3">
                         <span className="sn-cond truncate text-[19px] font-extrabold uppercase leading-none">{p.name}</span>
                         <span className="sn-cond mt-1 truncate text-[14px] font-semibold uppercase tracking-[0.08em] text-white/60">
-                          {p.teamName} · {p.skill}
+                          {joinParts([p.teamName, p.skill])}
                         </span>
                       </span>
                       <span className="sn-cond sn-tnum flex shrink-0 items-center pr-3 text-[22px] font-black">{helpers.formatPts(p.amtSold ?? 0)}</span>
@@ -510,9 +532,9 @@ const Players = (props: PageProps) => {
               className="sn-cond min-w-0 flex-1 cursor-pointer bg-transparent pr-3 text-[17px] font-extrabold uppercase text-white outline-none"
             >
               <option value="all">All</option>
-              {t.playerCategories.map((c) => (
+              {t.playerCategories.filter(Boolean).map((c) => (
                 <option key={c} value={c}>
-                  {c === "Icon" ? "Icon" : `Cat ${c}`}
+                  {catLabel(c)}
                 </option>
               ))}
             </select>
@@ -628,6 +650,12 @@ const Team = (props: PageProps) => {
   const t = data.team;
   const c = helpers.teamColour(t);
   const open = Math.max(0, t.maxPlayersPerTeam - t.players.length);
+  const contact = (
+    [
+      ["Mobile", t.owner.mobile],
+      ["Email", t.owner.email],
+    ] as const
+  ).filter(([, v]) => Boolean(v));
   return (
     <Shell props={props} active="teams">
       <BackTab label="Back to teams" onClick={helpers.go.teams} />
@@ -647,21 +675,18 @@ const Team = (props: PageProps) => {
           <Logo className="absolute right-0 top-0 h-6 w-10 text-[11px]" />
         </motion.div>
         <div className="min-w-0">
-          <Strap tab="Team desk" headline={t.name} size="text-[clamp(2.2rem,6vw,4.4rem)]" sub={[`Owner ${t.owner.name}`, data.tournament.name]} />
-          <motion.dl {...rise(1)} className="mt-px grid gap-px bg-white/10 sm:grid-cols-3">
-            {(
-              [
-                ["Owner", t.owner.name],
-                ["Mobile", t.owner.mobile],
-                ["Email", t.owner.email],
-              ] as const
-            ).map(([k, v]) => (
-              <div key={k} className="min-w-0 bg-[rgba(17,19,24,0.94)] px-3 py-2.5">
-                <dt className="sn-cond text-[12px] font-bold uppercase tracking-[0.16em] text-white/55">{k}</dt>
-                <dd className="sn-tnum mt-0.5 break-all text-[15px] font-semibold">{v}</dd>
-              </div>
-            ))}
-          </motion.dl>
+          <Strap tab="Team desk" headline={t.name} size="text-[clamp(2.2rem,6vw,4.4rem)]" sub={[t.owner.name ? `Owner ${t.owner.name}` : "Owner TBA", data.tournament.name]} />
+          {/* contact desk: only when the viewer can see contact details (the strap already names the owner) */}
+          {contact.length > 0 && (
+            <motion.dl {...rise(1)} className={`mt-px grid gap-px bg-white/10 ${contact.length === 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+              {[["Owner", t.owner.name || "TBA"] as const, ...contact].map(([k, v]) => (
+                <div key={k} className="min-w-0 bg-[rgba(17,19,24,0.94)] px-3 py-2.5">
+                  <dt className="sn-cond text-[12px] font-bold uppercase tracking-[0.16em] text-white/55">{k}</dt>
+                  <dd className="sn-tnum mt-0.5 break-all text-[15px] font-semibold">{v}</dd>
+                </div>
+              ))}
+            </motion.dl>
+          )}
         </div>
       </div>
 

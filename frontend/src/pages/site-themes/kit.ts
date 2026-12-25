@@ -13,8 +13,11 @@ import type { PlayerState, SiteHelpers, SitePlayer, SiteTeam } from "./contract"
 
 export const formatPts = (n: number) => Math.round(n || 0).toLocaleString("en-IN");
 
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+export const formatDate = (iso: string) => {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "Date TBA";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+};
 
 export const buildHelpers = (go: SiteHelpers["go"], openPlayer: SiteHelpers["openPlayer"]): SiteHelpers => ({
   formatPts,
@@ -25,6 +28,16 @@ export const buildHelpers = (go: SiteHelpers["go"], openPlayer: SiteHelpers["ope
   go,
   openPlayer,
 });
+
+/**
+ * "Venue, City" from whatever the tournament has; "" when it has neither.
+ * Real tournaments often have no venue or city, so themes print this rather
+ * than the two fields with a comma between them.
+ */
+export const placeOf = (t: { venue?: string; city?: string }) => [t.venue, t.city].filter(Boolean).join(", ");
+
+/** Joins the non-empty parts with a separator, so a missing part leaves no stray " · ". */
+export const joinParts = (parts: Array<string | false | null | undefined>, sep = " · ") => parts.filter(Boolean).join(sep);
 
 export type StateFilter = "all" | PlayerState;
 

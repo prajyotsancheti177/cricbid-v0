@@ -308,6 +308,9 @@ export const Photo = ({ p, helpers, initials = "text-[56px]" }: { p: SitePlayer;
 
 /* ── Player card ──────────────────────────────────────────────────────── */
 
+/** Only the first cards stagger in; the rest of a long registry appears at once. */
+const STAGGER_CAP = 20;
+
 export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: SiteHelpers; i?: number }) => {
   const sold = p.state === "sold";
   const col = sold ? helpers.teamColour(p.teamName) : null;
@@ -317,12 +320,12 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
       type="button"
       onClick={() => helpers.openPlayer(p)}
       className="pts-hover group relative block w-full min-w-0 text-left"
-      initial={{ opacity: 0, y: 22 }}
+      initial={i < STAGGER_CAP ? { opacity: 0, y: 22 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 + Math.min(i, 18) * 0.035, ease: EASE }}
+      transition={{ duration: 0.5, delay: 0.1 + i * 0.035, ease: EASE }}
       aria-label={`${p.name}, number ${p.auctionSerialNumber}, ${outcome}`}
     >
-      <div className="relative aspect-[4/5] w-full" style={{ filter: "drop-shadow(0 12px 22px rgba(0,0,0,0.45))" }}>
+      <div className="relative aspect-[4/5] w-full">
         <span className={`${p.playerCategory === "Icon" ? "pts-gold-metal" : "pts-royal-slab"} pts-card-clip absolute inset-0`} />
         <div className="pts-card-clip absolute left-[3px] top-[3px] overflow-hidden" style={{ right: 3, bottom: 3 }}>
           <div className={`absolute inset-0 ${p.state === "unsold" ? "grayscale-[0.85]" : ""}`}>
@@ -332,12 +335,14 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
           {col && <div className="absolute inset-0" style={{ background: `linear-gradient(200deg, rgba(${rgb(col)},0) 55%, rgba(${rgb(col)},0.35) 100%)` }} />}
           <span className="pts-sweep pts-sweep-hover" />
           <span className="pts-display pts-outline-num pts-num absolute left-2.5 top-1.5 text-[34px] leading-none sm:text-[42px]">{String(p.auctionSerialNumber).padStart(2, "0")}</span>
-          <span className="absolute right-0 top-2">
-            <Tag tone={p.playerCategory === "Icon" ? "gold" : "navy"} className="!h-6 !px-3">{p.playerCategory}</Tag>
-          </span>
+          {p.playerCategory && (
+            <span className="absolute right-0 top-2">
+              <Tag tone={p.playerCategory === "Icon" ? "gold" : "navy"} className="!h-6 !px-3">{p.playerCategory}</Tag>
+            </span>
+          )}
           <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5 pr-6">
             <div className="pts-display line-clamp-2 break-words text-[19px] leading-[1.02] sm:text-[23px]" style={{ textShadow: "0 3px 14px rgba(0,0,0,0.6)" }}>{p.name}</div>
-            <div className="pts-label mt-1 truncate text-[11px]" style={{ color: GOLD_HI, letterSpacing: "0.12em" }}>{p.skill}</div>
+            {p.skill && <div className="pts-label mt-1 truncate text-[11px]" style={{ color: GOLD_HI, letterSpacing: "0.12em" }}>{p.skill}</div>}
           </div>
         </div>
       </div>
@@ -382,7 +387,7 @@ export const EmptyBoard = ({ title, line, action }: { title: string; line: strin
 
 /** Search field in a navy slab with a gold edge. */
 export const SearchField = ({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) => (
-  <label className="relative flex h-12 min-w-0 flex-1 items-center">
+  <label className="relative flex h-12 w-full min-w-0 shrink-0 items-center sm:w-auto sm:flex-1">
     <span className="pts-navy-slab pts-cr-m absolute inset-0" />
     <span className="pts-edge-solid absolute inset-x-0 bottom-0 h-[2px]" />
     <svg viewBox="0 0 24 24" className="relative ml-4 h-5 w-5 shrink-0" fill="none" stroke={GOLD} strokeWidth="2.4" aria-hidden>
@@ -403,13 +408,40 @@ export const SearchField = ({ value, onChange, placeholder, label }: { value: st
 
 /* ── Tournament helpers ───────────────────────────────────────────────── */
 
-export const dateParts = (helpers: SiteHelpers, iso: string) => {
-  const [d, m, y] = helpers.formatDate(iso).split(" ");
-  return { d, m, y };
+/** A line of facts split by gold dots; empty parts are dropped, and nothing renders when all are empty. */
+export const MetaLine = ({ parts, className = "", style }: { parts: Array<ReactNode | false | null | undefined | "">; className?: string; style?: CSSProperties }) => {
+  const kept = parts.filter((p) => p !== "" && p !== null && p !== undefined && p !== false);
+  if (!kept.length) return null;
+  return (
+    <p className={className} style={style}>
+      {kept.map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span style={{ color: GOLD }}> · </span>}
+          {p}
+        </span>
+      ))}
+    </p>
+  );
 };
 
+/** Display-size classes that step down as a name gets longer. */
+export const nameScale = (name: string, sizes: [string, string, string]) => (name.length > 44 ? sizes[2] : name.length > 26 ? sizes[1] : sizes[0]);
+
+/** The categories worth showing: no blanks. */
+export const categoriesOf = (t: SiteTournament) => t.playerCategories.filter(Boolean);
+
+/** Day, month and year for a date block; `tba` when the auction has no date yet. */
+export const dateParts = (helpers: SiteHelpers, iso: string) => {
+  if (!iso) return { tba: true, d: "TBA", m: "", y: "" };
+  const [d, m = "", y = ""] = helpers.formatDate(iso).split(" ");
+  return { tba: false, d, m, y };
+};
+
+/** Sort key that puts tournaments without a date after the dated ones. */
+export const dateKey = (iso: string) => iso || "9999";
+
 export const featuredOf = (list: SiteTournament[]) =>
-  list.find((t) => t.status === "live") ?? [...list].filter((t) => t.status === "upcoming").sort((a, b) => a.auctionDate.localeCompare(b.auctionDate))[0] ?? list[0];
+  list.find((t) => t.status === "live") ?? [...list].filter((t) => t.status === "upcoming").sort((a, b) => dateKey(a.auctionDate).localeCompare(dateKey(b.auctionDate)))[0] ?? list[0];
 
 /* ── Player detail panel: a broadcast takeover card ───────────────────── */
 
@@ -452,12 +484,18 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, motionOn }: PageProps) => {
 const PanelBody = ({ p, helpers, motionOn, closeRef }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; closeRef: React.RefObject<HTMLButtonElement> }) => {
   const sold = p.state === "sold";
   const col = sold ? helpers.teamColour(p.teamName) : null;
-  const stats = [
-    { label: "Age", value: `${p.age}` },
-    { label: "City", value: p.city },
-    { label: "Base", value: helpers.formatPts(p.basePrice), hi: true },
+  type Cell = { label: string; value: string; hi?: boolean };
+  const stats = ([
+    p.age ? { label: "Age", value: `${p.age}` } : null,
+    p.city ? { label: "City", value: p.city } : null,
+    // unsold / yet to bid already print the base price in the outcome slab
+    sold ? { label: "Base", value: helpers.formatPts(p.basePrice), hi: true } : null,
     { label: "No.", value: String(p.auctionSerialNumber).padStart(2, "0") },
-  ];
+  ] as (Cell | null)[]).filter((c): c is Cell => c !== null);
+  const styles = [
+    ["Batting", p.battingStyle],
+    ["Bowling", p.bowlingStyle],
+  ].filter(([, v]) => Boolean(v));
   return (
     <div className="relative">
       {/* slab body */}
@@ -481,7 +519,7 @@ const PanelBody = ({ p, helpers, motionOn, closeRef }: { p: SitePlayer; helpers:
 
       <div className="relative grid sm:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
         {/* photo, slanted, with a gold edge-light wiping in behind it */}
-        <div className="relative h-[300px] overflow-hidden sm:h-auto sm:min-h-[460px]">
+        <div className="relative h-[300px] overflow-hidden sm:h-auto sm:min-h-[420px]">
           <motion.span variants={wipe(0.05)} className="pts-royal-slab pts-photo-clip absolute inset-0 opacity-60" />
           <motion.span variants={wipe(0.1)} className="pts-gold-metal pts-photo-clip absolute inset-y-0 left-0" style={{ right: 14 }} />
           <motion.div variants={wipe(0.16)} className="pts-photo-clip absolute inset-y-0 left-0 overflow-hidden" style={{ right: 22 }}>
@@ -494,11 +532,11 @@ const PanelBody = ({ p, helpers, motionOn, closeRef }: { p: SitePlayer; helpers:
           </motion.div>
         </div>
 
-        <div className="relative min-w-0 px-5 pb-7 pt-5 sm:py-9 sm:pl-4 sm:pr-10">
+        <div className="relative flex min-w-0 flex-col justify-center px-5 pb-7 pt-5 sm:py-9 sm:pl-4 sm:pr-10">
           <motion.div variants={fadeUp(0.25)} className="flex flex-wrap items-center gap-1.5 pr-12">
             <Chevrons n={3} size={20} />
-            <Tag tone="gold">{p.playerCategory}</Tag>
-            <Tag>{p.skill}</Tag>
+            {p.playerCategory && <Tag tone="gold">{p.playerCategory}</Tag>}
+            {p.skill && <Tag>{p.skill}</Tag>}
           </motion.div>
           <div className="mt-3 overflow-hidden pb-1">
             <motion.h2 variants={rise(0.3)} className="pts-display break-words text-[40px] sm:text-[56px]" style={{ overflowWrap: "anywhere" }}>
@@ -507,21 +545,22 @@ const PanelBody = ({ p, helpers, motionOn, closeRef }: { p: SitePlayer; helpers:
           </div>
           <motion.div variants={grow(0.45)} className="pts-edge-solid h-1 w-1/2 origin-left" />
 
+          {(styles.length > 0 || p.form) && (
           <motion.dl variants={fadeUp(0.4)} className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2.5 text-[17px] sm:grid-cols-2">
-            {[
-              ["Batting", p.battingStyle],
-              ["Bowling", p.bowlingStyle],
-            ].map(([k, v]) => (
+            {styles.map(([k, v]) => (
               <div key={k} className="min-w-0">
                 <dt className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
-            <div className="min-w-0 sm:col-span-2">
-              <dt className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>Form</dt>
-              <dd className="pts-display text-[24px] tracking-wide">{p.form}</dd>
-            </div>
+            {p.form && (
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="pts-label text-[11px]" style={{ color: GOLD_DIM }}>Form</dt>
+                <dd className="pts-display text-[24px] tracking-wide">{p.form}</dd>
+              </div>
+            )}
           </motion.dl>
+          )}
 
           <motion.div variants={fadeUp(0.5)} className="mt-5">
             <StatRibbon cells={stats} />

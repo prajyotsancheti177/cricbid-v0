@@ -7,7 +7,7 @@ import { EASE_OUT, FONTS, glowable, mix, readable } from "../../../auction-theme
 import "../../../auction-themes/themes/aurora/aurora.css";
 import "./site.css";
 import type { PageProps, SiteHelpers, SitePlayer, SiteTeam, SiteTournament } from "../../contract";
-import { STATE_LABEL } from "../../kit";
+import { STATE_LABEL, joinParts } from "../../kit";
 
 /**
  * Shared pieces for the Aurora site pages: the sky, the floating glass
@@ -26,14 +26,17 @@ export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /* ── Motion ───────────────────────────────────────────────────────────── */
 
-/** Rises gently into place. `i` staggers siblings; long lists are capped. */
+/**
+ * Rises gently into place. `i` staggers siblings; the stagger is capped, and
+ * items past the first couple of dozen (a 300-player registry) simply appear.
+ */
 export const Rise = ({ i = 0, className, children, style }: { i?: number; className?: string; children: ReactNode; style?: CSSProperties }) => {
   const on = useMotionOn();
   return (
     <motion.div
       className={className}
       style={style}
-      initial={on ? { opacity: 0, y: 22 } : false}
+      initial={on && i < 24 ? { opacity: 0, y: 22 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 1, delay: 0.06 + Math.min(i, 14) * 0.055, ease: EASE_OUT }}
     >
@@ -366,7 +369,7 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
       <button
         type="button"
         onClick={() => helpers.openPlayer(p)}
-        className="aus-card overflow-hidden p-1.5 sm:p-2"
+        className="aus-card block overflow-hidden p-1.5 sm:p-2"
         style={c ? ({ "--c": rgb(glowable(c)) } as CSSProperties) : undefined}
         aria-label={`${p.name}, ${sold ? `sold to ${p.teamName} for ${helpers.formatPts(p.amtSold ?? 0)} Pts` : STATE_LABEL[p.state]}`}
       >
@@ -374,14 +377,17 @@ export const PlayerCard = ({ p, helpers, i = 0 }: { p: SitePlayer; helpers: Site
         <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-[#0a0f22]">
           <Portrait p={p} helpers={helpers} monogram="clamp(30px, 6vw, 46px)" />
           <span className="aus-tag absolute left-2 top-2">No. {pad2(p.auctionSerialNumber)}</span>
-          <span className="aus-tag absolute right-2 top-2">{p.playerCategory}</span>
+          {p.playerCategory && <span className="aus-tag absolute right-2 top-2">{p.playerCategory}</span>}
           {sold && c && <span className="absolute inset-x-6 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${readable(c)}, transparent)` }} />}
         </div>
         <div className="px-1.5 pb-1.5 pt-3 sm:px-2">
           <div className="aur-display truncate text-[15px] font-semibold leading-tight tracking-[-0.01em] sm:text-[16px]" title={p.name}>
             {p.name}
           </div>
-          <div className="aus-ink2 mt-1 truncate text-[12.5px]">{p.skill}</div>
+          {/* A blank line when skill is unknown, so cards in a row stay level. */}
+          <div className="aus-ink2 mt-1 truncate text-[12.5px]" aria-hidden={!p.skill || undefined}>
+            {p.skill || "\u00a0"}
+          </div>
           <div className="aur-hairline my-2.5" />
           {sold && c ? (
             <>
@@ -444,6 +450,19 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => 
   const team = p?.teamId ? data.teams.find((t) => t._id === p.teamId) : undefined;
   const c = p?.state === "sold" ? helpers.teamColour(p.teamName) : null;
   const from = wide ? { opacity: 0, x: 48 } : { opacity: 0, y: 90 };
+  // Real players often lack these: show only what is known, and let the last
+  // fact span the row when the count is odd. Age and city live in the subline.
+  const hasAge = typeof p?.age === "number" && p.age > 0;
+  const facts = p
+    ? (
+        [
+          ["Batting", p.battingStyle],
+          ["Bowling", p.bowlingStyle],
+          ["Form", p.form],
+        ] as const
+      ).filter(([, v]) => Boolean(v))
+    : [];
+  const subline = p ? joinParts([hasAge && `${p.age} yrs`, p.city]) : "";
 
   return (
     <AnimatePresence>
@@ -472,26 +491,26 @@ export const PlayerPanel = ({ selectedPlayer: p, helpers, data }: PageProps) => 
 
               <div className="relative mt-4 h-[min(42vh,330px)] overflow-hidden rounded-[22px] bg-[#0a0f22] md:h-[min(50vh,440px)]">
                 <Portrait p={p} helpers={helpers} monogram={84} focus />
-                <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
-                  <span className="aus-tag">Category {p.playerCategory}</span>
-                  <span className="aus-tag">{p.skill}</span>
-                </div>
+                {(p.playerCategory || p.skill) && (
+                  <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-1.5">
+                    {p.playerCategory && <span className="aus-tag">Category {p.playerCategory}</span>}
+                    {p.skill && <span className="aus-tag">{p.skill}</span>}
+                  </div>
+                )}
               </div>
 
               <h2 className="aur-display mt-5 break-words text-[clamp(26px,7vw,34px)] font-semibold leading-[1.05] tracking-[-0.03em]">{p.name}</h2>
-              <p className="aus-ink2 mt-2 text-[14px]">
-                {p.age} yrs · {p.city}
-              </p>
+              {subline && <p className="aus-ink2 mt-2 text-[14px]">{subline}</p>}
 
-              <div className="mt-5 grid grid-cols-2 gap-2">
-                <Fact label="Batting" value={p.battingStyle} />
-                <Fact label="Bowling" value={p.bowlingStyle} />
-                <Fact label="Age" value={`${p.age} years`} />
-                <Fact label="City" value={p.city} />
-                <Fact label="Form" value={p.form} wide />
-              </div>
+              {facts.length > 0 && (
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  {facts.map(([label, v], k) => (
+                    <Fact key={label} label={label} value={v} wide={label === "Form" || (k === facts.length - 1 && facts.length % 2 === 1)} />
+                  ))}
+                </div>
+              )}
 
-              <div className="relative mt-3 overflow-hidden rounded-[22px] border p-4 sm:p-5" style={{ borderColor: c ? `rgba(${rgb(glowable(c))},0.45)` : "rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
+              <div className={`relative ${facts.length ? "mt-3" : "mt-5"} overflow-hidden rounded-[22px] border p-4 sm:p-5`} style={{ borderColor: c ? `rgba(${rgb(glowable(c))},0.45)` : "rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
                 {c && <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(80% 120% at 100% 0%, rgba(${rgb(glowable(c))},0.32), transparent 70%)` }} aria-hidden />}
                 {p.state === "sold" && c ? (
                   <div className="relative flex items-center gap-4">

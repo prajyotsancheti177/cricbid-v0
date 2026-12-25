@@ -871,7 +871,7 @@
 }
 @media (max-width: 1099px) {
   .sx-ex .scr-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 10px 12px;
     padding: 14px 14px 16px;
   }
@@ -880,11 +880,11 @@
     grid-row: 2;
   }
   .sx-ex .scr-row .c-st {
-    grid-column: 1 / 3;
+    grid-column: 1 / 4;
     grid-row: 1;
   }
   .sx-ex .scr-row .c-spk {
-    grid-column: 3 / -1;
+    grid-column: 4 / -1;
     grid-row: 1;
   }
   .sx-ex .scr-row .cell .k {
@@ -895,15 +895,19 @@
     color: var(--m);
     margin-bottom: 3px;
   }
-  .sx-ex .scr-row .c-date,
-  .sx-ex .scr-row .c-city {
+  .sx-ex .scr-row .cell {
     grid-column: span 2;
   }
+  .sx-ex .scr-row .c-date,
   .sx-ex .scr-row .c-cats {
-    grid-column: 1 / 3;
+    grid-column: 1 / 4;
   }
+  .sx-ex .scr-row .c-city,
   .sx-ex .scr-row .c-sold {
-    grid-column: 3 / -1;
+    grid-column: 4 / -1;
+  }
+  .sx-ex .scr-row.no-city .c-date {
+    grid-column: 1 / -1;
   }
   .sx-ex .scr-row .rt {
     text-align: left;
@@ -1921,4 +1925,46 @@
   .sx-ex .kpis.c3 > :last-child:nth-child(odd) {
     grid-column: span 2;
   }
+}
+
+/* ── Real-data hardening ─────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .sx-ex .acct {
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  }
+}
+@media (max-width: 1099px) {
+  .sx-ex .scr-row .is-empty {
+    display: none;
+  }
+}
+/* Long registries: skip layout and paint for off-screen cards, and no
+   looping pulse on every card's chart dot. */
+.sx-ex .pc {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+.sx-ex .pc .end::after {
+  display: none;
+}
+
+.sx-ex .hold {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--l);
+  background: var(--p);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.sx-ex .hold:hover {
+  border-color: rgba(var(--tc), 0.8);
+}
+.sx-ex .hold .thumb {
+  width: 44px;
+  height: 44px;
 }

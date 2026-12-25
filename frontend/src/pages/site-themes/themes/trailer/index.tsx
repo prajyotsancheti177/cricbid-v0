@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "
 import { AnimatePresence, motion } from "framer-motion";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteData, SiteHelpers, SitePlayer, SiteTeam, SiteThemeModule, SiteTournament, TournamentStatus } from "../../contract";
-import { STATE_LABEL, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
+import { STATE_LABEL, joinParts, placeOf, squadFill, usePlayerFilters, useTeamSearch, type StateFilter } from "../../kit";
 import "./trailer-site.css";
 
 /**
@@ -64,6 +64,21 @@ const rise = (mo: boolean, delay = 0, y = 18) =>
     : { initial: false as const };
 
 const pts = (helpers: SiteHelpers, n: number) => `${helpers.formatPts(n)} Pts`;
+
+/** "Auction 18 Jan 2027", or "Auction date TBA" when the tournament has no date. */
+const auctionWhen = (helpers: SiteHelpers, iso: string) => {
+  const d = helpers.formatDate(iso);
+  return d === "Date TBA" ? "Auction date TBA" : `Auction ${d}`;
+};
+
+/** "a X production", or "" when the host is not published. */
+const production = (t: SiteTournament) => (t.hostName && t.hostName.trim() ? `a ${t.hostName} production` : "");
+
+/** Real tournaments can carry blank categories: never draw an empty chip for one. */
+const catsOf = (t: SiteTournament) => t.playerCategories.filter((c) => c && c.trim());
+
+/** Only the first cards of a long list stagger in; the rest appear at once. */
+const STAGGER_CAP = 24;
 
 /* ── Texture ──────────────────────────────────────────────────────────── */
 
@@ -163,8 +178,13 @@ const BillingBlock = ({ t, helpers }: { t: SiteTournament; helpers: SiteHelpers 
     <div className="h-px w-full" style={{ background: "linear-gradient(90deg, transparent, rgba(255,190,120,0.3), transparent)" }} />
     <div className="mx-auto mt-8 flex max-w-[980px] flex-col items-center px-5 text-center">
       <p className="uppercase" style={{ fontFamily: BODY, fontWeight: 300, fontSize: 12, lineHeight: 1.9, letterSpacing: "0.16em", color: FAINT }}>
-        CricBid Pictures presents <span style={{ color: MUTED }}>a {t.hostName} production</span> · {t.name} · {t.noOfTeams} teams · {t.playerCount} players · {pts(helpers, t.totalBudget)} a team · auction{" "}
-        {helpers.formatDate(t.auctionDate)} · {t.venue}, {t.city} · every figure in Pts
+        CricBid Pictures presents{" "}
+        {production(t) && (
+          <>
+            <span style={{ color: MUTED }}>{production(t)}</span> ·{" "}
+          </>
+        )}
+        {joinParts([t.name, `${t.noOfTeams} teams`, `${t.playerCount} players`, `${pts(helpers, t.totalBudget)} a team`, auctionWhen(helpers, t.auctionDate).toLowerCase(), placeOf(t), "every figure in Pts"])}
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <span className="border px-3 py-1.5 uppercase" style={{ borderColor: "rgba(127,184,189,0.55)", fontFamily: BODY, fontSize: 11, letterSpacing: "0.2em", color: "#a8d4d8" }}>
@@ -304,11 +324,11 @@ const Outcome = ({ p, helpers, team }: { p: SitePlayer; helpers: SiteHelpers; te
     const c = helpers.teamColour(p.teamName);
     return (
       <div className="min-w-0">
-        <div className="uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, color: FAINT, letterSpacing: "0.3em" }}>
+        <div className="truncate uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, color: FAINT, letterSpacing: "0.22em" }}>
           Now starring for
         </div>
-        <div className="mt-1 flex min-w-0 items-baseline justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1.5">
+        <div className="mt-1 flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <span className="flex min-w-0 max-w-full items-center gap-1.5">
             {team ? <TeamBadge team={team} helpers={helpers} size={18} /> : <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c }} />}
             <span className="min-w-0 truncate uppercase" style={{ fontFamily: BODY, fontWeight: 500, fontSize: 13, letterSpacing: "0.06em", color: lift(c, 0.5) }}>
               {p.teamName}
@@ -351,10 +371,10 @@ const CastCard = ({ p, props, i, rank }: { p: SitePlayer; props: PageProps; i: n
     <motion.button
       type="button"
       onClick={() => helpers.openPlayer(p)}
-      aria-label={`${p.name}, ${p.skill}. ${p.state === "sold" ? `Sold to ${p.teamName} for ${pts(helpers, p.amtSold ?? 0)}` : `${STATE_LABEL[p.state]}, base ${pts(helpers, p.basePrice)}`}`}
+      aria-label={`${joinParts([p.name, p.skill], ", ")}. ${p.state === "sold" ? `Sold to ${p.teamName} for ${pts(helpers, p.amtSold ?? 0)}` : `${STATE_LABEL[p.state]}, base ${pts(helpers, p.basePrice)}`}`}
       className="ths-hover group relative flex min-w-0 flex-col overflow-hidden text-left"
       style={{ background: "#030b0d", boxShadow: "0 0 0 1px rgba(255,255,255,0.08)" }}
-      {...(mo ? { initial: { opacity: 0, y: 22, scale: 1.03 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { delay: Math.min(i, 14) * 0.045, duration: 0.7, ease: EASE } } : {})}
+      {...(mo && i < STAGGER_CAP ? { initial: { opacity: 0, y: 22, scale: 1.03 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { delay: Math.min(i, 14) * 0.045, duration: 0.7, ease: EASE } } : { initial: false as const })}
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden">
         <Portrait p={p} helpers={helpers} className="absolute inset-0" />
@@ -363,15 +383,17 @@ const CastCard = ({ p, props, i, rank }: { p: SitePlayer; props: PageProps; i: n
           <span className="ths-display ths-num" style={{ fontSize: 15, lineHeight: 1, letterSpacing: "0.12em", color: CREAM, background: "rgba(0,0,0,0.55)", padding: "4px 7px 3px" }}>
             {rank ? `#${String(rank).padStart(2, "0")}` : `No. ${String(p.auctionSerialNumber).padStart(2, "0")}`}
           </span>
-          <Rating cat={p.playerCategory} small />
+          {p.playerCategory && <Rating cat={p.playerCategory} small />}
         </div>
         <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5">
           <div className="ths-display truncate uppercase" style={{ fontSize: "clamp(22px, 2.1vw, 28px)", lineHeight: 1, letterSpacing: "0.03em", color: CREAM, textShadow: "0 2px 18px rgba(0,0,0,0.8)" }} title={p.name}>
             {p.name}
           </div>
-          <div className="mt-1 truncate uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.3em", color: "rgba(236,244,244,0.82)" }}>
-            {p.skill}
-          </div>
+          {p.skill && (
+            <div className="mt-1 truncate uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.3em", color: "rgba(236,244,244,0.82)" }}>
+              {p.skill}
+            </div>
+          )}
         </div>
       </div>
       <div className="relative border-t border-white/[0.08] px-3 py-3">
@@ -507,6 +529,17 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data, motionOn: mo }: PagePro
     if (p) closeRef.current?.focus({ preventScroll: true });
   }, [p]);
   const team = p ? teamOf(data, p) : undefined;
+  const facts = p
+    ? (
+        [
+          ["Age", typeof p.age === "number" && p.age > 0 ? `${p.age} yrs` : ""],
+          ["City", p.city],
+          ["Bats", p.battingStyle],
+          ["Bowls", p.bowlingStyle],
+          ["Form", p.form],
+        ] as [string, string | undefined][]
+      ).filter((f): f is [string, string] => !!f[1] && !!f[1].trim())
+    : [];
   const close = () => helpers.openPlayer(null);
   return (
     <AnimatePresence>
@@ -549,10 +582,14 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data, motionOn: mo }: PagePro
                   <span className="uppercase" style={{ fontFamily: TITLE, fontSize: 12, letterSpacing: "0.38em", color: KICKER }}>
                     No. {String(p.auctionSerialNumber).padStart(2, "0")}
                   </span>
-                  <Rating cat={p.playerCategory} />
-                  <span className="uppercase" style={{ fontFamily: TITLE, fontSize: 12, letterSpacing: "0.3em", color: FAINT }}>
-                    Category {p.playerCategory}
-                  </span>
+                  {p.playerCategory && (
+                    <>
+                      <Rating cat={p.playerCategory} />
+                      <span className="uppercase" style={{ fontFamily: TITLE, fontSize: 12, letterSpacing: "0.3em", color: FAINT }}>
+                        Category {p.playerCategory}
+                      </span>
+                    </>
+                  )}
                 </div>
                 <motion.h2
                   initial={mo ? { opacity: 0, scale: 1.25 } : false}
@@ -563,16 +600,18 @@ const PlayerPanel = ({ selectedPlayer: p, helpers, data, motionOn: mo }: PagePro
                 >
                   {p.name}
                 </motion.h2>
-                <div className="mt-3 uppercase" style={{ fontFamily: TITLE, fontSize: "clamp(13px, 1.4vw, 17px)", letterSpacing: "0.42em", color: "rgba(236,244,244,0.86)" }}>
-                  {p.skill}
-                </div>
-                <div className="mt-5 max-w-lg">
-                  <FactRow label="Age" value={`${p.age} yrs`} />
-                  <FactRow label="City" value={p.city} />
-                  <FactRow label="Bats" value={p.battingStyle} />
-                  <FactRow label="Bowls" value={p.bowlingStyle} />
-                  <FactRow label="Form" value={<span className="ths-num">{p.form}</span>} />
-                </div>
+                {p.skill && (
+                  <div className="mt-3 uppercase" style={{ fontFamily: TITLE, fontSize: "clamp(13px, 1.4vw, 17px)", letterSpacing: "0.42em", color: "rgba(236,244,244,0.86)" }}>
+                    {p.skill}
+                  </div>
+                )}
+                {facts.length > 0 && (
+                  <div className="mt-5 max-w-lg">
+                    {facts.map(([label, value]) => (
+                      <FactRow key={label} label={label} value={label === "Form" ? <span className="ths-num">{value}</span> : value} />
+                    ))}
+                  </div>
+                )}
                 <div className="relative mt-7">
                   <PanelOutcome p={p} helpers={helpers} team={team} mo={mo} />
                 </div>
@@ -685,7 +724,7 @@ const PosterCard = ({ t, i, props }: { t: SiteTournament; i: number; props: Page
       onClick={() => helpers.go.tournament(t._id)}
       className="ths-hover group relative flex min-w-0 flex-col overflow-hidden text-left"
       style={{ background: "#020809", boxShadow: "0 0 0 1px rgba(255,255,255,0.09)" }}
-      aria-label={`${t.name}, ${s.label}, auction ${helpers.formatDate(t.auctionDate)}, ${t.city}`}
+      aria-label={joinParts([t.name, s.label, auctionWhen(helpers, t.auctionDate).toLowerCase(), placeOf(t)], ", ")}
       {...rise(mo, 0.15 + Math.min(i, 8) * 0.07, 26)}
     >
       <div className="relative h-[250px] w-full overflow-hidden sm:h-[280px]">
@@ -707,9 +746,10 @@ const PosterCard = ({ t, i, props }: { t: SiteTournament; i: number; props: Page
       </div>
       <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-3">
         <div className="text-center uppercase" style={{ fontFamily: BODY, fontSize: 12.5, letterSpacing: "0.16em", color: MUTED, lineHeight: 1.6 }}>
-          <span style={{ color: CREAM }}>Auction {helpers.formatDate(t.auctionDate)}</span> · {t.city}
+          <span style={{ color: CREAM }}>{auctionWhen(helpers, t.auctionDate)}</span>
+          {t.city && <> · {t.city}</>}
           <br />
-          <span className="block truncate">A {t.hostName} production</span>
+          {production(t) && <span className="block truncate">{production(t)}</span>}
         </div>
         <Credits
           items={[
@@ -720,7 +760,7 @@ const PosterCard = ({ t, i, props }: { t: SiteTournament; i: number; props: Page
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-1.5">
-            {t.playerCategories.map((c) => (
+            {catsOf(t).map((c) => (
               <Rating key={c} cat={c} small />
             ))}
           </span>
@@ -768,7 +808,8 @@ const FeaturePresentation = ({ t, props }: { t: SiteTournament; props: PageProps
           {t.name}
         </h2>
         <div className="uppercase" style={{ fontFamily: BODY, fontSize: 14, letterSpacing: "0.16em", color: MUTED, lineHeight: 1.6 }}>
-          <span style={{ color: CREAM }}>Auction {helpers.formatDate(t.auctionDate)}</span> · {t.city} · a {t.hostName} production
+          <span style={{ color: CREAM }}>{auctionWhen(helpers, t.auctionDate)}</span>
+          {joinParts([t.city, production(t)]) && <> · {joinParts([t.city, production(t)])}</>}
         </div>
         <div className="max-w-xl">
           <Credits
@@ -786,7 +827,7 @@ const FeaturePresentation = ({ t, props }: { t: SiteTournament; props: PageProps
               <span className="ths-display ths-num" style={{ fontSize: 26, color: GOLD, letterSpacing: "0.03em" }}>{t.soldCount}</span> of <span className="ths-num" style={{ color: CREAM }}>{t.playerCount}</span> registered sold
             </span>
             <span className="flex flex-wrap justify-end gap-1.5">
-              {t.playerCategories.map((c) => (
+              {catsOf(t).map((c) => (
                 <Rating key={c} cat={c} small />
               ))}
             </span>
@@ -879,7 +920,7 @@ const Tournaments = (props: PageProps) => {
 /** One headline figure for the tournament and team title cards. */
 const Figure = ({ label, value, unit, accent }: { label: string; value: ReactNode; unit?: string; accent?: boolean }) => (
   <div className="min-w-0 px-3 py-4 text-center sm:px-5" style={{ background: "rgba(2,8,9,0.82)" }}>
-    <div className="truncate uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.3em", color: FAINT }}>
+    <div className="uppercase" style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.24em", color: FAINT, textWrap: "balance" }}>
       {label}
     </div>
     <div className="mt-1.5 flex items-baseline justify-center gap-1.5">
@@ -901,6 +942,7 @@ const Tournament = (props: PageProps) => {
   const s = STATUS[t.status];
   const top = useMemo(() => data.players.filter((p) => p.state === "sold").sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0)).slice(0, 5), [data.players]);
   const CUT = 0.9;
+  const cats = catsOf(t);
   return (
     <Shell props={props} active="tournaments">
       <Wrap className="pt-4">
@@ -922,7 +964,7 @@ const Tournament = (props: PageProps) => {
             </span>
           </motion.div>
           <motion.div {...rise(mo, CUT + 0.1, 6)} className="mt-6 uppercase" style={{ fontFamily: TITLE, fontSize: "clamp(11px, 1.3vw, 15px)", color: "rgba(255,255,255,0.78)", ...tracked(0.42) }}>
-            CricBid Pictures presents a {t.hostName} production
+            {joinParts(["CricBid Pictures presents", production(t)], " ")}
           </motion.div>
           <div className={mo ? "ths-pushin" : ""}>
             <motion.h1
@@ -937,10 +979,20 @@ const Tournament = (props: PageProps) => {
           </div>
           <div className="relative my-7 h-px w-[min(640px,80%)]" style={{ background: "linear-gradient(90deg, transparent, rgba(255,190,120,0.85), #fff6e6, rgba(255,190,120,0.85), transparent)", boxShadow: "0 0 24px rgba(255,160,80,0.6)" }} />
           <motion.div {...rise(mo, CUT + 0.3, 8)} className="uppercase" style={{ fontFamily: BODY, fontSize: "clamp(13px, 1.4vw, 16px)", letterSpacing: "0.18em", color: MUTED, lineHeight: 1.7 }}>
-            In auction <span style={{ color: CREAM }}>{helpers.formatDate(t.auctionDate)}</span>
-            <br className="sm:hidden" />
-            <span className="hidden sm:inline"> · </span>
-            {t.venue}, {t.city}
+            {helpers.formatDate(t.auctionDate) === "Date TBA" ? (
+              <>Auction date <span style={{ color: CREAM }}>TBA</span></>
+            ) : (
+              <>
+                In auction <span style={{ color: CREAM }}>{helpers.formatDate(t.auctionDate)}</span>
+              </>
+            )}
+            {placeOf(t) && (
+              <>
+                <br className="sm:hidden" />
+                <span className="hidden sm:inline"> · </span>
+                {placeOf(t)}
+              </>
+            )}
           </motion.div>
           <motion.div {...rise(mo, CUT + 0.45, 10)} className="mt-8 flex flex-wrap justify-center gap-3">
             <GhostButton primary onClick={() => helpers.go.players()}>
@@ -975,12 +1027,13 @@ const Tournament = (props: PageProps) => {
         </motion.div>
 
         {/* Categories */}
+        {cats.length > 0 && (
         <section className="mt-16">
           <SectionHead kicker="The rating system" title="Categories & base prices" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {t.playerCategories.map((c, i) => (
+          <div className={`grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 ${cats.length >= 4 ? "sm:grid-cols-4" : cats.length === 3 ? "sm:grid-cols-3" : ""}`}>
+            {cats.map((c, i) => (
               <motion.div key={c} {...rise(mo, 0.2 + i * 0.06)} className="relative flex items-center gap-4 overflow-hidden px-4 py-4" style={{ background: "rgba(2,8,9,0.82)", boxShadow: "inset 0 0 0 1px rgba(255,236,210,0.16)" }}>
-                <span className="ths-display flex h-14 min-w-14 shrink-0 items-center justify-center border-2 px-2" style={{ borderColor: "rgba(255,236,210,0.7)", fontSize: 30, lineHeight: 1, color: CREAM, letterSpacing: "0.04em" }}>
+                <span className="ths-display flex h-14 min-w-14 max-w-[55%] shrink-0 items-center justify-center truncate border-2 px-2" style={{ borderColor: "rgba(255,236,210,0.7)", fontSize: 30, lineHeight: 1, color: CREAM, letterSpacing: "0.04em" }}>
                   {c}
                 </span>
                 <span className="min-w-0">
@@ -998,6 +1051,7 @@ const Tournament = (props: PageProps) => {
             ))}
           </div>
         </section>
+        )}
 
         {/* Top billing */}
         <section className="mt-16">
@@ -1101,10 +1155,13 @@ const STATE_FILM: Record<StateFilter, string> = { all: "All", sold: "Sold", unso
 const Players = (props: PageProps) => {
   const { data, helpers, motionOn: mo } = props;
   const f = usePlayerFilters(data.players);
+  const cats = catsOf(data.tournament);
+  const prices = cats.map((c) => data.tournament.categoryBasePrices[c]).filter((n): n is number => typeof n === "number" && n > 0);
+  const floor = prices.length ? Math.min(...prices) : 0;
   return (
     <Shell props={props} active="players">
       <Wrap>
-        <PageTitle mo={mo} kicker={data.tournament.name} title="The cast" line={`${data.players.length} players · ${data.tournament.soldCount} signed · base prices from ${pts(helpers, Math.min(...Object.values(data.tournament.categoryBasePrices)))}`} />
+        <PageTitle mo={mo} kicker={data.tournament.name} title="The cast" line={joinParts([`${data.players.length} players`, `${data.players.filter((p) => p.state === "sold").length} signed`, floor > 0 && `base prices from ${pts(helpers, floor)}`])} />
 
         <motion.div {...rise(mo, 0.4)} className="flex flex-col gap-5 p-4 sm:p-5" style={{ background: "rgba(1,6,8,0.72)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
           <SearchField id="ths-player-search" label="Search the cast" value={f.query} onChange={f.setQuery} placeholder="Name, skill, city, team or no." />
@@ -1119,6 +1176,7 @@ const Players = (props: PageProps) => {
                 </Chip>
               ))}
             </div>
+            {cats.length > 0 && (
             <div role="group" aria-label="Category" className="flex flex-wrap items-center gap-2">
               <span className="mr-1 uppercase" style={{ fontFamily: TITLE, fontSize: 11, letterSpacing: "0.3em", color: FAINT }}>
                 Rated
@@ -1126,12 +1184,13 @@ const Players = (props: PageProps) => {
               <Chip on={f.category === "all"} onClick={() => f.setCategory("all")} label="All categories">
                 All
               </Chip>
-              {data.tournament.playerCategories.map((c) => (
+              {cats.map((c) => (
                 <Chip key={c} on={f.category === c} onClick={() => f.setCategory(c)} label={`Category ${c}`}>
                   {c}
                 </Chip>
               ))}
             </div>
+            )}
           </div>
         </motion.div>
 
@@ -1174,7 +1233,7 @@ const StudioCard = ({ t, i, props }: { t: SiteTeam; i: number; props: PageProps 
       onClick={() => helpers.go.team(t._id)}
       className="ths-hover group relative flex min-w-0 flex-col overflow-hidden text-left"
       style={{ background: "#020809", boxShadow: "0 0 0 1px rgba(255,255,255,0.09)" }}
-      aria-label={`${t.name}, owner ${t.owner.name}, ${pts(helpers, t.remainingBudget)} left`}
+      aria-label={`${t.name}, ${t.owner.name ? `owner ${t.owner.name}` : "owner TBA"}, ${pts(helpers, t.remainingBudget)} left`}
       {...rise(mo, 0.15 + Math.min(i, 10) * 0.06, 22)}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1190,7 +1249,13 @@ const StudioCard = ({ t, i, props }: { t: SiteTeam; i: number; props: PageProps 
             {t.name}
           </div>
           <div className="mt-1 truncate uppercase" style={{ fontFamily: BODY, fontSize: 12.5, letterSpacing: "0.14em", color: MUTED }}>
-            <span style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.26em", color: FAINT }}>Produced by</span> {t.owner.name}
+            {t.owner.name ? (
+              <>
+                <span style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.26em", color: FAINT }}>Produced by</span> {t.owner.name}
+              </>
+            ) : (
+              <span style={{ fontFamily: TITLE, fontSize: 10.5, letterSpacing: "0.26em", color: FAINT }}>Owner TBA</span>
+            )}
           </div>
         </div>
       </div>
@@ -1214,7 +1279,7 @@ const StudioCard = ({ t, i, props }: { t: SiteTeam; i: number; props: PageProps 
       </div>
       <div className="relative px-4 pb-4 pt-3 sm:px-6">
         <div className="h-[3px] w-full overflow-hidden bg-white/10" role="presentation">
-          <motion.div className="h-full w-full origin-left" style={{ background: `linear-gradient(90deg, ${c}, ${lift(c, 0.4)})`, boxShadow: `0 0 10px rgba(${rgb(c)},0.7)` }} initial={mo ? { scaleX: 0 } : false} animate={{ scaleX: fill }} transition={{ delay: 0.5 + i * 0.05, duration: 1, ease: EASE }} />
+          <motion.div className="h-full w-full origin-left" style={{ background: `linear-gradient(90deg, ${c}, ${lift(c, 0.4)})`, boxShadow: `0 0 10px rgba(${rgb(c)},0.7)` }} initial={mo ? { scaleX: 0 } : false} animate={{ scaleX: fill }} transition={{ delay: 0.5 + Math.min(i, 10) * 0.05, duration: 1, ease: EASE }} />
         </div>
         <div className="mt-3 flex min-w-0 items-center justify-between gap-3">
           {t.topBuy ? (
@@ -1318,16 +1383,18 @@ const Team = (props: PageProps) => {
           <div className="mt-5 h-[3px] w-[min(520px,70%)]" style={{ background: `linear-gradient(90deg, transparent, ${c}, transparent)` }} />
           <motion.div {...rise(mo, 0.8, 8)} className="mt-6 flex flex-col items-center gap-2">
             <span className="uppercase" style={{ fontFamily: TITLE, fontSize: 12, letterSpacing: "0.4em", color: FAINT }}>
-              Produced by
+              {t.owner.name ? "Produced by" : "Owner"}
             </span>
-            <span className="ths-display uppercase" style={{ fontSize: "clamp(28px, 3.4vw, 40px)", lineHeight: 1, letterSpacing: "0.05em", color: CREAM }}>
-              {t.owner.name}
+            <span className="ths-display ths-name max-w-full uppercase" style={{ fontSize: "clamp(28px, 3.4vw, 40px)", lineHeight: 1, letterSpacing: "0.05em", color: t.owner.name ? CREAM : MUTED }}>
+              {t.owner.name || "TBA"}
             </span>
-            <span className="mt-1 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1" style={{ fontFamily: BODY, fontSize: 14, letterSpacing: "0.1em", color: MUTED }}>
-              <span className="ths-num">{t.owner.mobile}</span>
-              <span aria-hidden className="hidden sm:inline">·</span>
-              <span className="min-w-0 break-all">{t.owner.email}</span>
-            </span>
+            {(t.owner.mobile || t.owner.email) && (
+              <span className="mt-1 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1" style={{ fontFamily: BODY, fontSize: 14, letterSpacing: "0.1em", color: MUTED }}>
+                {t.owner.mobile && <span className="ths-num">{t.owner.mobile}</span>}
+                {t.owner.mobile && t.owner.email && <span aria-hidden className="hidden sm:inline">·</span>}
+                {t.owner.email && <span className="min-w-0 break-all">{t.owner.email}</span>}
+              </span>
+            )}
           </motion.div>
         </Wrap>
       </section>

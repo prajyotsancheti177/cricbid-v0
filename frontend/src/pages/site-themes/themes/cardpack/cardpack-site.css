@@ -2686,3 +2686,26 @@
     animation: none !important;
   }
 }
+
+/* Long registries (hundreds of cards): skip off-screen cards entirely. The
+   cell grows by 20px on every side (padding cancelled by negative margin) so
+   paint containment does not clip a card's glow or its hover lift. */
+.ths-cardpack .cps-grid.is-long .cps-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 330px;
+  margin: -20px;
+  padding: 20px;
+}
+
+/* Five figures: 3 over 2 so long totals never truncate. */
+@media (min-width: 640px) {
+  .ths-cardpack .cps-plate.is-five {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ths-cardpack .cps-plate.is-five > div {
+    grid-column: span 2;
+  }
+  .ths-cardpack .cps-plate.is-five > div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}

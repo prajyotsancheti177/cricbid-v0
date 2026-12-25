@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
 import type { PageProps, SiteData, SiteHelpers, SitePlayer, SiteTeam, SiteTournament, TournamentStatus } from "../../contract";
-import { STATE_LABEL } from "../../kit";
+import { STATE_LABEL, joinParts } from "../../kit";
 import "./exchange-site.css";
 
 /**
@@ -317,14 +317,17 @@ export const Photo = ({ p, helpers, className, initials = "text-[clamp(28px,6vw,
 
 /* ── Player quote card ───────────────────────────────────────────────── */
 
-export const PlayerCard = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean }) => {
+/** Only the first cards stagger in; the rest of a long registry appears at once. */
+const STAGGER_CAP = 24;
+
+export const PlayerCard = ({ p, helpers, motionOn, index = 0 }: { p: SitePlayer; helpers: SiteHelpers; motionOn: boolean; index?: number }) => {
   const sold = p.state === "sold";
   const colour = sold ? teamCol(helpers, p.teamName) : p.state === "unsold" ? RED : GREY;
   const ch = sold ? pct(p.amtSold ?? 0, p.basePrice) : null;
   return (
     <motion.button
       type="button"
-      variants={itemV}
+      variants={index < STAGGER_CAP ? itemV : undefined}
       className={`pc st-${p.state}`}
       onClick={() => helpers.openPlayer(p)}
       aria-label={`${p.name}, ${sold ? `sold to ${p.teamName} for ${helpers.formatPts(p.amtSold ?? 0)} Pts` : `${STATE_LABEL[p.state]}, base ${helpers.formatPts(p.basePrice)} Pts`}`}
@@ -335,12 +338,16 @@ export const PlayerCard = ({ p, helpers, motionOn }: { p: SitePlayer; helpers: S
           <span className={`tk ${sold ? "" : p.state === "unsold" ? "gry" : "amb"}`}>{tickerOf(p.name)}</span>
           <span className="ser">#{String(p.auctionSerialNumber).padStart(2, "0")}</span>
         </div>
-        <div className="pc-ov bot">
-          <span className="mini">
-            CAT <b>{p.playerCategory}</b>
-          </span>
-          <span className="mini">{p.skill}</span>
-        </div>
+        {(p.playerCategory || p.skill) && (
+          <div className="pc-ov bot">
+            {p.playerCategory && (
+              <span className="mini">
+                CAT <b>{p.playerCategory}</b>
+              </span>
+            )}
+            {p.skill && <span className="mini">{p.skill}</span>}
+          </div>
+        )}
       </div>
       <div className="pc-body">
         <div className="pc-name" title={p.name}>
@@ -554,17 +561,19 @@ const PanelBody = ({ p, helpers, data, motionOn, closeRef }: { p: SitePlayer; he
   const tk = tickerOf(p.name);
   const headBg = sold ? GREEN : p.state === "unsold" ? "#3a4650" : AMBER;
   const headFg = sold ? "#03140a" : p.state === "unsold" ? "#e9eff3" : "#1d1202";
-  const meta: [string, ReactNode, boolean?][] = [
+  const metaAll: [string, string | false | undefined][] = [
     ["Serial", `#${p.auctionSerialNumber}`],
     ["Category", p.playerCategory],
     ["Skill", p.skill],
-    ["Age", `${p.age} yrs`],
+    ["Age", p.age ? `${p.age} yrs` : false],
     ["City", p.city],
     ["Base price", `${helpers.formatPts(p.basePrice)} Pts`],
     ["Batting", p.battingStyle],
     ["Bowling", p.bowlingStyle],
-    ["Form", p.form, true],
+    ["Form", p.form],
   ];
+  const meta = metaAll.filter((m): m is [string, string] => !!m[1]);
+  const subline = joinParts([p.skill, p.city, p.age ? `${p.age} yrs` : false]);
   return (
     <>
       <div className="dr-head">
@@ -587,14 +596,18 @@ const PanelBody = ({ p, helpers, data, motionOn, closeRef }: { p: SitePlayer; he
               <span className="tag">
                 SER <b>#{String(p.auctionSerialNumber).padStart(2, "0")}</b>
               </span>
-              <span className="tag">
-                CAT <b>{p.playerCategory}</b>
-              </span>
+              {p.playerCategory && (
+                <span className="tag">
+                  CAT <b>{p.playerCategory}</b>
+                </span>
+              )}
             </div>
             <h2 className="dr-name">{p.name}</h2>
-            <div className="sub" style={{ marginTop: 6 }}>
-              <b>{p.skill}</b> &middot; {p.city} &middot; {p.age} yrs
-            </div>
+            {subline && (
+              <div className="sub" style={{ marginTop: 6 }}>
+                {subline}
+              </div>
+            )}
           </div>
         </motion.div>
 
@@ -688,8 +701,8 @@ const PanelBody = ({ p, helpers, data, motionOn, closeRef }: { p: SitePlayer; he
         </motion.div>
 
         <motion.div className="dr-meta" variants={itemV}>
-          {meta.map(([k, v, wide]) => (
-            <div key={k} className={wide ? "wide" : ""}>
+          {meta.map(([k, v], i) => (
+            <div key={k} className={k === "Form" || (i === meta.length - 1 && meta.length % 2 === 1) ? "wide" : ""}>
               <div className="k">{k}</div>
               <div className="v">{v}</div>
             </div>

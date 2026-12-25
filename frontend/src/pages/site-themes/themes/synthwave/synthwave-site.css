@@ -353,6 +353,7 @@
   padding: 0.2em 0.6em;
   line-height: 1.2;
   white-space: nowrap;
+  background: rgba(8, 1, 24, 0.72);
   box-shadow: 0 0 10px -2px currentColor, inset 0 0 8px -4px currentColor;
 }
 
@@ -800,4 +801,17 @@
 .sws .sws-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 43, 214, 0.5) transparent;
+}
+
+/* Real data: a big registry stays light. Initials screens hold a still grid
+   instead of 300 rolling floors. */
+.sws .sws-still .sws-plane {
+  animation: none !important;
+}
+
+/* Room for a neon glow inside a truncating box, so overflow:hidden does not
+   clip the text-shadow into a visible rectangle. */
+.sws .sws-padglow {
+  padding: 0.35em 0.5em;
+  margin: -0.35em -0.5em;
 }
