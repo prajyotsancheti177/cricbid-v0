@@ -1,0 +1,1672 @@
+/* ── Info column ──────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05em;
+  width: 100%;
+  max-width: 58em;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.th-cardpack .cp-info > * {
+  flex-shrink: 0;
+}
+.th-cardpack .cp-info > .cp-race-row {
+  flex: 0 1 auto;
+  min-height: 9.4em;
+  display: flex;
+}
+.th-cardpack .cp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.th-cardpack .cp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.38em 0.85em 0.32em;
+  border-radius: 0.35em;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.85em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(240, 228, 255, 0.85);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+.th-cardpack .cp-chip-tier {
+  color: var(--cp-ink);
+  background: rgba(var(--cp-tier-rgb), 0.15);
+  border-color: rgba(var(--cp-tier-rgb), 0.6);
+}
+.th-cardpack .cp-chip .cp-gem {
+  width: 0.62em;
+  height: 0.62em;
+}
+.th-cardpack .cp-name {
+  margin: 0;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.5);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-top: 0.04em;
+}
+.th-cardpack .cp-meta {
+  font-family: var(--cp-cond);
+  font-weight: 500;
+  font-size: 1.3em;
+  letter-spacing: 0.05em;
+  color: var(--cp-mute);
+  white-space: pre-wrap;
+}
+.th-cardpack .cp-label {
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.82em;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+
+/* Price plate */
+.th-cardpack .cp-plate-row {
+  position: relative;
+}
+.th-cardpack .cp-plate {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  border-radius: 0.9em;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, #2a1640, #12081d);
+  border: 1px solid rgba(var(--cp-tier-rgb), 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -0.2em 0.5em rgba(0, 0, 0, 0.5), 0 1.8em 3em -1.4em rgba(0, 0, 0, 0.85);
+}
+.th-cardpack .cp-plate::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.22em;
+  z-index: 2;
+  background: var(--cp-frame);
+}
+/* Heat: a glow in the leader's colour that rises as the price climbs above base. */
+.th-cardpack .cp-plate-heat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: calc(0.15 + var(--cp-heat, 0) * 0.85);
+  background: radial-gradient(ellipse 70% 120% at 18% 110%, rgba(var(--cp-lead-rgb), 0.42), transparent 70%);
+  transition: opacity 0.6s ease;
+}
+.th-cardpack .cp-plate-open .cp-plate-heat {
+  opacity: 0;
+}
+.th-cardpack .cp-plate-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.th-cardpack .cp-plate-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22%;
+  z-index: 3;
+  pointer-events: none;
+}
+.th-cardpack .cp-plate-shine i {
+  position: absolute;
+  inset: -20% 0;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+}
+.th-cardpack .cp-plate-price {
+  position: relative;
+  z-index: 1;
+  padding: 1.25em 1.6em 1.1em;
+  min-width: 0;
+}
+.th-cardpack .cp-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  transform-origin: 0% 70%;
+  margin-top: 0.15em;
+}
+.th-cardpack .cp-amount-num {
+  font-family: var(--cp-num);
+  font-weight: 600;
+  font-size: 10.2em;
+  line-height: 0.78;
+  margin: -0.3em 0 -0.42em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0.03em 0 rgba(0, 0, 0, 0.45), 0 0 0.4em rgba(var(--cp-lead-rgb), 0.35);
+  white-space: nowrap;
+}
+.th-cardpack .cp-amount-unit {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.6em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-next {
+  margin-top: 0.35em;
+  font-family: var(--cp-cond);
+  font-weight: 500;
+  font-size: 1.1em;
+  letter-spacing: 0.05em;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-next b {
+  font-weight: 700;
+  color: #fff;
+}
+.th-cardpack.cp-full .cp-amount-num {
+  font-size: 11em;
+}
+.th-cardpack.cp-full .cp-plate-price {
+  padding: 1.4em 1.8em 1.2em;
+}
+.th-cardpack .cp-plate-lead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 1.2em 1.4em 1.2em 1.7em;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(var(--cp-lead-rgb), 0.32), rgba(var(--cp-lead-rgb), 0.07));
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+.th-cardpack .cp-plate-lead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.38em;
+  background: var(--cp-lead);
+}
+.th-cardpack .cp-lead-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--cp-lead), rgba(var(--cp-lead-rgb), 0.5) 70%, rgba(255, 255, 255, 0.5));
+}
+.th-cardpack .cp-plate-lead-empty {
+  background: rgba(255, 255, 255, 0.025);
+}
+.th-cardpack .cp-plate-lead-empty::before {
+  background: rgba(255, 255, 255, 0.12);
+}
+.th-cardpack .cp-lead-in {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-width: 0;
+  width: 100%;
+}
+.th-cardpack .cp-lead-logo {
+  width: 4.2em;
+  height: 4.2em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+  box-shadow: 0 0 0 0.15em var(--cp-lead), 0 0 1.5em rgba(var(--cp-lead-rgb), 0.6);
+}
+.th-cardpack .cp-lead-text {
+  min-width: 0;
+}
+.th-cardpack .cp-lead-name {
+  margin-top: 0.1em;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 2.1em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.th-cardpack .cp-lead-sub {
+  margin-top: 0.45em;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.98em;
+  letter-spacing: 0.04em;
+  color: rgba(240, 228, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-lead-none {
+  margin-top: 0.2em;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 1.5em;
+  color: rgba(232, 218, 255, 0.45);
+}
+
+/* Bid race: ladder of this lot's bids + who can still bid */
+.th-cardpack .cp-race {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 0.8em;
+}
+.th-cardpack .cp-race.cp-race-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-cardpack .cp-ladder,
+.th-cardpack .cp-reach {
+  position: relative;
+  min-height: 0;
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012) 40%), rgba(16, 7, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.th-cardpack .cp-ladder {
+  display: flex;
+  flex-direction: column;
+  padding: 0.85em 1em 0.4em;
+  overflow: hidden;
+}
+.th-cardpack .cp-race-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 0.55em;
+}
+.th-cardpack .cp-race-count {
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.86em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 215, 122, 0.8);
+}
+.th-cardpack .cp-ladder-rows {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 1.4em), transparent);
+}
+.th-cardpack .cp-rung {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2.15em;
+  padding: 0 0.75em 0 0.7em;
+  border-radius: 0.4em;
+  overflow: hidden;
+}
+.th-cardpack .cp-rung-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.025);
+}
+.th-cardpack .cp-rung-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(var(--cp-c-rgb), 0.08), rgba(var(--cp-c-rgb), 0.34));
+  box-shadow: inset -0.18em 0 0 var(--cp-c);
+}
+.th-cardpack .cp-rung-top {
+  height: 2.6em;
+}
+.th-cardpack .cp-rung-top .cp-rung-bar i {
+  background: linear-gradient(90deg, rgba(var(--cp-c-rgb), 0.18), rgba(var(--cp-c-rgb), 0.62));
+  box-shadow: inset -0.24em 0 0 #fff;
+}
+.th-cardpack .cp-rung-gem {
+  position: relative;
+  width: 0.6em;
+  height: 0.6em;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--cp-c);
+  box-shadow: 0 0 0 0.12em rgba(0, 0, 0, 0.35);
+}
+.th-cardpack .cp-rung-name {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.05em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(246, 239, 255, 0.92);
+}
+.th-cardpack .cp-rung-amt {
+  position: relative;
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.55em;
+  line-height: 0.8;
+  padding-top: 0.14em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.th-cardpack .cp-rung-top .cp-rung-name {
+  font-size: 1.2em;
+  color: #fff;
+}
+.th-cardpack .cp-rung-top .cp-rung-amt {
+  font-size: 1.95em;
+}
+.th-cardpack .cp-ladder-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3em;
+  height: 100%;
+  min-height: 4.5em;
+  padding: 0.4em 0.9em;
+  border-radius: 0.45em;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.th-cardpack .cp-ladder-empty span {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.25em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(246, 239, 255, 0.82);
+}
+.th-cardpack .cp-ladder-empty em {
+  font-style: normal;
+  font-family: var(--cp-cond);
+  font-size: 1em;
+  color: rgba(232, 218, 255, 0.45);
+}
+.th-cardpack .cp-reach {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  padding: 0.85em 1.05em 1em;
+  overflow: hidden;
+}
+.th-cardpack .cp-reach-v {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+.th-cardpack .cp-reach-num {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 4.2em;
+  line-height: 0.78;
+  padding-top: 0.12em;
+  color: var(--cp-gold);
+  font-variant-numeric: tabular-nums;
+}
+.th-cardpack .cp-reach-step {
+  margin-left: auto;
+  align-self: center;
+  padding: 0.3em 0.6em 0.22em;
+  border-radius: 0.35em;
+  font-style: normal;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(246, 215, 122, 0.85);
+  background: rgba(245, 196, 81, 0.08);
+  border: 1px solid rgba(245, 196, 81, 0.2);
+}
+.th-cardpack .cp-reach-v > span:last-of-type {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.05em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-reach-foot {
+  margin-top: auto;
+  padding-top: 0.75em;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.th-cardpack .cp-reach-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.th-cardpack .cp-reach-sub {
+  font-family: var(--cp-cond);
+  font-weight: 500;
+  font-size: 0.95em;
+  color: rgba(232, 218, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-reach-sub b {
+  font-weight: 800;
+  color: #fff;
+}
+.th-cardpack .cp-reach-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42em;
+}
+.th-cardpack .cp-reach-logo {
+  position: relative;
+  width: 2.1em;
+  height: 2.1em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.12em rgba(var(--cp-c-rgb), 0.9);
+  transition: opacity 0.4s ease, transform 0.3s ease;
+}
+.th-cardpack .cp-reach-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+}
+.th-cardpack .cp-reach-logo.cp-lead {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 0.12em var(--cp-c), 0 0 0 0.26em var(--cp-gold);
+}
+.th-cardpack .cp-reach-logo.cp-out {
+  opacity: 0.3;
+  box-shadow: 0 0 0 0.1em rgba(255, 255, 255, 0.25);
+}
+.th-cardpack .cp-reach-logo.cp-out img {
+  filter: grayscale(1);
+}
+.th-cardpack .cp-reach-logo.cp-out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  width: 0.14em;
+  height: 116%;
+  margin-left: -0.07em;
+  transform: rotate(45deg);
+  background: #fca5a5;
+  border-radius: 1em;
+}
+.th-cardpack .cp-race-solo .cp-reach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 2em;
+  align-items: center;
+}
+.th-cardpack .cp-race-solo .cp-reach-head,
+.th-cardpack .cp-race-solo .cp-reach-v {
+  grid-column: 1;
+}
+.th-cardpack .cp-race-solo .cp-reach-head {
+  justify-content: flex-start;
+}
+.th-cardpack .cp-race-solo .cp-reach-foot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  padding: 0 0 0 2em;
+  border-top: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Between: tally */
+.th-cardpack .cp-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  margin-top: 0.4em;
+}
+.th-cardpack .cp-tally > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.9em 1.3em 0.8em;
+  border-radius: 0.7em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015)), rgba(18, 7, 30, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 0;
+}
+.th-cardpack .cp-tally b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 3em;
+  line-height: 0.8;
+  padding-top: 0.1em;
+  color: #fff;
+}
+.th-cardpack .cp-tally-wide {
+  border-left: 0.22em solid var(--cp-c, var(--cp-gold)) !important;
+}
+.th-cardpack .cp-tally em {
+  font-style: normal;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cp-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Binder ───────────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-binder {
+  position: relative;
+  display: flex;
+  gap: 1.2em;
+  align-items: stretch;
+  padding-top: 1.25em;
+  min-width: 0;
+}
+.th-cardpack .cp-binder::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.25em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 215, 122, 0.4) 20%, rgba(246, 215, 122, 0.4) 80%, transparent);
+}
+.th-cardpack .cp-binder-grid {
+  flex: 1;
+  display: grid;
+  gap: 0.7em;
+  min-width: 0;
+  align-content: end;
+  align-items: end;
+}
+.th-cardpack .cp-sleeve-slot {
+  position: relative;
+  min-width: 0;
+  transition: opacity 0.45s ease;
+}
+.th-cardpack .cp-sleeve-slot.cp-dimmed {
+  opacity: 0.38;
+}
+.th-cardpack .cp-sleeve {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42em;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.8em 0.85em 0.72em;
+  border-radius: 0.6em;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 42%), rgba(16, 7, 26, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0.8em 1.6em -1em rgba(0, 0, 0, 0.8);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, border-color 0.3s ease;
+}
+.th-cardpack .cp-sleeve-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.24em;
+  background: var(--cp-c);
+}
+.th-cardpack .cp-sleeve-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.07) 46%, transparent 54%);
+}
+/* Lead / bought glow lives on its own layer so it can fade (opacity) instead of animating box-shadow. */
+.th-cardpack .cp-sleeve-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 90% 120% at 50% 0%, rgba(var(--cp-c-rgb), 0.38), rgba(var(--cp-c-rgb), 0.08) 70%);
+  box-shadow: inset 0 0 0 1px var(--cp-c);
+  transition: opacity 0.35s ease;
+}
+.th-cardpack .cp-sleeve.cp-lead {
+  border-color: var(--cp-c);
+  transform: translateY(-0.45em);
+  box-shadow: 0 0 0 1px var(--cp-c), 0 0 2.2em -0.3em rgba(var(--cp-c-rgb), 0.75), 0 1em 1.8em -1em rgba(0, 0, 0, 0.8);
+}
+.th-cardpack .cp-sleeve.cp-lead .cp-sleeve-glow,
+.th-cardpack .cp-sleeve.cp-bought .cp-sleeve-glow {
+  opacity: 1;
+}
+.th-cardpack .cp-sleeve.cp-bought {
+  border-color: var(--cp-c);
+}
+.th-cardpack .cp-sleeve.cp-bought-gold {
+  border-color: var(--cp-gold);
+}
+.th-cardpack .cp-sleeve.cp-bought-gold .cp-sleeve-glow {
+  background: radial-gradient(ellipse 90% 120% at 50% 0%, rgba(245, 196, 81, 0.42), rgba(245, 196, 81, 0.08) 70%);
+  box-shadow: inset 0 0 0 1px var(--cp-gold);
+}
+.th-cardpack .cp-sleeve-tag {
+  position: absolute;
+  right: 0.5em;
+  top: -1.35em;
+  z-index: 3;
+  padding: 0.24em 0.55em 0.2em;
+  border-radius: 0.25em 0.25em 0 0;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 0.66em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: var(--cp-gold);
+  color: #1a0d02;
+  pointer-events: none;
+}
+.th-cardpack .cp-sleeve.cp-hostable {
+  cursor: pointer;
+}
+.th-cardpack .cp-sleeve.cp-hostable:hover {
+  transform: translateY(-0.3em);
+  border-color: rgba(var(--cp-c-rgb), 0.85);
+}
+.th-cardpack .cp-sleeve.cp-hostable.cp-lead:hover {
+  transform: translateY(-0.45em);
+}
+.th-cardpack .cp-sleeve.cp-hostable:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.08s;
+}
+.th-cardpack .cp-sleeve.cp-warn {
+  opacity: 0.55;
+}
+.th-cardpack .cp-sleeve.cp-warn:hover {
+  opacity: 0.8;
+}
+.th-cardpack .cp-sleeve:focus-visible {
+  outline: 0.15em solid var(--cp-c);
+  outline-offset: 0.15em;
+}
+.th-cardpack .cp-sleeve-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(var(--cp-c-rgb), 0.8), rgba(var(--cp-c-rgb), 0.12) 75%);
+}
+.th-cardpack .cp-sleeve-catch {
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.55), rgba(var(--cp-c-rgb), 0.55) 45%, rgba(var(--cp-c-rgb), 0.1) 85%);
+}
+.th-cardpack .cp-bought-gold .cp-sleeve-catch {
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 248, 220, 0.7), rgba(245, 196, 81, 0.55) 45%, rgba(245, 196, 81, 0.1) 85%);
+}
+.th-cardpack .cp-sleeve-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 0.16em solid var(--cp-c);
+}
+.th-cardpack .cp-sleeve-delta {
+  position: absolute;
+  left: 0.6em;
+  top: -1.45em;
+  z-index: 4;
+  padding: 0.22em 0.5em 0.16em;
+  border-radius: 0.3em;
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.12em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  background: var(--cp-c);
+  color: var(--cp-c-ink);
+  white-space: nowrap;
+}
+.th-cardpack .cp-sleeve-delta.cp-gold {
+  background: var(--cp-gold);
+  color: #1a0d02;
+}
+.th-cardpack .cp-sleeve-r1 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  min-width: 0;
+}
+.th-cardpack .cp-sleeve-logo {
+  width: 2.1em;
+  height: 2.1em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+  box-shadow: 0 0 0 0.1em rgba(var(--cp-c-rgb), 0.85);
+}
+.th-cardpack .cp-sleeve-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1em;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-sleeve-r2 {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  min-width: 0;
+}
+.th-cardpack .cp-sleeve-purse {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.85em;
+  line-height: 0.8;
+  padding-top: 0.1em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.th-cardpack .cp-sleeve-unit {
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.72em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(232, 218, 255, 0.5);
+  white-space: nowrap;
+}
+.th-cardpack .cp-sleeve-slots {
+  margin-left: auto;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.8em;
+  color: rgba(232, 218, 255, 0.72);
+  white-space: nowrap;
+}
+.th-cardpack .cp-sleeve-slotn {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.45em;
+  line-height: 0.8;
+  color: #fff;
+}
+.th-cardpack .cp-sleeve-bar {
+  position: relative;
+  height: 0.26em;
+  border-radius: 9em;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.th-cardpack .cp-sleeve-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(var(--cp-c-rgb), 0.55), var(--cp-c));
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Host: the sleeve's foot is the bid button. */
+.th-cardpack .cp-sleeve-act {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4em;
+  margin: 0.15em -0.85em -0.72em;
+  padding: 0.5em 0.6em 0.42em;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--cp-c-rgb), 0.14);
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.95em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  transition: background-color 0.2s ease;
+}
+.th-cardpack .cp-sleeve-act em {
+  font-style: normal;
+  color: rgba(240, 228, 255, 0.75);
+}
+.th-cardpack .cp-sleeve-act b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.5em;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+}
+.th-cardpack .cp-sleeve.cp-hostable:hover .cp-sleeve-act {
+  background: var(--cp-c);
+  color: var(--cp-c-ink);
+}
+.th-cardpack .cp-sleeve.cp-hostable:hover .cp-sleeve-act em {
+  color: inherit;
+}
+.th-cardpack .cp-sleeve-act.cp-bad {
+  background: rgba(127, 29, 29, 0.3);
+  color: #fca5a5;
+}
+.th-cardpack .cp-sleeve.cp-hostable:hover .cp-sleeve-act.cp-bad {
+  background: rgba(127, 29, 29, 0.55);
+  color: #fecaca;
+}
+.th-cardpack .cp-sleeve-act.cp-idle,
+.th-cardpack .cp-sleeve.cp-hostable:hover .cp-sleeve-act.cp-idle {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(232, 218, 255, 0.4);
+  font-size: 0.8em;
+  padding-top: 0.7em;
+  padding-bottom: 0.62em;
+}
+.th-cardpack .cp-sleeve-act.cp-good,
+.th-cardpack .cp-sleeve.cp-hostable:hover .cp-sleeve-act.cp-good {
+  background: rgba(245, 196, 81, 0.16);
+  color: var(--cp-gold);
+}
+
+/* The deck */
+.th-cardpack .cp-deck {
+  position: relative;
+  width: 11em;
+  flex-shrink: 0;
+}
+.th-cardpack .cp-deck-in {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  height: 100%;
+  padding-left: 0.6em;
+}
+/* Room: the deck takes a wider column whose lower edge stays clear for the shell's control pill. */
+.th-cardpack.cp-room .cp-deck {
+  width: 14.2em;
+}
+.th-cardpack.cp-room .cp-deck-in {
+  position: absolute;
+  right: 0;
+  bottom: 48px;
+  height: auto;
+  flex-direction: row-reverse;
+  padding-left: 0;
+}
+.th-cardpack.cp-room .cp-deck-label {
+  text-align: right;
+}
+.th-cardpack .cp-deck-stack {
+  position: relative;
+  flex-shrink: 0;
+  font-size: 0.2em;
+  width: 20em;
+  height: 28em;
+}
+.th-cardpack .cp-deck-c {
+  position: absolute;
+  inset: 0;
+}
+.th-cardpack .cp-deck-c1 {
+  transform: rotate(-9deg) translate(-1.5em, 0.5em);
+  opacity: 0.7;
+}
+.th-cardpack .cp-deck-c2 {
+  transform: rotate(5deg) translate(1em, 0);
+  opacity: 0.85;
+}
+.th-cardpack .cp-deck-c3 {
+  transform: rotate(-1deg);
+}
+.th-cardpack .cp-deck-catch {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 220, 230, 0.7), transparent 60%);
+  pointer-events: none;
+}
+.th-cardpack .cp-deck-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+}
+.th-cardpack .cp-deck-label b {
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 1em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(246, 215, 122, 0.85);
+}
+.th-cardpack .cp-deck-label span {
+  font-family: var(--cp-cond);
+  font-size: 0.8em;
+  line-height: 1.2;
+  color: rgba(232, 218, 255, 0.45);
+}
+
+/* This session's pulls (holding screen) */
+.th-cardpack .cp-pulls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  margin-top: 0.8em;
+  padding-top: 1em;
+  border-top: 1px solid rgba(246, 215, 122, 0.18);
+}
+.th-cardpack .cp-pulls-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4em 1.4em;
+}
+.th-cardpack .cp-pulls-top {
+  font-family: var(--cp-cond);
+  font-weight: 500;
+  font-size: 1em;
+  color: rgba(232, 218, 255, 0.7);
+}
+.th-cardpack .cp-pulls-top b {
+  font-weight: 800;
+  color: var(--cp-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.th-cardpack .cp-pulls-row {
+  display: flex;
+  gap: 1.7em;
+  padding: 0.9em 0 0.2em 0.3em;
+}
+.th-cardpack .cp-pulls-small .cp-pulls-row {
+  gap: 1.4em;
+  padding-top: 0.6em;
+}
+.th-cardpack .cp-pulls-small .cp-pull {
+  width: 6em;
+}
+.th-cardpack .cp-pulls-small .cp-pull-card {
+  font-size: 0.3em;
+}
+.th-cardpack .cp-pull {
+  position: relative;
+  width: 8.4em;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  transform-origin: 50% 80%;
+}
+.th-cardpack .cp-pull-card {
+  position: relative;
+  font-size: 0.42em;
+  width: 20em;
+  height: 28em;
+  filter: drop-shadow(0 0.8em 1.2em rgba(0, 0, 0, 0.6));
+}
+.th-cardpack .cp-pull-ribbon {
+  position: absolute;
+  left: 50%;
+  top: -1.5em;
+  transform: translateX(-50%);
+  padding: 0.45em 1.2em 0.35em;
+  border-radius: 0.5em;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 2.3em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--cp-gold);
+  color: #1a0d02;
+}
+.th-cardpack .cp-pull-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+  padding-top: 0.15em;
+}
+.th-cardpack .cp-pull-name {
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 0.98em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+.th-cardpack .cp-pull-deal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  min-width: 0;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.84em;
+  color: rgba(232, 218, 255, 0.7);
+}
+.th-cardpack .cp-pull-deal i {
+  align-self: center;
+  width: 0.5em;
+  height: 0.5em;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--cp-c);
+}
+.th-cardpack .cp-pull-team {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-pull-deal b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.6em;
+  line-height: 0.8;
+  color: #fff;
+}
+.th-cardpack .cp-pull-back {
+  color: rgba(212, 212, 216, 0.55);
+}
+
+/* ── Moment: SOLD / UNSOLD ────────────────────────────────────────────── */
+
+.th-cardpack .cp-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 28% 45%, rgba(var(--cp-m-rgb), 0.28), rgba(6, 2, 11, 0.9) 70%);
+}
+.th-cardpack .cp-moment {
+  position: absolute;
+  inset: 0;
+  z-index: 61;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: inherit;
+  padding: inherit;
+  align-items: center;
+  pointer-events: none;
+}
+.th-cardpack .cp-mcard {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.th-cardpack .cp-stamp-pos {
+  position: absolute;
+  left: -2em;
+  right: -2em;
+  top: 6.6em;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+}
+.th-cardpack .cp-stamp {
+  max-width: 100%;
+  padding: 0.3em 1.1em 0.15em;
+  border-radius: 0.5em;
+  text-align: center;
+  background: var(--cp-stamp);
+  color: var(--cp-stamp-ink);
+  box-shadow: 0 0 0 0.18em rgba(255, 255, 255, 0.9), 0 0 0 0.38em var(--cp-stamp), 0 1.4em 2.6em -0.6em rgba(0, 0, 0, 0.85);
+}
+.th-cardpack .cp-stamp-word {
+  font-family: var(--cp-num);
+  font-weight: 700;
+  font-size: 5.6em;
+  line-height: 0.78;
+  padding-top: 0.14em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.th-cardpack .cp-stamp-team {
+  max-width: 15em;
+  margin: 0.1em auto 0;
+  padding-bottom: 0.4em;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 0.95em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-moment-unsold .cp-stamp {
+  background: rgba(24, 24, 30, 0.92);
+  color: #d4d4d8;
+  box-shadow: 0 0 0 0.14em #a1a1aa, 0 0 0 0.3em rgba(24, 24, 30, 0.92), 0 1.2em 2.4em -0.6em rgba(0, 0, 0, 0.8);
+}
+.th-cardpack .cp-moment-unsold .cp-stamp-word {
+  font-size: 4.4em;
+}
+.th-cardpack .cp-sparks {
+  position: absolute;
+  left: 50%;
+  top: 9.2em;
+  z-index: 7;
+  width: 0;
+  height: 0;
+}
+.th-cardpack .cp-spark {
+  position: absolute;
+  left: -0.45em;
+  top: -0.45em;
+  width: 0.9em;
+  height: 0.9em;
+  box-shadow: 0 0 0.8em currentColor;
+}
+.th-cardpack .cp-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+/* Unsold: the grey card turns face down before it goes back to the deck. */
+.th-cardpack .cp-uflip-wrap {
+  perspective: 120em;
+}
+.th-cardpack .cp-uflip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.th-cardpack .cp-uside {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.th-cardpack .cp-uside-back {
+  transform: rotateY(180deg);
+}
+.th-cardpack .cp-uslot {
+  position: absolute;
+  inset: 0.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.4em;
+  border: 0.16em dashed rgba(212, 212, 216, 0.28);
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.04), transparent 70%);
+}
+.th-cardpack .cp-uslot span {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.62em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(212, 212, 216, 0.45);
+}
+.th-cardpack .cp-moment-record .cp-stamp {
+  box-shadow: 0 0 0 0.18em #fff8dc, 0 0 0 0.38em var(--cp-stamp), 0 0 2.4em rgba(245, 196, 81, 0.6), 0 1.4em 2.6em -0.6em rgba(0, 0, 0, 0.85);
+  background: linear-gradient(135deg, #fff1b8, #f5c451 35%, #c99227 70%, #ffe08a);
+}
+
+/* Record sale flourish: a gold frame round the screen and one sweep of light. */
+.th-cardpack .cp-record-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+.th-cardpack .cp-record-frame {
+  position: absolute;
+  inset: 0.9em;
+  border-radius: 1.2em;
+  border: 0.22em solid rgba(245, 196, 81, 0.85);
+  box-shadow: 0 0 0 0.5em rgba(245, 196, 81, 0.08), inset 0 0 3em rgba(245, 196, 81, 0.25), 0 0 3em rgba(245, 196, 81, 0.3);
+}
+.th-cardpack .cp-record-frame::before,
+.th-cardpack .cp-record-frame::after {
+  content: "";
+  position: absolute;
+  width: 1.4em;
+  height: 1.4em;
+  top: -0.85em;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff4c7, #e7b84e 45%, #8a5a12 70%, #ffe39a);
+  box-shadow: 0 0 1em rgba(245, 196, 81, 0.8);
+}
+.th-cardpack .cp-record-frame::before {
+  left: calc(50% - 0.7em);
+}
+.th-cardpack .cp-record-frame::after {
+  left: calc(50% - 0.7em);
+  top: auto;
+  bottom: -0.85em;
+}
+.th-cardpack .cp-record-sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34vw;
+}
+.th-cardpack.cp-full .cp-record-sweep {
+  width: 650px;
+}
+.th-cardpack .cp-record-sweep i {
+  position: absolute;
+  inset: 0;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 170, 0.1) 30%, rgba(255, 246, 209, 0.38) 50%, rgba(255, 236, 170, 0.1) 70%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* The bid token: leader's sleeve → price */
+.th-cardpack .cp-flights {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+}
+.th-cardpack .cp-flight {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.th-cardpack .cp-trail {
+  position: absolute;
+  left: 0;
+  top: -0.14em;
+  height: 0.28em;
+  transform-origin: 0 50%;
+}
+.th-cardpack .cp-trail i {
+  position: absolute;
+  inset: 0;
+  border-radius: 9em;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(var(--cp-c-rgb), 0), rgba(var(--cp-c-rgb), 0.55) 55%, #fff);
+  box-shadow: 0 0 0.8em rgba(var(--cp-c-rgb), 0.7);
+}
+.th-cardpack .cp-token {
+  position: absolute;
+  left: -0.8em;
+  top: -0.8em;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 0.25em;
+  background: radial-gradient(circle, #fff 0 28%, var(--cp-c) 60%);
+  box-shadow: 0 0 0 0.14em rgba(255, 255, 255, 0.85), 0 0 1.6em 0.3em rgba(var(--cp-c-rgb), 0.9);
+}
+.th-cardpack .cp-impact {
+  position: absolute;
+  width: 6em;
+  height: 6em;
+  margin: -3em 0 0 -3em;
+  border-radius: 50%;
+  border: 0.3em solid var(--cp-c);
+  box-shadow: 0 0 1.2em rgba(var(--cp-c-rgb), 0.8), inset 0 0 1.2em rgba(var(--cp-c-rgb), 0.6);
+}
+.th-cardpack .cp-mtext {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+  max-width: 56em;
+}
+.th-cardpack .cp-legend {
+  position: relative;
+  align-self: flex-start;
+  overflow: hidden;
+  padding: 0;
+}
+.th-cardpack .cp-legend-word {
+  display: block;
+  font-family: var(--cp-num);
+  font-weight: 700;
+  font-size: 6.6em;
+  line-height: 0.82;
+  padding-top: 0.12em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff8dc 0%, #f8d470 40%, #c08a26 68%, #ffe7a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.th-cardpack .cp-legend-win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+}
+.th-cardpack .cp-legend-glint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 555.56%;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbe8 60%, #fff1c2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
+}
+.th-cardpack .cp-kicker {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.1em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(var(--cp-m-rgb), 1);
+  filter: brightness(1.5) saturate(0.9);
+}
+.th-cardpack .cp-moment-record .cp-kicker {
+  color: var(--cp-gold);
+  filter: none;
+}
+.th-cardpack .cp-moment-unsold .cp-kicker {
+  color: #a1a1aa;
+  filter: none;
+}
+.th-cardpack .cp-mname {
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.th-cardpack .cp-signed {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  min-width: 0;
+}
+.th-cardpack .cp-signed img {
+  width: 5em;
+  height: 5em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+  box-shadow: 0 0 0 0.2em var(--cp-m), 0 0 2.4em rgba(var(--cp-m-rgb), 0.7);
+}
+.th-cardpack .cp-signed-text {
+  min-width: 0;
+}
+.th-cardpack .cp-signed-team {
+  margin-top: 0.1em;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 2.7em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.th-cardpack .cp-signed-team::after {
+  content: "";
+  display: block;
+  width: 3em;
+  height: 0.09em;
+  margin-top: 0.18em;
+  background: var(--cp-m);
+}
+.th-cardpack .cp-mprice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  transform-origin: 0% 70%;
+}
+.th-cardpack .cp-mprice-num {
+  font-family: var(--cp-num);
+  font-weight: 600;
+  font-size: 11.5em;
+  line-height: 0.78;
+  padding-top: 0.1em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 0.35em rgba(var(--cp-m-rgb), 0.55);
+}
+.th-cardpack .cp-moment-record .cp-mprice-num {
+  background: linear-gradient(180deg, #fff8dc 0%, #f8d470 45%, #c08a26 72%, #ffe7a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+.th-cardpack .cp-mprice-unit {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.9em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-unsold-line {
+  font-family: var(--cp-cond);
+  font-weight: 500;
+  font-size: 1.5em;
+  letter-spacing: 0.03em;
+  color: #a1a1aa;
+}
+
+.th-cardpack .cp-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ── Phone ────────────────────────────────────────────────────────────── */
+
+.th-cardpack.cp-phone {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.th-cardpack.cp-phone .cp-shell {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  padding: 1em 1.1em 1.6em;
+}
+.th-cardpack.cp-phone .cp-head {
+  flex-wrap: wrap;
+  gap: 0.8em;
+}
+.th-cardpack.cp-phone .cp-head-r {
+  flex-wrap: wrap;
+}
+.th-cardpack.cp-phone .cp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+  padding: 0;
+}
+.th-cardpack.cp-phone .cp-stagecol {
+  height: auto;
+  width: 100%;
+  padding: 2.4em 0 3em;
+  overflow: hidden;
+}
+.th-cardpack.cp-phone .cp-infocol {
+  width: 100%;
+}
+.th-cardpack.cp-phone .cp-plate {
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-cardpack.cp-phone .cp-plate-lead {
+  border-left: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.th-cardpack.cp-phone .cp-amount-num {
+  font-size: 6.6em;
+}
+.th-cardpack.cp-phone .cp-feed {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.th-cardpack.cp-phone .cp-feed-row {
+  max-width: 100%;
+}
+.th-cardpack.cp-phone .cp-binder {
+  padding-top: 1.6em;
+  margin-top: 1.4em;
+}
+.th-cardpack.cp-phone .cp-moment {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  padding: 2em 1.4em;
+  overflow-y: auto;
+}
+.th-cardpack.cp-phone .cp-moment .cp-stagecol {
+  height: auto;
+  flex: none;
+  padding: 0;
+}
+.th-cardpack.cp-phone .cp-mtext {
+  align-items: center;
+  text-align: center;
+  gap: 0.7em;
+}
+.th-cardpack.cp-phone .cp-legend {
+  align-self: center;
+}
+.th-cardpack.cp-phone .cp-legend-word {
+  font-size: 4em;
+}
+.th-cardpack.cp-phone .cp-mprice-num {
+  font-size: 5.6em;
+}
+.th-cardpack.cp-phone .cp-signed-team {
+  font-size: 2em;
+}
+.th-cardpack.cp-phone .cp-dim {
+  position: fixed;
+  background: radial-gradient(ellipse 80% 50% at 50% 35%, rgba(var(--cp-m-rgb), 0.3), rgba(6, 2, 11, 0.96) 75%), rgba(6, 2, 11, 0.6);
+}
+
+.th-cardpack.cp-phone .cp-race {
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-cardpack.cp-phone .cp-info > .cp-race-row {
+  min-height: 0;
+}
+.th-cardpack.cp-phone .cp-ladder-rows {
+  max-height: 14em;
+}
+.th-cardpack.cp-phone .cp-reach-foot {
+  margin-top: 0.4em;
+}
+.th-cardpack.cp-phone .cp-pulls-row {
+  flex-wrap: wrap;
+  gap: 1.2em;
+}
+.th-cardpack.cp-phone .cp-pull {
+  width: calc(50% - 0.6em);
+}
+.th-cardpack.cp-phone .cp-pull-card {
+  margin: 0 auto;
+}
+
+/* Motion off: settle instantly (CSS transitions too, not just keyframes). */
+.th-cardpack.cp-still .cp-plate-heat,
+.th-cardpack.cp-still .cp-sleeve,
+.th-cardpack.cp-still .cp-sleeve-slot,
+.th-cardpack.cp-still .cp-sleeve-glow,
+.th-cardpack.cp-still .cp-sleeve-act,
+.th-cardpack.cp-still .cp-sleeve-bar i,
+.th-cardpack.cp-still .cp-reach-logo {
+  transition: none;
+}
+
+/* Short screens: a slimmer plate. */
+.th-cardpack .cp-tight {
+  gap: 0.75em;
+}
+.th-cardpack .cp-tight .cp-amount-num {
+  font-size: 8em;
+}
+.th-cardpack .cp-tight .cp-plate-price {
+  padding: 1em 1.4em 0.9em;
+}
+.th-cardpack .cp-tight .cp-meta {
+  font-size: 1.15em;
+}

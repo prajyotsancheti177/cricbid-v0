@@ -1,0 +1,1007 @@
+/* ── Stream: transparent OBS / YouTube overlay ────────────────────────────
+   Landscape stage 1920×1080: title-safe 96 px left/right, 54 px top; the
+   lower third sits 84 px off the bottom so YouTube's controls never cover the
+   price. Portrait stage 1080×1920 stacks everything in the top third.
+   Never paint the root or a full-frame layer. */
+
+.th-cardpack.cp-st {
+  background: transparent;
+  pointer-events: none;
+}
+.th-cardpack .cp-st-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.th-cardpack .cp-st-confetti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* ── Placement ────────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-st-unitpos,
+.th-cardpack .cp-st-strippos {
+  position: absolute;
+  z-index: 2;
+}
+.th-cardpack.cp-st-landscape .cp-st-unitpos {
+  bottom: 84px;
+}
+.th-cardpack.cp-st-landscape.cp-st-on-left .cp-st-unitpos {
+  left: 96px;
+}
+.th-cardpack.cp-st-landscape.cp-st-on-right .cp-st-unitpos {
+  right: 96px;
+}
+.th-cardpack.cp-st-landscape .cp-st-strippos {
+  bottom: 84px;
+}
+.th-cardpack.cp-st-landscape.cp-st-on-left .cp-st-strippos {
+  right: 96px;
+}
+.th-cardpack.cp-st-landscape.cp-st-on-right .cp-st-strippos {
+  left: 96px;
+}
+.th-cardpack.cp-st-landscape .cp-st-bug {
+  position: absolute;
+  top: 54px;
+  right: 96px;
+}
+
+/* Portrait (vertical live): bug, purse strip, then the unit — all in the top
+   third, clear of YouTube's header (~150 px), chat and the action rail. */
+.th-cardpack.cp-st-portrait .cp-st-bug {
+  position: absolute;
+  top: 150px;
+  left: 48px;
+  max-width: 984px;
+}
+.th-cardpack.cp-st-portrait .cp-st-strippos {
+  top: 224px;
+  left: 48px;
+}
+.th-cardpack.cp-st-portrait .cp-st-unitpos {
+  top: 420px;
+  left: 48px;
+  transform: scale(1.14);
+  transform-origin: 0 0;
+}
+.th-cardpack.cp-st-portrait .cp-st-strip {
+  width: 984px;
+}
+
+/* ── Corner bug ───────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-st-bug {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 8px 0 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%), rgba(14, 6, 24, 0.9);
+  border: 1px solid rgba(246, 215, 122, 0.38);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.85);
+  color: #f6efff;
+}
+.th-cardpack .cp-st-gem {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #fff4c7, #e7b84e 45%, #8a5a12 70%, #ffe39a);
+  box-shadow: inset 0 0 0 4px rgba(20, 6, 34, 0.55), 0 0 10px rgba(245, 196, 81, 0.5);
+}
+.th-cardpack .cp-st-bug-name {
+  min-width: 0;
+  max-width: 460px;
+  padding-right: 16px;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-st-bug-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 100%;
+  align-items: center;
+  padding: 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+.th-cardpack .cp-st-bug-cell span {
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-st-bug-cell b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 1;
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.th-cardpack .cp-st-bug-live i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4d5e;
+  box-shadow: 0 0 8px rgba(255, 77, 94, 0.8);
+  animation: cardpack-blink 4s ease-in-out infinite;
+}
+.th-cardpack .cp-st-bug-live b {
+  font-size: 30px;
+}
+.th-cardpack .cp-st-ring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+.th-cardpack .cp-st-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.th-cardpack .cp-st-ring-track {
+  fill: rgba(0, 0, 0, 0.35);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 3;
+}
+.th-cardpack .cp-st-ring-arc {
+  fill: none;
+  stroke: var(--cp-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s linear;
+}
+.th-cardpack .cp-st-ring-low .cp-st-ring-arc {
+  stroke: #ff5d6c;
+}
+.th-cardpack .cp-st-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 4px;
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* ── Lower third unit ─────────────────────────────────────────────────── */
+
+.th-cardpack .cp-st-unit {
+  position: relative;
+  color: #f6efff;
+}
+.th-cardpack .cp-st-jolt {
+  display: flex;
+  align-items: flex-end;
+}
+.th-cardpack .cp-st-side-right .cp-st-jolt {
+  flex-direction: row-reverse;
+}
+.th-cardpack .cp-st-cardslot {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  width: 164px;
+  height: 230px;
+  margin-right: -28px;
+  font-size: 8.2px;
+}
+.th-cardpack .cp-st-side-right .cp-st-cardslot {
+  margin-right: 0;
+  margin-left: -28px;
+}
+.th-cardpack .cp-st-cardwrap,
+.th-cardpack .cp-st-mcard {
+  position: absolute;
+  inset: 0;
+}
+.th-cardpack .cp-st-cardslot .cp-floorglow {
+  display: none;
+}
+.th-cardpack .cp-st-stack {
+  position: relative;
+  width: 724px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.th-cardpack .cp-st-above {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding-left: 44px;
+}
+.th-cardpack .cp-st-side-right .cp-st-above {
+  flex-direction: row-reverse;
+  padding-left: 0;
+  padding-right: 44px;
+}
+.th-cardpack .cp-st-side-right .cp-st-feed {
+  flex-direction: row-reverse;
+}
+.th-cardpack .cp-st-tags {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+.th-cardpack .cp-st-tagrow {
+  display: flex;
+  gap: 6px;
+}
+.th-cardpack .cp-st-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: rgba(14, 6, 24, 0.88);
+  border: 1px solid rgba(var(--cp-tier-rgb), 0.5);
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3e8ff;
+}
+.th-cardpack .cp-st-tag-tier {
+  color: var(--cp-ink);
+}
+.th-cardpack .cp-st-tag-tier i {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: var(--cp-frame);
+}
+.th-cardpack .cp-st-tag-result {
+  border: 0;
+  background: var(--st-m);
+  color: var(--st-m-ink);
+  font-weight: 800;
+  font-size: 17px;
+}
+.th-cardpack .cp-st-m-record .cp-st-tag-result {
+  background: linear-gradient(180deg, #fff4c7, #f2c75c 45%, #b07d22);
+  color: #2a1700;
+}
+.th-cardpack .cp-st-m-unsold .cp-st-tag {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+}
+.th-cardpack .cp-st-m-unsold .cp-st-tag-result {
+  background: #4b4b55;
+  color: #f4f4f5;
+}
+
+/* Recent bids */
+.th-cardpack .cp-st-feed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.th-cardpack .cp-st-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px 0 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: rgba(14, 6, 24, 0.88);
+  border: 1px solid rgba(var(--st-c-rgb), 0.6);
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.82);
+}
+.th-cardpack .cp-st-chip i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: var(--st-c);
+}
+.th-cardpack .cp-st-chip b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 23px;
+  line-height: 1;
+  padding-top: 4px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.th-cardpack .cp-st-chip-new {
+  background: var(--st-c);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--st-c-ink);
+}
+.th-cardpack .cp-st-chip-new i {
+  background: var(--st-c-ink);
+}
+.th-cardpack .cp-st-chip-new b {
+  color: var(--st-c-ink);
+}
+
+/* The bar */
+.th-cardpack .cp-st-bar {
+  position: relative;
+  height: 172px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, 0.9);
+}
+.th-cardpack .cp-st-barbg {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background:
+    radial-gradient(ellipse 60% 120% at 0% 0%, rgba(var(--cp-tier-rgb), 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(46, 22, 70, 0.96), rgba(16, 7, 26, 0.97));
+}
+.th-cardpack .cp-st-barbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 12px);
+}
+.th-cardpack .cp-st-foil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  z-index: 3;
+  transform-origin: 0 50%;
+  background: var(--cp-frame);
+}
+.th-cardpack .cp-st-m-record .cp-st-foil {
+  background: linear-gradient(90deg, #fff4c7, #e7b84e 30%, #8a5a12 55%, #ffe39a 80%, #f5c451);
+}
+.th-cardpack .cp-st-m-unsold .cp-st-foil {
+  background: linear-gradient(90deg, #6b6b75, #c8c8d0 50%, #6b6b75);
+}
+.th-cardpack .cp-st-side-right .cp-st-barbg,
+.th-cardpack .cp-st-side-right .cp-st-foil {
+  transform-origin: 100% 50%;
+}
+.th-cardpack .cp-st-namerow {
+  position: relative;
+  z-index: 1;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 4px 26px 0 46px;
+  overflow: hidden;
+}
+.th-cardpack .cp-st-side-right .cp-st-namerow {
+  padding: 4px 46px 0 26px;
+}
+.th-cardpack .cp-st-name {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.th-cardpack .cp-st-deal {
+  position: relative;
+  z-index: 1;
+  height: 112px;
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+}
+.th-cardpack .cp-st-label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.th-cardpack .cp-st-label em {
+  font-style: normal;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+/* Leader cell: solid team colour */
+.th-cardpack .cp-st-lead {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 46px;
+  color: var(--st-l-ink, #fff);
+}
+.th-cardpack .cp-st-side-right .cp-st-lead {
+  padding-left: 22px;
+}
+.th-cardpack .cp-st-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.16)),
+    var(--st-f);
+}
+.th-cardpack .cp-st-fill-none {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+.th-cardpack .cp-st-lead-in {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.th-cardpack .cp-st-lead-logo {
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.th-cardpack .cp-st-lead-txt {
+  flex: 1;
+  min-width: 0;
+}
+.th-cardpack .cp-st-lead-name {
+  margin-top: 3px;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.th-cardpack .cp-st-lead-wait {
+  margin-top: 4px;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Price cell */
+.th-cardpack .cp-st-price {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 20px 7px 24px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 120%, rgba(var(--st-l-rgb, 245, 196, 81), calc(var(--st-heat, 0) * 0.45)), transparent 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.42));
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+.th-cardpack .cp-st-price .cp-st-label {
+  position: relative;
+  z-index: 1;
+}
+.th-cardpack .cp-st-amount {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.1em;
+  margin-top: 1px;
+  transform-origin: 0 60%;
+  font-family: var(--cp-num);
+  font-weight: 600;
+  line-height: 0.8;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.th-cardpack .cp-st-amount number-flow-react {
+  line-height: 0.78;
+  --number-flow-mask-height: 0.02em;
+}
+.th-cardpack .cp-st-amount-num {
+  display: inline-block;
+  line-height: 0.78;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.5);
+}
+.th-cardpack .cp-st-unit-pts {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.24em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--st-tier);
+}
+.th-cardpack span.cp-st-amount-num:not(:has(number-flow-react)) {
+  padding: 0.02em 0;
+}
+.th-cardpack .cp-st-amount-dim {
+  color: rgba(255, 255, 255, 0.55);
+}
+.th-cardpack .cp-st-amount-dim .cp-st-unit-pts {
+  color: rgba(255, 255, 255, 0.45);
+}
+.th-cardpack .cp-st-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.th-cardpack .cp-st-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 36%;
+  z-index: 2;
+  pointer-events: none;
+}
+.th-cardpack .cp-st-shine i {
+  position: absolute;
+  inset: 0;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0));
+}
+
+/* SOLD sweep: a band in the buyer's colour, then the bar keeps a wash of it */
+.th-cardpack .cp-st-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.th-cardpack .cp-st-sweep i {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 10%;
+  right: 10%;
+  transform: skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    rgba(var(--st-m-rgb), 0) 0%,
+    rgba(var(--st-m-rgb), 0.95) 32%,
+    rgba(255, 255, 255, 0.95) 47%,
+    rgba(var(--st-m-rgb), 0.95) 58%,
+    rgba(var(--st-m-rgb), 0) 100%
+  );
+}
+.th-cardpack .cp-st-m-record .cp-st-sweep i {
+  background: linear-gradient(90deg, rgba(245, 196, 81, 0) 0%, #e7b84e 28%, #fff4c7 46%, #f5c451 58%, rgba(var(--st-m-rgb), 0.9) 76%, rgba(var(--st-m-rgb), 0) 100%);
+}
+.th-cardpack .cp-st-m-sold .cp-st-barbg {
+  background:
+    linear-gradient(90deg, rgba(var(--st-m-rgb), 0.34), rgba(var(--st-m-rgb), 0.06) 70%),
+    linear-gradient(180deg, rgba(46, 22, 70, 0.96), rgba(16, 7, 26, 0.97));
+}
+.th-cardpack .cp-st-m-record .cp-st-barbg {
+  background:
+    radial-gradient(ellipse 70% 140% at 100% 100%, rgba(245, 196, 81, 0.3), transparent 70%),
+    linear-gradient(90deg, rgba(var(--st-m-rgb), 0.3), rgba(var(--st-m-rgb), 0.05) 70%),
+    linear-gradient(180deg, rgba(52, 30, 46, 0.97), rgba(20, 9, 18, 0.97));
+}
+.th-cardpack .cp-st-m-record .cp-st-bar {
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.75), 0 22px 40px -20px rgba(0, 0, 0, 0.9), 0 0 40px -6px rgba(245, 196, 81, 0.55);
+}
+.th-cardpack .cp-st-m-record .cp-st-unit-pts {
+  color: #f8d470;
+}
+.th-cardpack .cp-st-greywash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(36, 36, 44, 0.32), rgba(20, 20, 26, 0.42));
+}
+.th-cardpack .cp-st-m-unsold .cp-st-barbg {
+  background: linear-gradient(180deg, rgba(40, 38, 48, 0.95), rgba(18, 17, 22, 0.96));
+}
+
+/* Stamp on the card */
+.th-cardpack .cp-st-stamp-pos {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6em;
+  pointer-events: none;
+}
+.th-cardpack .cp-st-stamp {
+  padding: 0.12em 0.38em 0.02em;
+  border-radius: 0.14em;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 5.6em;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--st-s-ink);
+  background: rgba(var(--st-s-rgb), 0.94);
+  border: 0.07em solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 0.05em rgba(var(--st-s-rgb), 1), 0 0.25em 0.6em rgba(0, 0, 0, 0.55);
+}
+.th-cardpack .cp-st-m-unsold .cp-st-stamp {
+  font-size: 4.4em;
+  background: rgba(60, 60, 68, 0.94);
+  color: #e4e4e7;
+  border-color: rgba(228, 228, 231, 0.6);
+  box-shadow: 0 0.25em 0.6em rgba(0, 0, 0, 0.55);
+}
+
+/* Rays behind the sold card */
+.th-cardpack .cp-st-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38em;
+  height: 38em;
+  margin: -19em 0 0 -19em;
+  z-index: -1;
+  pointer-events: none;
+}
+.th-cardpack .cp-st-rays i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--st-m-rgb), 0) 0deg 5deg, rgba(var(--st-m-rgb), 0.5) 8deg, rgba(var(--st-m-rgb), 0) 11deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 30%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 30%, transparent 60%);
+  animation: cardpack-spin 60s linear infinite;
+}
+.th-cardpack .cp-st-rays-record {
+  width: 52em;
+  height: 52em;
+  margin: -26em 0 0 -26em;
+}
+.th-cardpack .cp-st-rays-record i {
+  background: repeating-conic-gradient(from 0deg, rgba(245, 196, 81, 0) 0deg 3deg, rgba(245, 196, 81, 0.7) 6deg, rgba(245, 196, 81, 0) 9deg 12deg);
+  animation-duration: 36s;
+}
+
+/* Record title */
+.th-cardpack .cp-st-record {
+  position: absolute;
+  left: 44px;
+  bottom: calc(100% + 4px);
+  z-index: 6;
+  overflow: hidden;
+}
+.th-cardpack .cp-st-side-right .cp-st-record {
+  left: auto;
+  right: 44px;
+}
+.th-cardpack .cp-st-record-word {
+  display: block;
+  font-family: var(--cp-num);
+  font-weight: 700;
+  font-size: 84px;
+  line-height: 0.82;
+  padding-top: 0.12em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff8dc 0%, #f8d470 40%, #c08a26 68%, #ffe7a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
+}
+.th-cardpack .cp-st-record-win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+}
+.th-cardpack .cp-st-record-glint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 555.56%;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbe8 60%, #fff1c2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
+}
+
+/* ── Between lots ─────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-st-between {
+  display: flex;
+  align-items: flex-end;
+}
+.th-cardpack .cp-st-between.cp-st-side-right {
+  flex-direction: row-reverse;
+}
+.th-cardpack .cp-st-packslot {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  margin-right: -22px;
+  font-size: 7px;
+}
+.th-cardpack .cp-st-side-right .cp-st-packslot {
+  margin-right: 0;
+  margin-left: -22px;
+}
+.th-cardpack .cp-st-nextbar {
+  position: relative;
+  width: 540px;
+  height: 112px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, 0.9);
+}
+.th-cardpack .cp-st-next-in {
+  position: relative;
+  z-index: 1;
+  padding: 18px 26px 0 44px;
+}
+.th-cardpack .cp-st-side-right .cp-st-next-in {
+  padding: 18px 44px 0 26px;
+}
+.th-cardpack .cp-st-next-kicker {
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cp-gold);
+}
+.th-cardpack .cp-st-next-row {
+  height: 58px;
+  padding: 0;
+}
+.th-cardpack .cp-st-next-title {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 44px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+
+/* ── Team purse strip ─────────────────────────────────────────────────── */
+
+.th-cardpack .cp-st-strip {
+  display: flex;
+  width: 820px;
+  height: 76px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(36, 16, 56, 0.93), rgba(14, 6, 24, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.9);
+  color: #f6efff;
+}
+.th-cardpack .cp-st-strip-tab {
+  flex-shrink: 0;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #3d1768, #1a0830);
+  border-right: 1px solid rgba(246, 215, 122, 0.4);
+  font-family: var(--cp-cond);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.th-cardpack .cp-st-strip-tab b {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  color: var(--cp-gold);
+}
+.th-cardpack .cp-st-strip-tab span {
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-st-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+.th-cardpack .cp-st-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.th-cardpack .cp-st-dots i.on {
+  background: var(--cp-gold);
+}
+.th-cardpack .cp-st-strip-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.th-cardpack .cp-st-slot {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+.th-cardpack .cp-st-slot:first-child {
+  border-left: 0;
+}
+.th-cardpack .cp-st-slot-in {
+  position: absolute;
+  inset: 0;
+}
+.th-cardpack .cp-st-team {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 4px 18px;
+}
+.th-cardpack .cp-st-team-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--st-c);
+}
+.th-cardpack .cp-st-team-logo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b0612;
+  box-shadow: 0 0 0 2px rgba(var(--st-c-rgb), 0.9);
+}
+.th-cardpack .cp-st-team-txt {
+  flex: 1;
+  min-width: 0;
+}
+.th-cardpack .cp-st-team-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.82);
+}
+.th-cardpack .cp-st-team-name span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-st-team-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.th-cardpack .cp-st-team-nums b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.th-cardpack .cp-st-team-nums span {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-st-team-nums em {
+  margin-left: 6px;
+  font-style: normal;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--cp-mute);
+}
+.th-cardpack .cp-st-team-bar {
+  position: absolute;
+  left: 18px;
+  right: 14px;
+  bottom: 7px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+.th-cardpack .cp-st-team-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: var(--st-c);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.th-cardpack .cp-st-team-lead,
+.th-cardpack .cp-st-team-buy {
+  background: linear-gradient(90deg, rgba(var(--st-c-rgb), 0.42), rgba(var(--st-c-rgb), 0.1));
+  box-shadow: inset 0 0 0 2px rgba(var(--st-c-rgb), 0.95);
+}
+.th-cardpack .cp-st-team-lead .cp-st-team-name,
+.th-cardpack .cp-st-team-buy .cp-st-team-name {
+  color: #fff;
+}
+.th-cardpack .cp-st-team-delta {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 2px 6px 0;
+  border-radius: 4px;
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  background: var(--st-c);
+  color: var(--st-c-ink);
+}

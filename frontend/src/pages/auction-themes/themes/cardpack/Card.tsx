@@ -81,12 +81,6 @@ export const tierVars = (t: Tier): CSSProperties =>
 
 /* ── Card data ────────────────────────────────────────────────────────── */
 
-const hash = (s: string) => {
-  let h = 7;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
-
 export const posOf = (skill?: string) => {
   const s = (skill || "").toLowerCase();
   if (/keep/.test(s)) return "WK";
@@ -98,60 +92,103 @@ export const posOf = (skill?: string) => {
   return s ? s.slice(0, 3).toUpperCase() : "PLR";
 };
 
+/**
+ * The big number in the card's top-left corner. Always a real value from the
+ * model, always printed with its label: the player's serial number, else the
+ * base price; with CricHeroes stats, their headline career stat.
+ */
+export interface CardCorner {
+  value: string;
+  label: string;
+  kind: "serial" | "base" | "stat";
+}
+
 export interface CardData {
   player: Player;
   tier: Tier;
-  rating: number;
+  /** @deprecated Always null. The card no longer shows a rating: there is no real one to show. Use `corner`. */
+  rating: number | null;
+  corner: CardCorner | null;
   pos: string;
   stats: { k: string; v: string }[];
+  /** Where `stats` come from: CricHeroes career numbers, or the player's registration. */
+  statsSource: "cricheroes" | "profile";
   serial: number | null;
   tournament: string;
 }
+
+const BOWLING = new Set(["PACE", "SPN", "BWL"]);
 
 export const buildCard = (
   player: Player,
   o: { serial: number | null; lot: number; cricHeroes: CricHeroesStat | null; tournament: string; fmt: (n: number) => string; tier?: Tier },
 ): CardData => {
   const tier = o.tier ?? tierOf(player);
+  const pos = posOf(player.skill);
+  const serial = o.serial ?? player.auctionSerialNumber ?? null;
   const ch = o.cricHeroes;
-  let rating: number;
+  const real = (v: unknown) => v !== null && v !== undefined && v !== "";
+  let corner: CardCorner | null = null;
   let stats: { k: string; v: string | number | null | undefined }[];
+
   if (ch) {
-    rating = Math.round(58 + Math.min(18, (ch.runs ?? 0) / 120) + Math.min(14, (ch.wickets ?? 0) / 6) + Math.min(6, (ch.matches ?? 0) / 25));
-    rating = Math.max(55, Math.min(97, rating));
-    stats = [
+    // The corner is the stat this kind of player is judged on, straight from CricHeroes.
+    const runs = ch.runs ?? null;
+    const wkts = ch.wickets ?? null;
+    const bowlerFirst = BOWLING.has(pos) || (pos === "AR" && wkts !== null && runs !== null && wkts * 20 > runs);
+    const pick: [string, number | null][] = bowlerFirst
+      ? [["WKTS", wkts], ["RUNS", runs], ["MAT", ch.matches]]
+      : [["RUNS", runs], ["WKTS", wkts], ["MAT", ch.matches]];
+    const hit = pick.find(([, v]) => v !== null && v !== undefined);
+    if (hit) corner = { value: o.fmt(hit[1] as number), label: hit[0], kind: "stat" };
+    const all: { k: string; v: string | number | null | undefined }[] = [
       { k: "MAT", v: ch.matches },
-      { k: "RUNS", v: ch.runs },
-      { k: "WKT", v: ch.wickets },
+      { k: "RUNS", v: ch.runs != null ? o.fmt(ch.runs) : null },
+      { k: "WKTS", v: ch.wickets },
       { k: "AVG", v: ch.average != null ? ch.average.toFixed(1) : null },
       { k: "SR", v: ch.strikeRate != null ? Math.round(ch.strikeRate) : null },
-      { k: "ECO", v: ch.economy != null ? ch.economy.toFixed(1) : null },
+      { k: "ECON", v: ch.economy != null ? ch.economy.toFixed(1) : null },
     ];
+    stats = all.filter((s) => s.k !== corner?.label);
   } else {
-    rating = { legendary: 89, epic: 83, rare: 77, common: 70 }[tier.id] + (hash(player.name || "") % 5);
+    if (serial !== null) corner = { value: String(serial), label: "No.", kind: "serial" };
+    else if (player.basePrice) corner = { value: o.fmt(player.basePrice), label: "Base", kind: "base" };
     const cat = (player.playerCategory || "").trim();
     stats = [
       { k: "AGE", v: player.age },
-      { k: "NO.", v: o.serial ?? player.auctionSerialNumber },
-      { k: "LOT", v: o.lot > 0 ? o.lot : null },
-      { k: "CAT", v: cat && cat.toLowerCase() !== "all" ? cat.slice(0, 6).toUpperCase() : null },
-      { k: "BASE", v: player.basePrice ? o.fmt(player.basePrice) : null },
+      { k: "BASE PTS", v: corner?.kind !== "base" && player.basePrice ? o.fmt(player.basePrice) : null },
+      { k: "CATEGORY", v: cat && cat.toLowerCase() !== "all" ? (cat.length > 7 ? cat.slice(0, 6) + "." : cat).toUpperCase() : null },
     ];
   }
   return {
     player,
     tier,
-    rating,
-    pos: posOf(player.skill),
-    stats: stats.filter((s) => s.v !== null && s.v !== undefined && s.v !== "").slice(0, 6).map((s) => ({ k: s.k, v: String(s.v) })),
-    serial: o.serial ?? player.auctionSerialNumber ?? null,
+    rating: null,
+    corner,
+    pos,
+    stats: stats.filter((s) => real(s.v)).slice(0, 6).map((s) => ({ k: s.k, v: String(s.v) })),
+    statsSource: ch ? "cricheroes" : "profile",
+    serial,
     tournament: o.tournament,
   };
 };
 
-const cardNameSize = (name: string) => {
-  const n = (name || "").length;
-  return n <= 11 ? "2em" : n <= 15 ? "1.7em" : n <= 20 ? "1.42em" : "1.2em";
+/** First name(s) small over the surname big, the way printed player cards set it. */
+const splitName = (name: string) => {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return { first: "", last: parts[0] ?? "" };
+  return { first: parts.slice(0, -1).join(" "), last: parts[parts.length - 1] };
+};
+
+/** The surname fills the card's width on one line when it can (Barlow Condensed caps run ~0.53 em a letter). */
+const lastSize = (s: string) => {
+  const n = Math.max(1, s.length);
+  return `${Math.max(1.05, Math.min(2.5, 15.4 / (n * 0.53))).toFixed(2)}em`;
+};
+
+const cornerSize = (v: string) => {
+  const n = v.length;
+  return n <= 2 ? "4.4em" : n <= 3 ? "3.6em" : n <= 4 ? "3em" : "2.5em";
 };
 
 /* ── Card face / back ─────────────────────────────────────────────────── */
@@ -161,18 +198,22 @@ export const CardFace = ({
   photo,
   masked,
   grey,
+  compact,
   children,
 }: {
   card: CardData;
   photo: string | null;
   masked: boolean;
   grey?: boolean;
+  /** Small rendering (below ~260 px wide): keeps photo, name and tier, drops fine print. */
+  compact?: boolean;
   children?: ReactNode;
 }) => {
   const p = card.player;
-  const cat = (p.playerCategory || "").trim();
+  const { first, last } = splitName(p.name);
+  const c = card.corner;
   return (
-    <div className={`cp-card cp-tier-${card.tier.id}${grey ? " cp-grey" : ""}`} style={tierVars(card.tier)}>
+    <div className={`cp-card cp-tier-${card.tier.id}${grey ? " cp-grey" : ""}${compact ? " cp-compact" : ""}`} style={tierVars(card.tier)}>
       <div className="cp-card-in">
         <div className="cp-card-burst" />
         <div className="cp-card-pattern" />
@@ -180,39 +221,58 @@ export const CardFace = ({
           {photo ? (
             <PlayerPhoto player={p} src={photo} masked={masked} />
           ) : (
-            <div className="cp-initials">{initials(p.name)}</div>
+            <div className="cp-initials" aria-hidden>
+              <div className="cp-initials-ring" />
+              <span>{initials(p.name)}</span>
+            </div>
           )}
         </div>
-        <div className="cp-ratecol">
-          <div className="cp-rating">{card.rating}</div>
+        <div className="cp-heatedge" />
+        <div className="cp-corner">
+          {c && (
+            <>
+              <div className={`cp-corner-label cp-corner-${c.kind}`}>{c.label}</div>
+              <div className="cp-corner-value" style={{ fontSize: cornerSize(c.value) }}>
+                {c.value}
+              </div>
+            </>
+          )}
           <div className="cp-pos">{card.pos}</div>
-          <div className="cp-raterule" />
           <div className="cp-gem" />
-          {cat && cat.toLowerCase() !== "all" && <div className="cp-cat">{cat}</div>}
         </div>
-        <div className="cp-tiertag">{card.tier.label}</div>
-        <div className="cp-namebar">
-          <div className="cp-cardname" style={{ fontSize: cardNameSize(p.name) }}>
-            {p.name}
-          </div>
+        <div className="cp-tiertag">
+          <i />
+          {card.tier.label}
         </div>
-        <div className="cp-stats">
-          {card.stats.map((s) => (
-            <div key={s.k} className="cp-stat">
-              <b>{s.v}</b>
-              <span>{s.k}</span>
+        <div className="cp-lower">
+          <div className="cp-namebar">
+            {first && <div className="cp-firstname">{first}</div>}
+            <div className="cp-lastname" style={{ fontSize: lastSize(last) }}>
+              {last}
             </div>
-          ))}
-        </div>
-        <div className="cp-cardfoot">
-          {card.serial !== null ? `No. ${card.serial} · ` : ""}
-          {card.tournament}
+          </div>
+          <div className="cp-namerule" />
+          {card.stats.length > 0 && (
+            <>
+              {card.statsSource === "cricheroes" && <div className="cp-statshead">CricHeroes career</div>}
+              <div className={`cp-stats cp-stats-${card.stats.length > 3 ? "grid" : "row"}`}>
+                {card.stats.map((s) => (
+                  <div key={s.k} className="cp-stat">
+                    <b>{s.v}</b>
+                    <span>{s.k}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="cp-cardfoot">{card.tournament}</div>
         </div>
         <div className="cp-foil">
           <div className="cp-foil-band" />
         </div>
         <div className="cp-gloss" />
       </div>
+      <div className="cp-edge" />
       {children}
     </div>
   );
@@ -222,26 +282,26 @@ export const Emblem = ({ className }: { className?: string }) => {
   const id = `cpg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const g = `url(#${id})`;
   return (
-  <svg className={className} viewBox="0 0 100 100" aria-hidden>
-    <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#fff4c7" />
-        <stop offset=".45" stopColor="#e7b84e" />
-        <stop offset=".7" stopColor="#9a6a1c" />
-        <stop offset="1" stopColor="#ffe39a" />
-      </linearGradient>
-    </defs>
-    <path d="M50 3 L97 50 L50 97 L3 50 Z" fill="rgba(20,6,34,.65)" stroke={g} strokeWidth="2.6" />
-    <path d="M50 13 L87 50 L50 87 L13 50 Z" fill="none" stroke={g} strokeWidth="1" strokeOpacity=".7" />
-    <g fill={g}>
-      <rect x="37" y="35" width="5" height="34" rx="1.5" />
-      <rect x="47.5" y="35" width="5" height="34" rx="1.5" />
-      <rect x="58" y="35" width="5" height="34" rx="1.5" />
-      <rect x="35" y="30" width="14" height="3.4" rx="1.7" />
-      <rect x="51" y="30" width="14" height="3.4" rx="1.7" />
-    </g>
-    <circle cx="68" cy="66" r="5.5" fill="none" stroke={g} strokeWidth="2" />
-  </svg>
+    <svg className={className} viewBox="0 0 100 100" aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff4c7" />
+          <stop offset=".45" stopColor="#e7b84e" />
+          <stop offset=".7" stopColor="#9a6a1c" />
+          <stop offset="1" stopColor="#ffe39a" />
+        </linearGradient>
+      </defs>
+      <path d="M50 3 L97 50 L50 97 L3 50 Z" fill="rgba(20,6,34,.65)" stroke={g} strokeWidth="2.6" />
+      <path d="M50 13 L87 50 L50 87 L13 50 Z" fill="none" stroke={g} strokeWidth="1" strokeOpacity=".7" />
+      <g fill={g}>
+        <rect x="37" y="35" width="5" height="34" rx="1.5" />
+        <rect x="47.5" y="35" width="5" height="34" rx="1.5" />
+        <rect x="58" y="35" width="5" height="34" rx="1.5" />
+        <rect x="35" y="30" width="14" height="3.4" rx="1.7" />
+        <rect x="51" y="30" width="14" height="3.4" rx="1.7" />
+      </g>
+      <circle cx="68" cy="66" r="5.5" fill="none" stroke={g} strokeWidth="2" />
+    </svg>
   );
 };
 
@@ -250,6 +310,7 @@ export const CardBack = () => (
     <div className="cp-card-in cp-back-in">
       <div className="cp-back-lattice" />
       <div className="cp-back-ring" />
+      <div className="cp-back-halo" />
       <Emblem className="cp-back-emblem" />
       <div className="cp-back-word">Player pack</div>
       <div className="cp-foil">
@@ -257,10 +318,50 @@ export const CardBack = () => (
       </div>
       <div className="cp-gloss" />
     </div>
+    <div className="cp-edge" />
   </div>
 );
 
-/* ── The reveal: pack back → shake → rays → 3D flip to the face ───────── */
+/* ── The reveal ───────────────────────────────────────────────────────────
+ *
+ *  0.00  the sealed card back drops onto the table and lands
+ *  0.30  tension: it shakes harder and harder while light leaks from its
+ *        edges and a seam of light tears across the foil
+ *  tB    burst: flash, shock ring, shards (more for rarer tiers), rays
+ *  tB    the 3D flip to the face, with a little lift
+ *  +0.4  a holographic sheen sweeps across the face
+ *  then  the card floats and breathes on its own
+ *
+ * Higher tiers shake longer and harder and burst bigger.
+ */
+
+const REVEAL: Record<TierId, { tension: number; amp: number; sparks: number; rings: number; flash: number; leak: number }> = {
+  common: { tension: 0.22, amp: 2.2, sparks: 0, rings: 1, flash: 0.4, leak: 0.45 },
+  rare: { tension: 0.3, amp: 3.2, sparks: 8, rings: 1, flash: 0.6, leak: 0.7 },
+  epic: { tension: 0.38, amp: 4.4, sparks: 12, rings: 1, flash: 0.8, leak: 0.85 },
+  legendary: { tension: 0.5, amp: 6, sparks: 18, rings: 2, flash: 1, leak: 1 },
+};
+const DROP = 0.3;
+/** The seam of light that tears across the sealed back. */
+const TEAR = "M-3 50 L9 44 L17 53 L28 43 L37 55 L47 42 L57 56 L66 44 L76 54 L86 43 L95 51 L103 47";
+
+const sparksFor = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + (i % 2 ? 0.18 : -0.12);
+    const d = 15 + ((i * 7) % 5) * 1.6;
+    return { x: Math.cos(a) * d * 0.8, y: Math.sin(a) * d, s: 0.7 + ((i * 5) % 4) * 0.22 };
+  });
+
+/** Ember start positions along the card's lower edge, and their loop lengths (≥ 4 s). */
+const EMBERS = [
+  { l: 8, d: 4.6, dl: 0 },
+  { l: 22, d: 5.4, dl: 1.7 },
+  { l: 37, d: 4.2, dl: 0.9 },
+  { l: 55, d: 5.8, dl: 2.6 },
+  { l: 70, d: 4.8, dl: 0.4 },
+  { l: 86, d: 5.2, dl: 3.1 },
+  { l: 96, d: 4.4, dl: 1.3 },
+];
 
 export const FlipCard = ({
   card,
@@ -270,6 +371,9 @@ export const FlipCard = ({
   side,
   pulse,
   rays = "persist",
+  leadColour = null,
+  heat = 0,
+  compact = false,
 }: {
   card: CardData;
   photo: string | null;
@@ -279,89 +383,244 @@ export const FlipCard = ({
   side: number | null;
   pulse: BidPulse | null;
   rays?: "persist" | "burst" | "none";
+  /** The leading team's colour (#rrggbb), or null with no leader. Callers pass helpers.teamColour(model.leadingTeam). */
+  leadColour?: string | null;
+  /** 0..1, how hot the bidding is: min(1, (currentBid / openingBid - 1) / 3); 0 with no bids. */
+  heat?: number;
+  /** Small rendering (stream lower third): drop fine detail that will not read at that size. */
+  compact?: boolean;
 }) => {
   const tilt = useAnimationControls();
   const rest = side === null ? { rotateY: 0, rotateX: 0 } : { rotateY: side * 7, rotateX: 4 };
-  const firstPulse = useRef(true);
+  const mountPulse = useRef(pulse?.key ?? null);
+  const R = REVEAL[card.tier.id];
+  const tB = DROP + R.tension;
+  const h = Math.max(0, Math.min(1, Number.isFinite(heat) ? heat : 0));
+  const livePulse = pulse && pulse.key !== mountPulse.current ? pulse : null;
+  const lead = leadColour ? rgb(leadColour) : null;
+  const intro = motionOn;
 
   useEffect(() => {
     if (!motionOn) {
-      tilt.set({ ...rest, scale: 1 });
+      tilt.set({ ...rest, scale: 1, y: "0%" });
       return;
     }
-    void tilt.start({ ...rest, scale: 1 }, { type: "spring", stiffness: 140, damping: 15 });
+    void tilt.start({ ...rest, scale: 1, y: "0%" }, { type: "spring", stiffness: 140, damping: 15 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [side, motionOn]);
 
   useEffect(() => {
-    if (firstPulse.current) {
-      firstPulse.current = false;
-      return;
-    }
-    if (!pulse || !motionOn) return;
+    if (!livePulse || !motionOn) return;
     const s = side ?? 0;
-    const up = pulse.direction === "up";
-    void tilt.start(
-      {
-        rotateY: [up ? s * 19 : -s * 8, rest.rotateY],
-        rotateX: [up ? 11 : -5, rest.rotateX],
-        scale: [up ? 1.05 : 0.97, 1],
-      },
-      { duration: 0.5, ease: [0.2, 0.9, 0.3, 1] },
-    );
+    if (livePulse.direction === "up") {
+      // Forward punch: the card jumps at the camera and leans toward the bidder.
+      void tilt.start(
+        {
+          scale: [1, 1.075, 1],
+          rotateY: [rest.rotateY, rest.rotateY + (s === 0 ? 0 : s * 12), rest.rotateY],
+          rotateX: [rest.rotateX, rest.rotateX + 9, rest.rotateX],
+          y: ["0%", "-1.6%", "0%"],
+        },
+        { duration: 0.36, times: [0, 0.28, 1], ease: [0.2, 0.9, 0.3, 1] },
+      );
+    } else {
+      // Undo: a short recoil, back and down.
+      void tilt.start(
+        {
+          scale: [1, 0.95, 1],
+          rotateY: [rest.rotateY, rest.rotateY - s * 5, rest.rotateY],
+          rotateX: [rest.rotateX, rest.rotateX - 8, rest.rotateX],
+          y: ["0%", "1.4%", "0%"],
+        },
+        { duration: 0.32, times: [0, 0.35, 1], ease: [0.3, 0.7, 0.4, 1] },
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pulse?.key]);
 
-  const rayRgb = rgb(card.tier.glow);
+  const a = R.amp;
+  const rimDir = side === null ? "to bottom" : side < -0.15 ? "to right" : side > 0.15 ? "to left" : "to bottom";
+  const vars = {
+    "--cp-ray": rgb(card.tier.glow),
+    "--cp-heat": h.toFixed(3),
+    "--cp-ray-o": String(0.45 + 0.55 * R.leak),
+    ...(lead ? { "--cp-lead-rgb": lead, "--cp-rim-dir": rimDir } : {}),
+  } as CSSProperties;
+
   return (
     <motion.div
-      className="cp-flipwrap"
-      style={{ "--cp-ray": rayRgb } as CSSProperties}
-      initial={{ opacity: 0, y: 70, scale: 0.72 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.92, y: -20, transition: { duration: 0.22 } }}
-      transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+      className={`cp-flipwrap cp-reveal-${card.tier.id}${compact ? " cp-flip-compact" : ""}${motionOn ? " cp-alive" : ""}${h > 0.02 ? " cp-hot" : ""}`}
+      style={vars}
+      initial={intro ? { opacity: 0 } : false}
+      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+      exit={
+        motionOn
+          ? { opacity: 0, y: "-14%", x: `${(side ?? 0) * 18}%`, rotate: side ? side * 9 : -5, scale: 0.86, transition: { duration: 0.3, ease: [0.55, 0, 0.8, 0.35] } }
+          : { opacity: 0, transition: { duration: 0.15 } }
+      }
+      transition={{ duration: 0.12 }}
     >
       {rays !== "none" && (
         <motion.div
-          className="cp-rays"
-          initial={{ scale: 0.2, opacity: 0 }}
+          className="cp-rays cp-rays-reveal"
+          initial={intro ? { scale: 0.2, opacity: 0 } : false}
           animate={rays === "burst" ? { scale: [0.2, 1, 1.1], opacity: [0, 1, 0] } : { scale: 1, opacity: 1 }}
-          transition={rays === "burst" ? { delay: 0.55, duration: 2.2, times: [0, 0.3, 1] } : { delay: 0.55, duration: 0.6, ease: "easeOut" }}
+          transition={rays === "burst" ? { delay: tB, duration: 2.2, times: [0, 0.25, 1] } : { delay: tB, duration: 0.6, ease: "easeOut" }}
         >
           <div className="cp-rays-spin" />
         </motion.div>
       )}
+      {/* Heat: a warm bloom behind the card that grows with the price. */}
+      <div className="cp-heatglow" />
+      {intro && (
+        <motion.div
+          className="cp-leakglow"
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: [0, R.leak * 0.6, R.leak, 0], scale: [0.7, 0.9, 1.15, 1.35] }}
+          transition={{ duration: tB + 0.5, times: [0, DROP / (tB + 0.5), tB / (tB + 0.5), 1], ease: "easeOut" }}
+        />
+      )}
       <div className="cp-floorglow" />
-      <motion.div
-        className="cp-shake"
-        initial={{ rotate: 0, x: 0 }}
-        animate={{ rotate: [0, -4, 4, -3, 3, -1.5, 0], x: [0, -7, 7, -5, 5, -2, 0] }}
-        transition={{ delay: 0.28, duration: 0.36 }}
-      >
-        <motion.div className="cp-tilt" animate={tilt}>
+      <div className="cp-shake">
+        <motion.div
+          className="cp-3d cp-drop"
+          initial={intro ? { y: "-34%", rotate: -7, scale: 1.12 } : false}
+          animate={{ y: "0%", rotate: 0, scale: 1 }}
+          transition={{ duration: DROP, ease: [0.5, 0, 0.75, 1] }}
+        >
           <motion.div
-            className="cp-flipper"
-            initial={{ rotateY: 180 }}
-            animate={{ rotateY: 0 }}
-            transition={{ delay: 0.62, duration: 0.62, ease: [0.3, 1.35, 0.45, 1] }}
+            className="cp-3d cp-jitter"
+            initial={{ rotate: 0, x: "0%", y: "0%" }}
+            animate={
+              intro
+                ? {
+                    rotate: [0, 0, -a * 0.35, a * 0.45, -a * 0.6, a * 0.75, -a * 0.9, a, -a * 0.5, 0],
+                    x: ["0%", "1.2%", "-1%", "1.3%", "-1.6%", "1.8%", "-2.1%", "2.2%", "-1%", "0%"],
+                    y: ["0%", "-2.4%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"],
+                  }
+                : { rotate: 0, x: "0%", y: "0%" }
+            }
+            transition={intro ? { delay: DROP - 0.02, duration: R.tension + 0.06, ease: "linear" } : { duration: 0 }}
           >
-            <div className="cp-side">
-              <CardFace card={card} photo={photo} masked={masked} />
-            </div>
-            <div className="cp-side cp-side-back">
-              <CardBack />
+            <div className="cp-3d cp-float">
+              <motion.div className="cp-3d cp-tilt" animate={tilt}>
+                {lead && (
+                  <motion.div
+                    key={leadColour}
+                    className="cp-rim"
+                    initial={motionOn ? { opacity: 0, scale: 1.07, z: -1 } : false}
+                    animate={{ opacity: 1, scale: 1, z: -1 }}
+                    transition={{ duration: 0.34, ease: [0.2, 0.9, 0.3, 1] }}
+                  />
+                )}
+                <motion.div
+                  className="cp-3d cp-flipper"
+                  initial={intro ? { rotateY: 180 } : false}
+                  animate={{ rotateY: 0, scale: intro ? [1, 1.07, 1] : 1 }}
+                  transition={{ delay: tB - 0.02, duration: 0.56, ease: [0.3, 1.3, 0.45, 1], scale: { delay: tB - 0.02, duration: 0.56, times: [0, 0.45, 1] } }}
+                >
+                  <div className="cp-side">
+                    <CardFace card={card} photo={photo} masked={masked} compact={compact}>
+                      <div className="cp-fx-clip">
+                        {intro && (
+                          <motion.div
+                            className="cp-sheen"
+                            initial={{ x: "-130%" }}
+                            animate={{ x: "130%" }}
+                            transition={{ delay: tB + 0.38, duration: 0.55, ease: [0.4, 0, 0.3, 1] }}
+                          />
+                        )}
+                        {livePulse && motionOn && (
+                          <motion.div
+                            key={livePulse.key}
+                            className={`cp-hitwash cp-hitwash-${livePulse.direction}`}
+                            initial={{ opacity: livePulse.direction === "up" ? 0.55 : 0.5 }}
+                            animate={{ opacity: 0 }}
+                            transition={{ duration: livePulse.direction === "up" ? 0.36 : 0.3, ease: "easeOut" }}
+                          />
+                        )}
+                      </div>
+                    </CardFace>
+                  </div>
+                  <div className="cp-side cp-side-back">
+                    <CardBack />
+                    {intro && (
+                      <>
+                        <motion.div
+                          className="cp-edgeleak"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: [0, 0, R.leak] }}
+                          transition={{ duration: tB, times: [0, DROP / tB, 1], ease: "easeIn" }}
+                        />
+                        <svg className="cp-tear" viewBox="0 0 100 140" aria-hidden>
+                          {(["cp-tear-glow", "cp-tear-mid", "cp-tear-core"] as const).map((k) => (
+                            <motion.path
+                              key={k}
+                              className={k}
+                              d={TEAR}
+                              initial={{ pathLength: 0, opacity: 0 }}
+                              animate={{ pathLength: 1, opacity: 1 }}
+                              transition={{ delay: DROP + R.tension * 0.12, duration: R.tension * 0.8, ease: "easeIn" }}
+                            />
+                          ))}
+                        </svg>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
             </div>
           </motion.div>
         </motion.div>
-      </motion.div>
-      {motionOn && (
+      </div>
+      {/* Embers rise off the card once the price is running hot. */}
+      {motionOn && h > 0.25 && (
+        <div className="cp-embers" aria-hidden>
+          {EMBERS.map((e, i) => (
+            <span key={i} style={{ left: `${e.l}%`, animationDuration: `${e.d}s`, animationDelay: `${e.dl}s` }} />
+          ))}
+        </div>
+      )}
+      {livePulse && motionOn && (
         <motion.div
-          className="cp-flash"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.85, 0] }}
-          transition={{ delay: 0.8, duration: 0.5, times: [0, 0.25, 1] }}
+          key={`ring${livePulse.key}`}
+          className={`cp-hitring cp-hitring-${livePulse.direction}`}
+          initial={{ opacity: livePulse.direction === "up" ? 1 : 0.6, scale: livePulse.direction === "up" ? 1 : 1.03 }}
+          animate={{ opacity: 0, scale: livePulse.direction === "up" ? 1.12 : 0.97 }}
+          transition={{ duration: livePulse.direction === "up" ? 0.38 : 0.3, ease: [0.2, 0.8, 0.3, 1] }}
         />
+      )}
+      {intro && (
+        <>
+          {Array.from({ length: R.rings }, (_, i) => (
+            <motion.div
+              key={`r${i}`}
+              className="cp-shock"
+              initial={{ opacity: 0, scale: 0.35 }}
+              animate={{ opacity: [0, 1, 0], scale: [0.35, 1, 2.1 + i * 0.5] }}
+              transition={{ delay: tB + i * 0.14, duration: 0.7, times: [0, 0.12, 1], ease: "easeOut" }}
+            />
+          ))}
+          {R.sparks > 0 && (
+            <div className="cp-shards">
+              {sparksFor(R.sparks).map((s, i) => (
+                <motion.span
+                  key={i}
+                  className="cp-shard"
+                  initial={{ x: 0, y: 0, scale: 0, rotate: 45, opacity: 0 }}
+                  animate={{ x: `${s.x}em`, y: `${s.y}em`, scale: [0, s.s, 0], rotate: 45, opacity: [0, 1, 0] }}
+                  transition={{ delay: tB, duration: 0.75, ease: [0.1, 0.8, 0.3, 1] }}
+                />
+              ))}
+            </div>
+          )}
+          <motion.div
+            className="cp-flash"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, R.flash, 0] }}
+            transition={{ delay: tB - 0.04, duration: 0.5, times: [0, 0.2, 1] }}
+          />
+        </>
       )}
     </motion.div>
   );
@@ -387,6 +646,7 @@ export const SealedPack = ({ tournament }: { tournament: string }) => (
       <div className="cp-pack-crimp cp-pack-crimp-t" />
       <div className="cp-pack-crimp cp-pack-crimp-b" />
       <div className="cp-pack-swirl" />
+      <div className="cp-pack-tearline" />
       <Emblem className="cp-pack-emblem" />
       <div className="cp-pack-band">
         <span>Player pack</span>
@@ -396,6 +656,7 @@ export const SealedPack = ({ tournament }: { tournament: string }) => (
       <div className="cp-foil">
         <div className="cp-foil-band" />
       </div>
+      <div className="cp-pack-edge" />
       <div className="cp-gloss" />
     </div>
   </div>

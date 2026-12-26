@@ -1,0 +1,1038 @@
+/* ── Rays + floor ─────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60em;
+  height: 60em;
+  margin: -30em 0 0 -30em;
+  pointer-events: none;
+  z-index: 0;
+}
+.th-cardpack .cp-rays-spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--cp-ray), 0) 0deg 4deg, rgba(var(--cp-ray), 0.3) 7deg, rgba(var(--cp-ray), 0) 10deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 6%, rgba(0, 0, 0, 0.55) 26%, transparent 58%);
+  mask-image: radial-gradient(circle, #000 6%, rgba(0, 0, 0, 0.55) 26%, transparent 58%);
+  animation: cardpack-spin 90s linear infinite;
+}
+.th-cardpack .cp-rays-reveal .cp-rays-spin {
+  opacity: var(--cp-ray-o, 1);
+}
+.th-cardpack .cp-rays-dim {
+  opacity: 0.5;
+}
+.th-cardpack .cp-rays-record .cp-rays-spin {
+  background: repeating-conic-gradient(from 0deg, rgba(var(--cp-ray), 0) 0deg 3deg, rgba(var(--cp-ray), 0.55) 6deg, rgba(var(--cp-ray), 0) 9deg 12deg);
+  animation-duration: 40s;
+}
+.th-cardpack .cp-rays-record .cp-rays-counter {
+  background: repeating-conic-gradient(from 3deg, rgba(255, 246, 209, 0) 0deg 9deg, rgba(255, 246, 209, 0.28) 11deg, rgba(255, 246, 209, 0) 13deg 24deg);
+  animation: cardpack-spin-rev 60s linear infinite;
+}
+.th-cardpack .cp-floorglow {
+  position: absolute;
+  left: 50%;
+  bottom: -2.6em;
+  width: 30em;
+  height: 5em;
+  margin-left: -15em;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0, 0, 0, 0.75), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(var(--cp-ray), 0.4), transparent 72%);
+}
+.th-cardpack .cp-flash {
+  position: absolute;
+  inset: -20%;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(var(--cp-ray, 255, 255, 255), 0.35) 32%, rgba(255, 255, 255, 0) 60%);
+}
+
+/* ── Flip rig ─────────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-flipwrap {
+  position: absolute;
+  inset: 0;
+}
+.th-cardpack .cp-shake {
+  position: absolute;
+  inset: 0;
+  perspective: 90em;
+  z-index: 1;
+}
+.th-cardpack .cp-3d,
+.th-cardpack .cp-tilt,
+.th-cardpack .cp-flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.th-cardpack .cp-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.th-cardpack .cp-side-back {
+  transform: rotateY(180deg);
+}
+/* The back is only seen during the reveal: no need to keep its foil moving. */
+.th-cardpack .cp-side-back .cp-foil-band {
+  animation: none;
+}
+
+/* Reveal pieces */
+.th-cardpack .cp-leakglow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36em;
+  height: 44em;
+  margin: -22em 0 0 -18em;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8), rgba(var(--cp-ray), 0.65) 34%, rgba(var(--cp-ray), 0.18) 60%, rgba(var(--cp-ray), 0) 78%);
+}
+.th-cardpack .cp-edgeleak {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.3em;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.2em rgba(255, 255, 255, 0.9),
+    inset 0 0 1.6em 0.35em rgba(var(--cp-ray), 1),
+    0 0 2.2em 0.5em rgba(var(--cp-ray), 0.85);
+}
+.th-cardpack .cp-tear {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.th-cardpack .cp-tear path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.th-cardpack .cp-tear .cp-tear-glow {
+  stroke: rgba(var(--cp-ray), 0.45);
+  stroke-width: 7;
+}
+.th-cardpack .cp-tear .cp-tear-mid {
+  stroke: rgb(var(--cp-ray));
+  stroke-width: 2.6;
+}
+.th-cardpack .cp-tear .cp-tear-core {
+  stroke: #fff;
+  stroke-width: 1;
+}
+.th-cardpack .cp-shock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24em;
+  height: 24em;
+  margin: -12em 0 0 -12em;
+  z-index: 6;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 0.22em solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 1.6em 0.2em rgba(var(--cp-ray), 0.85),
+    inset 0 0 1.4em 0.2em rgba(var(--cp-ray), 0.7);
+}
+.th-cardpack .cp-shards {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.th-cardpack .cp-shard {
+  position: absolute;
+  left: -0.4em;
+  top: -0.4em;
+  width: 0.8em;
+  height: 0.8em;
+  background: linear-gradient(135deg, #fff 0%, rgb(var(--cp-ray)) 70%);
+  box-shadow: 0 0 0.9em rgba(var(--cp-ray), 0.95);
+}
+.th-cardpack .cp-fx-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: 1.3em;
+  overflow: hidden;
+  pointer-events: none;
+}
+.th-cardpack .cp-sheen {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 100%;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    105deg,
+    transparent 28%,
+    rgba(255, 110, 230, 0.32) 38%,
+    rgba(255, 255, 255, 0.85) 46%,
+    rgba(110, 230, 255, 0.5) 52%,
+    rgba(255, 250, 150, 0.32) 59%,
+    transparent 68%
+  );
+}
+
+/* Ambient life: a slow float, with the photo and the type drifting at
+   different depths so the card reads as layered. Same period and delay, so
+   the three stay in step. */
+.th-cardpack .cp-flipwrap.cp-alive .cp-float {
+  animation: cardpack-cardfloat 8s ease-in-out 1.9s infinite;
+}
+.th-cardpack .cp-flipwrap.cp-alive .cp-side:not(.cp-side-back) .cp-photo {
+  animation: cardpack-par-photo 8s ease-in-out 1.9s infinite;
+}
+.th-cardpack .cp-flipwrap.cp-alive .cp-side:not(.cp-side-back) .cp-lower,
+.th-cardpack .cp-flipwrap.cp-alive .cp-side:not(.cp-side-back) .cp-corner {
+  animation: cardpack-par-text 8s ease-in-out 1.9s infinite;
+}
+
+/* Heat: price climbing → warmer bloom, stronger foil, embers. */
+.th-cardpack .cp-heatglow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50em;
+  height: 58em;
+  margin: -29em 0 0 -25em;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 170, 70, 0.75) 30%, rgba(255, 120, 40, 0.42) 48%, rgba(255, 80, 30, 0.14) 66%, transparent 80%);
+  opacity: calc(var(--cp-heat, 0) * 0.95);
+  transform: scale(calc(0.82 + var(--cp-heat, 0) * 0.3));
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.th-cardpack .cp-embers {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: calc(var(--cp-heat, 0) * 1.25 - 0.2);
+  transition: opacity 0.7s ease;
+}
+.th-cardpack .cp-embers span {
+  position: absolute;
+  bottom: 6%;
+  width: 0.56em;
+  height: 0.56em;
+  margin-left: -0.28em;
+  border-radius: 50%;
+  box-shadow: 0 0 0.5em 0.1em rgba(255, 150, 60, 0.75);
+  background: radial-gradient(circle, #fff6d0 0%, #ffb347 40%, rgba(255, 110, 40, 0) 72%);
+  opacity: 0;
+  animation: cardpack-ember 5s linear infinite;
+}
+.th-cardpack .cp-embers span:nth-child(even) {
+  width: 0.4em;
+  height: 0.4em;
+  animation-name: cardpack-ember-b;
+}
+
+/* Leader: a rim light in the leading team's colour, brightest on their side. */
+.th-cardpack .cp-rim {
+  position: absolute;
+  inset: -0.3em;
+  border-radius: 1.55em;
+  pointer-events: none;
+  background: linear-gradient(var(--cp-rim-dir, to bottom), rgb(var(--cp-lead-rgb)) 0%, rgba(var(--cp-lead-rgb), 0.55) 50%, rgba(var(--cp-lead-rgb), 0.3) 100%);
+  box-shadow:
+    0 0 2.4em 0.2em rgba(var(--cp-lead-rgb), 0.55),
+    0 0 0.5em rgba(var(--cp-lead-rgb), 0.9);
+}
+.th-cardpack .cp-hitring {
+  position: absolute;
+  inset: -0.2em;
+  z-index: 5;
+  border-radius: 1.5em;
+  pointer-events: none;
+  border: 0.24em solid rgb(var(--cp-lead-rgb, 255, 255, 255));
+  box-shadow:
+    0 0 1.8em 0.2em rgba(var(--cp-lead-rgb, 255, 255, 255), 0.8),
+    inset 0 0 1.4em rgba(var(--cp-lead-rgb, 255, 255, 255), 0.55);
+}
+.th-cardpack .cp-hitring-down {
+  border-color: rgba(180, 180, 192, 0.85);
+  box-shadow: 0 0 1.2em rgba(150, 150, 165, 0.5);
+}
+.th-cardpack .cp-hitwash {
+  position: absolute;
+  inset: 0;
+}
+.th-cardpack .cp-hitwash-up {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(120% 80% at 50% 45%, rgba(255, 255, 255, 0) 40%, rgba(var(--cp-lead-rgb, 255, 255, 255), 0.85) 100%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(var(--cp-lead-rgb, 255, 255, 255), 0.3) 45%, rgba(255, 255, 255, 0) 75%);
+}
+.th-cardpack .cp-hitwash-down {
+  background: linear-gradient(180deg, rgba(40, 40, 48, 0.55), rgba(20, 20, 26, 0.75));
+}
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-card {
+  position: relative;
+  width: 20em;
+  height: 28em;
+  border-radius: 1.3em;
+  background: var(--cp-frame);
+  container: cpcard / inline-size;
+  box-shadow:
+    0 2.6em 3.8em -1.4em rgba(0, 0, 0, 0.9),
+    0 0 4.5em -1em rgba(var(--cp-glow-rgb), 0.55),
+    inset 0 0 0 0.07em rgba(255, 255, 255, 0.6),
+    inset 0 -0.25em 0.35em rgba(0, 0, 0, 0.35);
+}
+.th-cardpack .cp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0.24em;
+  border-radius: 1.08em;
+  border: 0.06em solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 0.06em rgba(0, 0, 0, 0.3), 0 0 0 0.06em rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+/* A thin bright bevel on the outer edge: light catching the frame top-left. */
+.th-cardpack .cp-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 0.09em;
+  border-radius: 1.3em;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15) 20%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 78%, rgba(255, 255, 255, 0.55));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.th-cardpack .cp-card.cp-grey {
+  filter: grayscale(1) brightness(0.72) contrast(0.95);
+}
+.th-cardpack .cp-card-in {
+  position: absolute;
+  inset: 0.56em;
+  border-radius: 0.85em;
+  overflow: hidden;
+  background: radial-gradient(130% 85% at 50% 8%, var(--cp-face1) 0%, var(--cp-face2) 72%);
+  box-shadow: inset 0 0 0 0.1em rgba(0, 0, 0, 0.6), inset 0 0 0 0.2em rgba(255, 255, 255, 0.16), inset 0 -0.8em 1.6em rgba(0, 0, 0, 0.55);
+}
+.th-cardpack .cp-card-pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 0.1em, transparent 0.1em 0.85em),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.14) 0 0.1em, transparent 0.1em 0.85em);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
+  mask-image: linear-gradient(180deg, #000, transparent 70%);
+}
+.th-cardpack .cp-card-burst {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 44em;
+  height: 44em;
+  margin: -22em 0 0 -22em;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--cp-glow-rgb), 0.16) 0deg 4deg, transparent 4deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 42%);
+  mask-image: radial-gradient(circle, #000 0, transparent 42%);
+}
+.th-cardpack .cp-photo {
+  position: absolute;
+  left: 2.2em;
+  right: -0.4em;
+  top: 0.2em;
+  height: 18.2em;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 94%), linear-gradient(90deg, transparent 0, #000 20%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 52%, transparent 94%), linear-gradient(90deg, transparent 0, #000 20%);
+  mask-composite: intersect;
+}
+.th-cardpack .cp-photo img {
+  object-position: 50% 20%;
+}
+
+/* No photo: a foil-stamped monogram in a medallion. */
+.th-cardpack .cp-initials {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 2.4em;
+}
+.th-cardpack .cp-initials-ring {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 1.2em);
+  width: 11.5em;
+  height: 11.5em;
+  margin: -5.75em 0 0 -5.75em;
+  border-radius: 50%;
+  border: 0.12em solid rgba(var(--cp-glow-rgb), 0.55);
+  background:
+    radial-gradient(circle, rgba(var(--cp-glow-rgb), 0.22) 0%, rgba(var(--cp-glow-rgb), 0.06) 55%, transparent 70%),
+    repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.05) 0deg 3deg, transparent 3deg 9deg);
+  box-shadow:
+    inset 0 0 0 0.45em rgba(0, 0, 0, 0.25),
+    inset 0 0 0 0.52em rgba(var(--cp-glow-rgb), 0.3),
+    0 0 2.4em rgba(var(--cp-glow-rgb), 0.18);
+}
+.th-cardpack .cp-initials span {
+  position: relative;
+  font-family: var(--cp-num);
+  font-weight: 600;
+  font-size: 7em;
+  line-height: 1;
+  padding-top: 0.14em;
+  letter-spacing: 0.02em;
+  background: var(--cp-frame);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.03em 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 0 0.15em rgba(var(--cp-glow-rgb), 0.35));
+}
+
+/* Heat inside the face: the edges warm up. */
+.th-cardpack .cp-heatedge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.12em rgba(255, 190, 110, 0.5),
+    inset 0 0 2.6em 0.5em rgba(255, 140, 50, 0.6),
+    inset 0 -5em 4em -2em rgba(255, 110, 40, 0.5);
+  opacity: var(--cp-heat, 0);
+  transition: opacity 0.7s ease;
+}
+
+/* Corner: a real number with its label (serial, base price, or a CricHeroes stat). */
+.th-cardpack .cp-corner {
+  position: absolute;
+  left: 0.8em;
+  top: 1.05em;
+  min-width: 4em;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.th-cardpack .cp-corner-label {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  text-transform: uppercase;
+  color: var(--cp-ink);
+  opacity: 0.85;
+  text-shadow: 0 0.06em 0.2em rgba(0, 0, 0, 0.7);
+}
+.th-cardpack .cp-corner-value {
+  font-family: var(--cp-num);
+  font-weight: 600;
+  line-height: 0.8;
+  padding-top: 0.12em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, var(--cp-ink) 46%, rgb(var(--cp-glow-rgb)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.035em 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 0 0.2em rgba(var(--cp-glow-rgb), 0.4));
+}
+.th-cardpack .cp-pos {
+  margin-top: 0.3em;
+  padding: 0.12em 0.45em 0.06em;
+  border-top: 0.07em solid rgba(var(--cp-glow-rgb), 0.6);
+  border-bottom: 0.07em solid rgba(var(--cp-glow-rgb), 0.6);
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.2em;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--cp-ink);
+  text-shadow: 0 0.06em 0.2em rgba(0, 0, 0, 0.6);
+}
+.th-cardpack .cp-gem {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-top: 0.7em;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--cp-frame);
+  box-shadow: 0 0 0.6em rgba(var(--cp-glow-rgb), 0.8), inset 0 0 0 0.08em rgba(0, 0, 0, 0.3);
+}
+.th-cardpack .cp-tiertag {
+  position: absolute;
+  right: 0.85em;
+  top: 0.9em;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.36em 0.55em 0.3em 0.6em;
+  border-radius: 99em;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.7em;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cp-ink);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.42));
+  border: 0.09em solid rgba(var(--cp-glow-rgb), 0.7);
+  box-shadow: inset 0 0.06em 0 rgba(255, 255, 255, 0.18);
+}
+.th-cardpack .cp-tiertag i {
+  width: 0.62em;
+  height: 0.62em;
+  transform: rotate(45deg);
+  background: var(--cp-frame);
+}
+
+/* Name, rule, stats and footer stack up from the bottom edge. */
+.th-cardpack .cp-lower {
+  position: absolute;
+  left: 0.9em;
+  right: 0.9em;
+  bottom: 0.85em;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.th-cardpack .cp-lower::before {
+  content: "";
+  position: absolute;
+  left: -1.2em;
+  right: -1.2em;
+  top: -2.4em;
+  bottom: -1.2em;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.6) 100%);
+}
+.th-cardpack .cp-namebar {
+  width: 100%;
+}
+.th-cardpack .cp-firstname {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 1.02em;
+  line-height: 1.1;
+  letter-spacing: 0.17em;
+  padding-left: 0.17em;
+  text-transform: uppercase;
+  color: var(--cp-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0.06em 0.22em rgba(0, 0, 0, 0.85);
+}
+.th-cardpack .cp-lastname {
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 0.04em 0 rgba(0, 0, 0, 0.55),
+    0 0.06em 0.24em rgba(0, 0, 0, 0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.th-cardpack .cp-namerule {
+  width: 82%;
+  height: 0.09em;
+  margin: 0.5em auto 0.55em;
+  background: linear-gradient(90deg, transparent, rgba(var(--cp-glow-rgb), 0.95), transparent);
+}
+.th-cardpack .cp-statshead {
+  margin-bottom: 0.4em;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.62em;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  color: var(--cp-ink);
+  opacity: 0.7;
+}
+.th-cardpack .cp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  row-gap: 0.45em;
+}
+.th-cardpack .cp-stat {
+  position: relative;
+  flex: 0 0 33.33%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.th-cardpack .cp-stat + .cp-stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 0.07em;
+  background: linear-gradient(180deg, transparent, rgba(var(--cp-glow-rgb), 0.55), transparent);
+}
+.th-cardpack .cp-stats-grid .cp-stat:nth-child(3n + 1)::before {
+  display: none;
+}
+.th-cardpack .cp-stat b {
+  font-family: var(--cp-num);
+  font-weight: 500;
+  font-size: 1.75em;
+  line-height: 0.86;
+  padding-top: 0.1em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.th-cardpack .cp-stat span {
+  margin-top: 0.2em;
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.6em;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: var(--cp-ink);
+  opacity: 0.72;
+  white-space: nowrap;
+}
+.th-cardpack .cp-cardfoot {
+  max-width: 100%;
+  margin-top: 0.85em;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.58em;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  padding: 0 1.5em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Holo foil: an iridescent band drifting slowly over a fine holo texture.
+   It strengthens with heat. */
+.th-cardpack .cp-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.28 + var(--cp-heat, 0) * 0.16);
+  transition: opacity 0.7s ease;
+}
+.th-cardpack .cp-foil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background: repeating-linear-gradient(115deg, rgba(255, 120, 220, 0.18) 0 0.18em, rgba(120, 220, 255, 0.18) 0.18em 0.36em, rgba(255, 255, 150, 0.14) 0.36em 0.54em, transparent 0.54em 1.4em);
+}
+.th-cardpack .cp-foil-band {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -100%;
+  width: 300%;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 90, 220, 0.34) 39%,
+    rgba(90, 220, 255, 0.44) 44.5%,
+    rgba(255, 255, 255, 0.4) 47%,
+    rgba(255, 255, 140, 0.36) 50.5%,
+    rgba(140, 255, 170, 0.24) 55%,
+    transparent 63%
+  );
+  animation: cardpack-foil 9s ease-in-out infinite alternate;
+}
+.th-cardpack .cp-gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.06) 100%);
+}
+
+/* ── Compact: a small card (stream lower third, phones). Keep the photo,
+   the name and the tier; drop the fine print. Applied by the `compact`
+   prop, and by a container query whenever the card renders under 260 px. */
+.th-cardpack .cp-compact .cp-statshead,
+.th-cardpack .cp-compact .cp-stats,
+.th-cardpack .cp-compact .cp-cardfoot,
+.th-cardpack .cp-compact .cp-namerule,
+.th-cardpack .cp-compact .cp-gem {
+  display: none;
+}
+.th-cardpack .cp-compact .cp-photo {
+  height: 21em;
+}
+.th-cardpack .cp-compact .cp-lower {
+  bottom: 1.4em;
+}
+.th-cardpack .cp-compact .cp-namebar {
+  font-size: 1.22em;
+}
+.th-cardpack .cp-compact .cp-firstname {
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+}
+.th-cardpack .cp-compact .cp-tiertag {
+  font-size: 1em;
+  letter-spacing: 0.2em;
+}
+.th-cardpack .cp-compact .cp-corner-label {
+  font-size: 1.1em;
+  letter-spacing: 0.12em;
+}
+.th-cardpack .cp-compact .cp-pos {
+  font-size: 1.5em;
+}
+@container cpcard (max-width: 260px) {
+  .th-cardpack .cp-card-in .cp-statshead,
+  .th-cardpack .cp-card-in .cp-stats,
+  .th-cardpack .cp-card-in .cp-cardfoot,
+  .th-cardpack .cp-card-in .cp-namerule,
+  .th-cardpack .cp-card-in .cp-gem {
+    display: none;
+  }
+  .th-cardpack .cp-card-in .cp-photo {
+    height: 21em;
+  }
+  .th-cardpack .cp-card-in .cp-lower {
+    bottom: 1.4em;
+  }
+  .th-cardpack .cp-card-in .cp-namebar {
+    font-size: 1.22em;
+  }
+  .th-cardpack .cp-card-in .cp-tiertag {
+    font-size: 1em;
+    letter-spacing: 0.2em;
+  }
+  .th-cardpack .cp-card-in .cp-corner-label {
+    font-size: 1.1em;
+    letter-spacing: 0.12em;
+  }
+  .th-cardpack .cp-card-in .cp-pos {
+    font-size: 1.5em;
+  }
+}
+
+/* Card back */
+.th-cardpack .cp-back {
+  --cp-frame: linear-gradient(135deg, #fbe7a6 0%, #c9962f 22%, #6b4510 40%, #f7dc8f 58%, #9a6b1c 78%, #fbe7a6 100%);
+  --cp-glow-rgb: 192, 132, 252;
+}
+.th-cardpack .cp-back-in {
+  background: radial-gradient(circle at 50% 44%, #6424a0 0%, #2c0b49 45%, #120420 100%);
+}
+.th-cardpack .cp-back-lattice {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(246, 215, 122, 0.14) 0 0.08em, transparent 0.08em 1.5em),
+    repeating-linear-gradient(-45deg, rgba(246, 215, 122, 0.14) 0 0.08em, transparent 0.08em 1.5em);
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, transparent 20%, #000 62%);
+  mask-image: radial-gradient(circle at 50% 44%, transparent 20%, #000 62%);
+}
+.th-cardpack .cp-back-ring {
+  position: absolute;
+  inset: 1em;
+  border: 0.08em solid rgba(246, 215, 122, 0.45);
+  border-radius: 0.5em;
+  box-shadow: inset 0 0 0 0.3em rgba(0, 0, 0, 0.18), inset 0 0 0 0.38em rgba(246, 215, 122, 0.16);
+}
+.th-cardpack .cp-back-halo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 17em;
+  height: 17em;
+  margin: -8.5em 0 0 -8.5em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(245, 196, 81, 0.26) 0%, rgba(192, 132, 252, 0.12) 40%, transparent 66%),
+    repeating-conic-gradient(from 0deg, rgba(246, 215, 122, 0.09) 0deg 2deg, transparent 2deg 10deg);
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+}
+.th-cardpack .cp-back-emblem {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 11em;
+  height: 11em;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 1em rgba(245, 196, 81, 0.35));
+}
+.th-cardpack .cp-back-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3em;
+  text-align: center;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 1.05em;
+  letter-spacing: 0.5em;
+  padding-left: 0.5em;
+  text-transform: uppercase;
+  color: #f6d77a;
+  text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.6), 0 0 0.6em rgba(245, 196, 81, 0.35);
+}
+
+/* ── Sealed pack ──────────────────────────────────────────────────────── */
+
+.th-cardpack .cp-packwrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.th-cardpack .cp-pack-float {
+  position: relative;
+  z-index: 1;
+  animation: cardpack-float 6s ease-in-out infinite;
+}
+.th-cardpack .cp-pack {
+  position: relative;
+  width: 17em;
+  height: 26em;
+  overflow: hidden;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #2a0f45 0%, #7c3aed 26%, #22093a 48%, #a855f7 70%, #1a0630 100%);
+}
+.th-cardpack .cp-pack-crimp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2em;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 0.12em, rgba(255, 255, 255, 0.14) 0.12em 0.24em, transparent 0.24em 0.5em),
+    linear-gradient(180deg, #f6d77a, #9a6b1c);
+  opacity: 0.9;
+}
+.th-cardpack .cp-pack-crimp-t {
+  top: 0;
+}
+.th-cardpack .cp-pack-crimp-b {
+  bottom: 0;
+}
+.th-cardpack .cp-pack-swirl {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 40em;
+  height: 40em;
+  margin: -20em 0 0 -20em;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 230, 255, 0.1) 0deg 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 40%);
+  mask-image: radial-gradient(circle, #000 0, transparent 40%);
+}
+.th-cardpack .cp-pack-emblem {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  width: 8.5em;
+  height: 8.5em;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0.4em 0.8em rgba(0, 0, 0, 0.5));
+}
+.th-cardpack .cp-pack-band {
+  position: absolute;
+  left: -2em;
+  right: -2em;
+  top: 55%;
+  padding: 0.55em 0 0.4em;
+  transform: rotate(-8deg);
+  text-align: center;
+  background: linear-gradient(90deg, #8a5a12, #f6d77a 30%, #fff4c7 50%, #f6d77a 70%, #8a5a12);
+  box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.45);
+}
+.th-cardpack .cp-pack-band span {
+  font-family: var(--cp-num);
+  font-weight: 600;
+  font-size: 2.3em;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2a0b45;
+}
+.th-cardpack .cp-pack-name {
+  position: absolute;
+  left: 1.2em;
+  right: 1.2em;
+  top: 72%;
+  text-align: center;
+  font-family: var(--cp-cond);
+  font-weight: 800;
+  font-size: 1.15em;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.th-cardpack .cp-pack-small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.9em;
+  text-align: center;
+  font-family: var(--cp-cond);
+  font-weight: 600;
+  font-size: 0.7em;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 200, 0.75);
+}
+
+
+.th-cardpack .cp-pack-tearline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.75em;
+  height: 0;
+  border-top: 0.1em dashed rgba(255, 240, 200, 0.4);
+}
+.th-cardpack .cp-pack-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0, rgba(255, 255, 255, 0) 5%, rgba(255, 255, 255, 0) 93%, rgba(0, 0, 0, 0.4) 100%);
+}
+.th-cardpack .cp-pack-band span {
+  text-shadow: 0 0.04em 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ── Card keyframes (base.css holds the shared ones) ─────────────────── */
+
+@keyframes cardpack-cardfloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+  25% {
+    transform: translate3d(0, -0.35em, 0) rotateX(1.6deg) rotateY(3.2deg);
+  }
+  50% {
+    transform: translate3d(0, -0.6em, 0) rotateX(-1deg) rotateY(0deg);
+  }
+  75% {
+    transform: translate3d(0, -0.3em, 0) rotateX(1.2deg) rotateY(-3.2deg);
+  }
+}
+@keyframes cardpack-par-photo {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-0.4em, 0.1em, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.15em, 0);
+  }
+  75% {
+    transform: translate3d(0.4em, 0.1em, 0);
+  }
+}
+@keyframes cardpack-par-text {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(0.16em, 0, 0);
+  }
+  75% {
+    transform: translate3d(-0.16em, 0, 0);
+  }
+}
+@keyframes cardpack-ember {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0.7em, -8em, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-0.4em, -17em, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes cardpack-ember-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translate3d(-0.8em, -9em, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(0.5em, -15em, 0) scale(0.25);
+    opacity: 0;
+  }
+}
