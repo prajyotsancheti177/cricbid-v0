@@ -15,6 +15,7 @@
     { "id": "utsav",      "name": "Utsav",          "accent": "#f97316", "tagline": "Festival colour: marigold and magenta, rangoli patterns, a celebration on every sale." },
     { "id": "arena",      "name": "Arena",          "accent": "#a3e635", "tagline": "Esports arena: angular team panels, energy bars, caster-style call-outs." },
     { "id": "comic",      "name": "Comic",          "accent": "#fde047", "tagline": "A comic book: halftone dots, ink outlines, a KA-BOOM SOLD burst." },
-    { "id": "cardpack",   "name": "Card Pack",      "accent": "#c084fc", "tagline": "A trading-card pack opening: rarity glow, 3D card flip, foil shine." }
+    { "id": "cardpack",   "name": "Card Pack",      "accent": "#c084fc", "tagline": "A trading-card pack opening: rarity glow, 3D card flip, foil shine." },
+    { "id": "foilrush",   "name": "Foil Rush",      "accent": "#ff4fd8", "tagline": "Card Pack turned up: holographic foil, pack-rip reveals, shockwave sales and legendary pulls." }
   ]
 }

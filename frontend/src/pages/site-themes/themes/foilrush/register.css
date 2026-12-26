@@ -1,0 +1,333 @@
+/* Foil Rush — registration ("mint your card"). Every selector is scoped to .ths-foilrush.frs-reg. */
+
+.ths-foilrush.frs-reg {
+  --frsr-ink: #07040d;
+  --frsr-violet: #1a0b2e;
+  --frsr-mag: #ff4fd8;
+  --frsr-cyan: #3ef3ff;
+  --frsr-gold: #f5c451;
+  --frsr-holo: conic-gradient(from 0deg, #ff4fd8, #3ef3ff, #f5c451, #9b5cff, #ff4fd8);
+  background: radial-gradient(120% 80% at 70% -10%, #2a0d45 0%, var(--frsr-violet) 35%, var(--frsr-ink) 75%);
+  color: #f6eefe;
+}
+
+/* ── Backdrop ─────────────────────────────────────────────── */
+.ths-foilrush.frs-reg .frsr-aurora {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 20% 30%, rgba(255, 79, 216, 0.28), transparent 70%),
+    radial-gradient(35% 30% at 80% 60%, rgba(62, 243, 255, 0.22), transparent 70%),
+    radial-gradient(30% 25% at 50% 90%, rgba(245, 196, 81, 0.16), transparent 70%);
+  filter: blur(30px);
+  animation: frsr-aurora 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.ths-foilrush.frs-reg .frsr-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 4px);
+  mix-blend-mode: overlay;
+}
+@keyframes frsr-aurora {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); }
+  100% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.12); }
+}
+
+/* ── Hero ─────────────────────────────────────────────────── */
+.ths-foilrush.frs-reg .frsr-eyebrow {
+  color: var(--frsr-cyan);
+  letter-spacing: 0.32em;
+  text-shadow: 0 0 18px rgba(62, 243, 255, 0.6);
+}
+.ths-foilrush.frs-reg .frsr-h1 {
+  position: relative;
+  font-family: "Teko", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.88;
+  font-size: clamp(3rem, 8vw, 6.4rem);
+  letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #fff 0%, var(--frsr-mag) 30%, var(--frsr-cyan) 55%, var(--frsr-gold) 75%, #fff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 30px rgba(255, 79, 216, 0.45));
+  animation: frsr-sheen 6s linear infinite;
+}
+@keyframes frsr-sheen {
+  to { background-position: -250% 0; }
+}
+.ths-foilrush.frs-reg .cpr-tag { color: rgba(246, 238, 254, 0.75); font-size: 1.1rem; }
+.ths-foilrush.frs-reg .frs-chip {
+  border: 1px solid rgba(255, 79, 216, 0.5);
+  background: rgba(255, 79, 216, 0.1);
+  box-shadow: inset 0 0 12px rgba(255, 79, 216, 0.2);
+}
+
+/* ── Live card + holo tilt ────────────────────────────────── */
+.ths-foilrush.frs-reg .cpr-live {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px;
+  background: linear-gradient(160deg, rgba(42, 13, 69, 0.85), rgba(7, 4, 13, 0.9));
+  border: 1px solid rgba(255, 79, 216, 0.35);
+  box-shadow: 0 30px 80px -30px rgba(255, 79, 216, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.ths-foilrush.frs-reg .cpr-live-head { color: var(--frsr-gold); text-transform: uppercase; letter-spacing: 0.2em; }
+.ths-foilrush.frs-reg .frsr-tilt {
+  --frsr-rx: 0deg;
+  --frsr-ry: 0deg;
+  --frsr-mx: 50%;
+  --frsr-my: 30%;
+  perspective: 900px;
+}
+.ths-foilrush.frs-reg .frsr-tilt-in {
+  position: relative;
+  transform: rotateX(var(--frsr-rx)) rotateY(var(--frsr-ry));
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 14px;
+  animation: frsr-float 5s ease-in-out infinite;
+}
+.ths-foilrush.frs-reg .frsr-tilt.is-tilting .frsr-tilt-in { transition-duration: 0.08s; animation-play-state: paused; }
+@keyframes frsr-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+.ths-foilrush.frs-reg .frsr-holo,
+.ths-foilrush.frs-reg .frsr-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ths-foilrush.frs-reg .frsr-holo {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 79, 216, 0.0) 0%, rgba(255, 79, 216, 0.35) 8%, rgba(62, 243, 255, 0.35) 16%, rgba(245, 196, 81, 0.35) 24%, rgba(255, 79, 216, 0.0) 32%);
+  background-size: 300% 300%;
+  background-position: var(--frsr-mx) var(--frsr-my);
+  mix-blend-mode: color-dodge;
+  opacity: 0.45;
+  transition: opacity 0.3s;
+}
+.ths-foilrush.frs-reg .frsr-tilt.is-tilting .frsr-holo { opacity: 0.85; }
+.ths-foilrush.frs-reg .frsr-glare {
+  background: radial-gradient(circle at var(--frsr-mx) var(--frsr-my), rgba(255, 255, 255, 0.55), transparent 45%);
+  mix-blend-mode: overlay;
+}
+.ths-foilrush.frs-reg .frsr-live-meter {
+  margin-top: 14px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.ths-foilrush.frs-reg .frsr-live-meter i,
+.ths-foilrush.frs-reg .cpr-meter-track i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--frsr-mag), var(--frsr-cyan), var(--frsr-gold));
+  box-shadow: 0 0 14px var(--frsr-mag);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── Sections ─────────────────────────────────────────────── */
+.ths-foilrush.frs-reg .cpr-sec {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(170deg, rgba(36, 12, 58, 0.78), rgba(10, 5, 18, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.ths-foilrush.frs-reg .cpr-sec::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--frsr-mag), var(--frsr-cyan), var(--frsr-gold), var(--frsr-mag));
+  background-size: 200% 100%;
+  animation: frsr-sheen 4s linear infinite;
+}
+.ths-foilrush.frs-reg .cpr-sec:focus-within {
+  border-color: rgba(255, 79, 216, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 79, 216, 0.25), 0 30px 80px -30px rgba(255, 79, 216, 0.5);
+}
+.ths-foilrush.frs-reg .cpr-secno b {
+  font-family: "Teko", sans-serif;
+  font-size: 2.6rem;
+  background: linear-gradient(180deg, var(--frsr-gold), #b9862a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(245, 196, 81, 0.5));
+}
+.ths-foilrush.frs-reg .cpr-h2 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 1.6rem;
+}
+.ths-foilrush.frs-reg .cpr-secnote { color: var(--frsr-cyan); opacity: 0.8; }
+
+/* Field stagger inside each section */
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field { animation: frsr-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field:nth-child(2) { animation-delay: 0.05s; }
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field:nth-child(3) { animation-delay: 0.1s; }
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field:nth-child(4) { animation-delay: 0.15s; }
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field:nth-child(5) { animation-delay: 0.2s; }
+.ths-foilrush.frs-reg .cpr-grid > .cpr-field:nth-child(n + 6) { animation-delay: 0.25s; }
+@keyframes frsr-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Inputs + focus glow ──────────────────────────────────── */
+.ths-foilrush.frs-reg .cpr-label { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; color: rgba(246, 238, 254, 0.8); }
+.ths-foilrush.frs-reg .cpr-req { color: var(--frsr-mag); }
+.ths-foilrush.frs-reg .cpr-input {
+  background: rgba(7, 4, 13, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.2s;
+}
+.ths-foilrush.frs-reg .cpr-input:hover { border-color: rgba(62, 243, 255, 0.4); }
+.ths-foilrush.frs-reg .cpr-input:focus,
+.ths-foilrush.frs-reg .cpr-input:focus-visible {
+  outline: none;
+  border-color: var(--frsr-mag);
+  box-shadow: 0 0 0 3px rgba(255, 79, 216, 0.25), 0 0 24px rgba(255, 79, 216, 0.45), inset 0 0 12px rgba(62, 243, 255, 0.12);
+  transform: translateY(-1px);
+}
+.ths-foilrush.frs-reg .cpr-field.is-err .cpr-input { border-color: #ff5a6e; box-shadow: 0 0 18px rgba(255, 90, 110, 0.35); animation: frsr-shake 0.35s; }
+@keyframes frsr-shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.ths-foilrush.frs-reg .cpr-pocket,
+.ths-foilrush.frs-reg .cpr-filedrop {
+  border: 1.5px dashed rgba(62, 243, 255, 0.5);
+  background: linear-gradient(140deg, rgba(62, 243, 255, 0.06), rgba(255, 79, 216, 0.06));
+  border-radius: 16px;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.ths-foilrush.frs-reg .cpr-pocket:hover,
+.ths-foilrush.frs-reg .cpr-filedrop:hover {
+  border-color: var(--frsr-mag);
+  box-shadow: 0 0 30px rgba(255, 79, 216, 0.3);
+  transform: translateY(-2px);
+}
+.ths-foilrush.frs-reg .cpr-check-input:focus-visible + .cpr-box { box-shadow: 0 0 0 3px rgba(255, 79, 216, 0.4); }
+
+/* ── Submit ───────────────────────────────────────────────── */
+.ths-foilrush.frs-reg .cpr-submit {
+  position: relative;
+  overflow: hidden;
+  font-family: "Teko", sans-serif;
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #120318;
+  background: linear-gradient(100deg, var(--frsr-gold), #ffe6a1 30%, var(--frsr-mag) 65%, var(--frsr-cyan));
+  background-size: 220% 100%;
+  box-shadow: 0 12px 40px -10px rgba(255, 79, 216, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+  transition: transform 0.2s, box-shadow 0.25s, background-position 0.6s;
+}
+.ths-foilrush.frs-reg .cpr-submit:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  background-position: 100% 0;
+  box-shadow: 0 18px 50px -10px rgba(62, 243, 255, 0.7);
+}
+.ths-foilrush.frs-reg .cpr-submit:active:not(:disabled) { transform: scale(0.97); }
+.ths-foilrush.frs-reg .cpr-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: frsr-swipe 2.8s ease-in-out infinite;
+}
+@keyframes frsr-swipe {
+  60%, 100% { transform: translateX(120%); }
+}
+
+/* ── Minted reveal ────────────────────────────────────────── */
+.ths-foilrush.frs-reg .cpr-done-stage { position: relative; }
+.ths-foilrush.frs-reg .frsr-burst {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.ths-foilrush.frs-reg .frsr-flash,
+.ths-foilrush.frs-reg .frsr-ring,
+.ths-foilrush.frs-reg .frsr-shard { position: absolute; display: block; }
+.ths-foilrush.frs-reg .frsr-flash {
+  width: 320px;
+  height: 320px;
+  left: -160px;
+  top: -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 79, 216, 0.7) 30%, rgba(62, 243, 255, 0.3) 55%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.ths-foilrush.frs-reg .frsr-ring {
+  width: 200px;
+  height: 200px;
+  left: -100px;
+  top: -100px;
+  border-radius: 50%;
+  border: 3px solid var(--frsr-cyan);
+  box-shadow: 0 0 30px var(--frsr-mag), inset 0 0 30px var(--frsr-gold);
+}
+.ths-foilrush.frs-reg .frsr-shard {
+  width: 10px;
+  height: 18px;
+  left: -5px;
+  top: -9px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  box-shadow: 0 0 12px currentColor;
+}
+.ths-foilrush.frs-reg .frsr-minted .frsr-holo { opacity: 0.7; animation: frsr-holo-sweep 3.5s linear infinite; }
+@keyframes frsr-holo-sweep {
+  to { background-position: 300% 300%; }
+}
+.ths-foilrush.frs-reg .cpr-done-name {
+  font-family: "Teko", sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  line-height: 0.9;
+  background: linear-gradient(100deg, #fff, var(--frsr-gold) 40%, var(--frsr-mag) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(245, 196, 81, 0.45));
+}
+.ths-foilrush.frs-reg .cpr-done-num {
+  font-family: "Teko", sans-serif;
+  font-size: 3rem;
+  color: var(--frsr-cyan);
+  text-shadow: 0 0 20px rgba(62, 243, 255, 0.7);
+}
+
+/* ── Reduced motion / motion off ──────────────────────────── */
+.ths-foilrush.frs-reg.frs-still *,
+.ths-foilrush.frs-reg.frs-still *::before,
+.ths-foilrush.frs-reg.frs-still *::after { animation: none !important; }
+.ths-foilrush.frs-reg.frs-still .frsr-tilt-in { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ths-foilrush.frs-reg *,
+  .ths-foilrush.frs-reg *::before,
+  .ths-foilrush.frs-reg *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .ths-foilrush.frs-reg .frsr-tilt-in { transform: none; }
+}
