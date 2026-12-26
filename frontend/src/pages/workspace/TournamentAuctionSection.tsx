@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Play, Copy, ExternalLink, Video, LockKeyhole } from "lucide-react";
+import { Play, Copy, ExternalLink, Video, LockKeyhole, LayoutTemplate } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useWorkspace, isFeatureOn } from "./TournamentWorkspace";
 import CountdownSettingsCard from "@/components/auction/CountdownSettingsCard";
@@ -46,7 +46,7 @@ const TournamentAuctionSection = () => {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2"><Video className="h-5 w-5" /> Stream overlays</CardTitle>
-          <CardDescription>Add these as Browser Sources in OBS for live streaming.</CardDescription>
+          <CardDescription>Add these as Browser Sources in OBS for live streaming, or design your own in the Overlay builder.</CardDescription>
         </CardHeader>
         <CardContent>
           {isFeatureOn(tournament, "obsOverlays") ? (
@@ -70,6 +70,9 @@ const TournamentAuctionSection = () => {
                   </div>
                 );
               })}
+              <Button variant="outline" size="sm" className="gap-2 mt-2" onClick={() => navigate("../overlay-builder")}>
+                <LayoutTemplate className="h-4 w-4" /> Build a custom overlay
+              </Button>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -143,6 +143,7 @@ model Tournament {
   matches             Match[]
   teamBudgetTopups    TeamBudgetTopup[]
   teamPlanners        TeamPlanner[]
+  overlayLayouts      OverlayLayout[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1222,4 +1223,27 @@ model PlannerPick {
   @@unique([plannerId, playerId])
   @@index([plannerId, category, rank])
   @@map("planner_pick")
+}
+
+// A custom OBS stream overlay a host designs in the overlay builder: a canvas
+// of positioned widgets (live auction data, text, images, sponsors, video).
+// OBS loads it by publicKey, a random token, so the browser source needs no
+// sign-in and the layout id itself is never exposed.
+model OverlayLayout {
+  id           String     @id @default(cuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  name         String
+  publicKey    String     @unique
+  width        Int        @default(1920)
+  height       Int        @default(1080)
+  theme        Json?
+  widgets      Json       @default("[]")
+  createdById  String?
+  updatedById  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([tournamentId])
+  @@map("overlay_layout")
 }

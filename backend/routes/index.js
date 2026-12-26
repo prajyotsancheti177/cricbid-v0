@@ -24,6 +24,7 @@ const visibilityRouter = require('./visibilityRoutes');
 const activityRouter = require('./activityRoutes');
 const auctionRoomConfigRouter = require('./auctionRoomConfigRoutes');
 const siteThemeRouter = require('./siteThemeRoutes');
+const overlayLayoutRouter = require('./overlayLayoutRoutes');
 
 // Mount routes with their base paths
 router.use("/user", userRouter);
@@ -48,5 +49,6 @@ router.use("/visibility", visibilityRouter);
 router.use("/activity", activityRouter);
 router.use("/auction-room-config", auctionRoomConfigRouter);
 router.use("/site-theme", siteThemeRouter);
+router.use("/overlay-layout", overlayLayoutRouter);
 
 module.exports = router;

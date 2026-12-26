@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useParams, useNavigate, useOutletContext } from "react-router-dom";
 import {
   LayoutDashboard, Users, Shield, UserPlus, Upload, Link as LinkIcon,
-  Gavel, Settings, ChevronLeft, Loader2, Trophy, Database, History, MessageSquare, CalendarDays, Wallet, Table2 , BarChart3 } from "lucide-react";
+  Gavel, Settings, ChevronLeft, Loader2, Trophy, Database, History, MessageSquare, CalendarDays, Wallet, Table2 , BarChart3, Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setSelectedTournamentId } from "@/lib/tournamentUtils";
 import apiConfig from "@/config/apiConfig";
@@ -60,6 +60,7 @@ const SECTIONS: { to: string; key: ResourceKey; label: string; icon: React.Eleme
   { to: "bulk-upload", key: "page.workspace.bulkUpload", label: "Bulk upload", icon: Upload, ownerOnly: true },
   { to: "registration", key: "page.workspace.registration", label: "Registration", icon: LinkIcon },
   { to: "auction", key: "page.workspace.auction", label: "Auction", icon: Gavel },
+  { to: "overlay-builder", key: "page.workspace.overlayBuilder", label: "Overlay builder", icon: Clapperboard },
   { to: "top-up", key: "page.workspace.topUp", label: "Top up balance", icon: Wallet, adminOnly: true },
   { to: "schedule", key: "page.workspace.schedule", label: "Schedule & Scores", icon: CalendarDays, adminOnly: true },
   { to: "cricheroes", key: "page.workspace.cricheroes", label: "CricHeroes", icon: BarChart3, adminOnly: true },

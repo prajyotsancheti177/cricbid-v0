@@ -90,6 +90,11 @@
       "group": "workspace", "label": "Auction", "path": "auction",
       "ceiling": ["boss", "super_user", "tournament_host"], "default": ["boss", "super_user", "tournament_host"]
     },
+    "page.workspace.overlayBuilder": {
+      "group": "workspace", "label": "Overlay builder", "path": "overlay-builder",
+      "description": "Custom OBS stream overlays built from widgets, images, sponsors and video. Hiding it also stops the overlay builder API.",
+      "ceiling": ["boss", "super_user", "tournament_host"], "default": ["boss", "super_user", "tournament_host"], "enforced": true
+    },
     "page.workspace.topUp": {
       "group": "workspace", "label": "Top up balance", "path": "top-up",
       "description": "Team budget top-ups. Hiding it also stops the top-up API.",

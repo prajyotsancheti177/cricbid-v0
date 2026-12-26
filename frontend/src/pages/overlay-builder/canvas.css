@@ -1,0 +1,4 @@
+/* The overlay canvas, shared by the builder and the OBS page. */
+.ob-canvas { position: relative; overflow: hidden; }
+.ob-box { position: absolute; transform-origin: 50% 50%; }
+.ob-widget-inner { position: absolute; inset: 0; }

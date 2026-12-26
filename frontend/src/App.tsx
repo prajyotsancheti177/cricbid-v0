@@ -78,6 +78,9 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const CameraHudOverlay = lazy(() => import("./pages/overlays/CameraHudOverlay"));
 const SplitScreenOverlay = lazy(() => import("./pages/overlays/SplitScreenOverlay"));
 const CountdownOverlay = lazy(() => import("./pages/overlays/CountdownOverlay"));
+const CustomOverlay = lazy(() => import("./pages/overlay-builder/CustomOverlay"));
+const OverlayBuilder = lazy(() => import("./pages/overlay-builder/Builder"));
+const OverlayBuilderSection = lazy(() => import("./pages/overlay-builder/OverlayBuilderSection"));
 // Fullscreen and strip follow the tournament's room choice (classic or broadcast).
 const OverlayLookSwitch = lazy(() => import("./pages/OverlayLookSwitch"));
 // Theme review: a pretend auction per theme, no server involved.
@@ -271,6 +274,8 @@ const App = () => (
             <Route path="/overlay/:tournamentId/countdown" element={<CountdownOverlay />} />
             {/* Television-style bottom strip, for a full-bleed camera feed */}
             <Route path="/overlay/:tournamentId/broadcast" element={<OverlayLookSwitch layout="strip" />} />
+            {/* A layout from the overlay builder, found by its random key. */}
+            <Route path="/overlay/custom/:key" element={<CustomOverlay />} />
 
             {/* Auction theme review — unlisted, noindex, demo data only */}
             <Route path="/auction-themes" element={<ThemeGallery />} />
@@ -289,6 +294,18 @@ const App = () => (
             {/* Owner auction planner — standalone, token in the URL, no navbar.
                 Read-only on the auction; it can never emit an auction event. */}
             <Route path="/plan/:token" element={<OwnerPlanner />} />
+
+            {/* Overlay builder editor: full screen, no navbar. Same guards as the workspace. */}
+            <Route
+              path="/tournament/:tournamentId/overlay-builder/:layoutId"
+              element={
+                <ProtectedRoute>
+                  <ManageRoute>
+                    <VisibleRoute k="page.workspace.overlayBuilder"><OverlayBuilder /></VisibleRoute>
+                  </ManageRoute>
+                </ProtectedRoute>
+              }
+            />
 
             {/* App Routes - With Navbar */}
             <Route element={<AppLayout />}>
@@ -349,6 +366,7 @@ const App = () => (
                 <Route path="whatsapp" element={<Tab k="page.workspace.whatsapp"><TournamentWhatsAppSection /></Tab>} />
                 <Route path="schedule" element={<Tab k="page.workspace.schedule"><TournamentScheduleSection /></Tab>} />
                 <Route path="auction" element={<Tab k="page.workspace.auction"><TournamentAuctionSection /></Tab>} />
+                <Route path="overlay-builder" element={<Tab k="page.workspace.overlayBuilder"><OverlayBuilderSection /></Tab>} />
                 <Route path="top-up" element={<Tab k="page.workspace.topUp"><TournamentTopUpSection /></Tab>} />
                 <Route path="data" element={<Tab k="page.workspace.data"><TournamentDataSection /></Tab>} />
                 <Route path="backups" element={<Tab k="page.workspace.backups"><TournamentBackupsSection /></Tab>} />
