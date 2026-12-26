@@ -1,9 +1,11 @@
 const prisma = require("../db/prisma");
 const { canViewTournament } = require("../utils/tournamentAccess");
 
-// A live state row older than this is a session nobody resumed; the boot
-// restore drops the same rows (auctionStateManager).
-const LIVE_STALE_MS = 12 * 60 * 60 * 1000;
+// An auction counts as on only once the host has started it (the seat alone
+// writes a row: a host opening the room was enough to show "live" for 12 h)
+// and while it is still changing. A running room writes on every bid and
+// call; one untouched for this long was left open, not paused.
+const LIVE_IDLE_MS = 3 * 60 * 60 * 1000;
 const MAX_IDS = 200;
 
 /**
@@ -37,7 +39,7 @@ const summarise = async (tournamentIds, viewer) => {
         }),
         prisma.auctionLiveState.findMany({
             where: { tournamentId: { in: visible } },
-            select: { tournamentId: true, updatedAt: true },
+            select: { tournamentId: true, updatedAt: true, snapshot: true },
         }),
     ]);
 
@@ -59,7 +61,8 @@ const summarise = async (tournamentIds, viewer) => {
     }
     const now = Date.now();
     for (const l of live) {
-        if (out[l.tournamentId] && now - new Date(l.updatedAt).getTime() < LIVE_STALE_MS) out[l.tournamentId].live = true;
+        const started = l.snapshot && typeof l.snapshot === "object" && l.snapshot.isActive === true;
+        if (out[l.tournamentId] && started && now - new Date(l.updatedAt).getTime() < LIVE_IDLE_MS) out[l.tournamentId].live = true;
     }
     return out;
 };

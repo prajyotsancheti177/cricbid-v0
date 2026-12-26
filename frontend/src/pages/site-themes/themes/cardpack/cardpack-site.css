@@ -1300,93 +1300,140 @@
   color: var(--cp-mute);
 }
 
-/* ── Tournaments: featured set ────────────────────────────────────────── */
+/* ── Tournaments: auctions on now ─────────────────────────────────────── */
 
-.ths-cardpack .cps-feature {
-  position: relative;
+.ths-cardpack .cps-onnow {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: 36px;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.ths-cardpack .cps-onnow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "tag ctas" "name ctas" "meta ctas";
   align-items: center;
-  padding: 26px 40px 30px 26px;
-  border-radius: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 45% 70% at 22% 50%, rgba(245, 196, 81, 0.16), transparent 65%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)),
-    rgba(16, 7, 26, 0.66);
-  border: 1px solid rgba(245, 196, 81, 0.4);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 60px -30px rgba(245, 196, 81, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  gap: 6px 20px;
+  padding: 14px 16px 14px 20px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(245, 196, 81, 0.08) 45%, rgba(16, 7, 26, 0.9) 80%);
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  box-shadow: 0 0 34px -14px rgba(245, 196, 81, 0.7), inset 0 1px 0 rgba(255, 244, 199, 0.18);
 }
-.ths-cardpack .cps-feature::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background: var(--cp-gold-frame);
-}
-.ths-cardpack .cps-feature-stage {
-  height: 440px;
-}
-.ths-cardpack .cps-feature-stage .cps-packbtn {
-  width: 232px;
-}
-.ths-cardpack .cps-feature-info {
-  min-width: 0;
-}
-.ths-cardpack .cps-feature-kicker {
-  margin-top: 14px;
+.ths-cardpack .cps-onnow-tag {
+  grid-area: tag;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--cp-cond);
-  font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.3em;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(245, 196, 81, 0.9);
+  color: #ffd1da;
+  white-space: nowrap;
 }
-.ths-cardpack .cps-feature-name {
-  margin: 6px 0 0;
+.ths-cardpack .cps-onnow-name {
+  grid-area: name;
+  justify-self: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
   font-family: var(--cp-num);
   font-weight: 600;
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
-  line-height: 0.86;
-  padding-top: 0.1em;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #fff;
-  text-shadow: 0 0 0.5em rgba(245, 196, 81, 0.25);
+  color: #fff4c7;
   overflow-wrap: anywhere;
 }
-.ths-cardpack .cps-meta {
-  margin: 10px 0 20px;
-  font-family: var(--cp-cond);
-  font-weight: 500;
-  font-size: 1.15rem;
-  letter-spacing: 0.03em;
+.ths-cardpack .cps-onnow-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ths-cardpack .cps-onnow-meta {
+  grid-area: meta;
+  font-size: 0.86rem;
   color: var(--cp-mute);
 }
-.ths-cardpack .cps-meta b {
-  font-weight: 700;
-  color: #f6efff;
+.ths-cardpack .cps-onnow-meta b {
+  color: #fff;
+  font-weight: 600;
 }
-.ths-cardpack .cps-feature .cps-cats {
-  margin-top: 18px;
+.ths-cardpack .cps-onnow-ctas {
+  grid-area: ctas;
+  display: flex;
+  gap: 8px;
 }
 @media (max-width: 899px) {
-  .ths-cardpack .cps-feature {
+  .ths-cardpack .cps-onnow-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding: 18px 18px 22px;
+    grid-template-areas: "tag" "name" "meta" "ctas";
+    padding: 16px;
   }
-  .ths-cardpack .cps-feature-stage {
-    height: 290px;
+  .ths-cardpack .cps-onnow-ctas {
+    margin-top: 6px;
   }
-  .ths-cardpack .cps-feature-stage .cps-packbtn {
-    width: 160px;
+  .ths-cardpack .cps-onnow-ctas > * {
+    flex: 1;
   }
-  .ths-cardpack .cps-feature .cps-btn {
-    width: 100%;
+}
+
+.ths-cardpack .cps-btn-sm {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+}
+
+/* ── Tournaments: tabs and search ─────────────────────────────────────── */
+
+.ths-cardpack .cps-tcontrols {
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  align-items: center;
+}
+.ths-cardpack .cps-tabs.cps-ttabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .ths-cardpack .cps-tcontrols {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* A host's tile carries its auction button under the tile. */
+.ths-cardpack .cps-set {
+  display: flex;
+  flex-direction: column;
+}
+.ths-cardpack .cps-set .cps-set-btn {
+  flex: 1;
+}
+.ths-cardpack .cps-set.has-host .cps-set-btn {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.ths-cardpack .cps-set-host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 1px dashed rgba(245, 196, 81, 0.35);
+  border-radius: 0 0 16px 16px;
+  background: rgba(245, 196, 81, 0.06);
+}
+.ths-cardpack .cps-set-host > span {
+  font-family: var(--cp-cond);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cp-mute);
 }
 
 /* ── Tournaments: set tiles ───────────────────────────────────────────── */

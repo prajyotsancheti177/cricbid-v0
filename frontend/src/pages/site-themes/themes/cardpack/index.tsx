@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Player } from "@/types/auction";
 import { PlayerPhoto, rgb, useGoogleFonts } from "../../../auction-themes/kit";
@@ -13,8 +13,7 @@ import Register from "./register";
  *
  * Velvet stage, spotlight and the auction room's rarity tiers (Icon =
  * Legendary gold, A = Epic purple, B = Rare blue, C = Common silver).
- * Tournaments are sealed booster packs (the live one glows gold under spinning
- * rays), players are foil trading cards that flip in from their backs and
+ * Tournaments are sealed booster packs (one whose auction is on glows gold), players are foil trading cards that flip in from their backs and
  * tilt under the pointer, teams are ring binders whose pockets fill as the
  * squad grows, and a player's details open as a pulled card with a SOLD stamp
  * in the buyer's colour.
@@ -53,7 +52,7 @@ const nameSize = (name: string) => {
 };
 
 const STATUS: Record<TournamentStatus, { label: string; word: string; ray: string }> = {
-  live: { label: "Auction live", word: "Opening", ray: "#f5c451" },
+  live: { label: "Auction on now", word: "Opening", ray: "#f5c451" },
   upcoming: { label: "Upcoming", word: "Sealed", ray: "#c084fc" },
   completed: { label: "Completed", word: "Complete", ray: "#cbd5e1" },
 };
@@ -537,122 +536,212 @@ const Empty = ({ title, text, action }: { title: string; text: string; action?: 
 
 /* ── Tournaments ──────────────────────────────────────────────────────── */
 
-const FeaturedSet = ({ t, helpers, motionOn }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean }) => (
-  <motion.section
-    className="cps-feature"
-    style={rayVars(t.status)}
-    aria-label={`Featured: ${t.name}`}
-    initial={motionOn ? { opacity: 0, y: 24 } : false}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.1, duration: 0.55, ease: EASE_OUT }}
-  >
-    <div className="cps-stage cps-feature-stage">
-      <Rays />
-      <button type="button" className="cps-packbtn" onClick={() => helpers.go.tournament(t._id)} aria-label={`Open ${t.name}`}>
-        <Pack t={t} float />
-      </button>
-    </div>
-    <div className="cps-feature-info">
-      <div className="cps-chips">
-        <StatusChip status={t.status} />
-        <span className="cps-chip">Auction {helpers.formatDate(t.auctionDate)}</span>
-      </div>
-      <div className="cps-feature-kicker">Pack opening now</div>
-      <h2 className="cps-feature-name">{t.name}</h2>
-      {(placeOf(t) || t.hostName) && (
-        <p className="cps-meta">
-          {placeOf(t) && <b>{placeOf(t)}</b>}
-          {placeOf(t) && t.hostName && " · "}
-          {t.hostName && `Hosted by ${t.hostName}`}
-        </p>
-      )}
-      <Plate
-        items={[
-          { k: "Teams", v: t.noOfTeams },
-          { k: "Budget / team", v: <Pts n={t.totalBudget} helpers={helpers} /> },
-          { k: "Players / team", v: `${t.minPlayersPerTeam}–${t.maxPlayersPerTeam}` },
-          { k: "Spent so far", v: <Pts n={t.totalSpent} helpers={helpers} /> },
-        ]}
-      />
-      <Progress label="Cards pulled (sold / registered)" value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
-      <CatChips t={t} helpers={helpers} />
-      <div className="cps-ctas">
-        <button type="button" className="cps-btn cps-btn-gold" onClick={() => helpers.go.tournament(t._id)}>
-          Enter the tournament <span aria-hidden>→</span>
-        </button>
-      </div>
-    </div>
-  </motion.section>
+/** What a host's auction button says for a tournament in this state. */
+const hostLabel = (status: TournamentStatus) =>
+  status === "live" ? "Open auction room" : status === "completed" ? "Auction room" : "Start auction";
+
+/**
+ * Auctions running right now, pinned above the list. Drawn only when one is
+ * actually on (the server counts an auction as on while it is started and
+ * still taking bids), so most of the time there is nothing here at all.
+ */
+const OnNow = ({ list, helpers, motionOn }: { list: SiteTournament[]; helpers: SiteHelpers; motionOn: boolean }) => (
+  <section className="cps-onnow" aria-label="Auctions happening now">
+    {list.map((t, i) => {
+      const host = helpers.auction?.canHost(t._id) ?? false;
+      return (
+        <motion.div
+          key={t._id}
+          className="cps-onnow-row"
+          initial={motionOn ? { opacity: 0, y: 14 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: EASE_OUT }}
+        >
+          <span className="cps-onnow-tag">
+            <i className="cps-livedot" aria-hidden />
+            Auction on now
+          </span>
+          <button type="button" className="cps-onnow-name" onClick={() => helpers.go.tournament(t._id)}>
+            {t.name}
+          </button>
+          <span className="cps-onnow-meta">
+            <b>{t.soldCount}</b> of {t.playerCount} sold · <b>{helpers.formatPts(t.totalSpent)}</b> Pts spent
+          </span>
+          <span className="cps-onnow-ctas">
+            {helpers.auction && (
+              <button type="button" className="cps-btn cps-btn-gold cps-btn-sm" onClick={() => helpers.auction!.open(t._id)}>
+                {host ? "Open auction room" : "Watch live"} <span aria-hidden>→</span>
+              </button>
+            )}
+            <button type="button" className="cps-btn cps-btn-ghost cps-btn-sm" onClick={() => helpers.go.tournament(t._id)}>
+              Players &amp; teams
+            </button>
+          </span>
+        </motion.div>
+      );
+    })}
+  </section>
 );
 
-const SetTile = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean; i: number }) => (
-  <motion.article
-    style={rayVars(t.status)}
-    initial={motionOn ? { opacity: 0, y: 26 } : false}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.25 + i * 0.07, duration: 0.45, ease: EASE_OUT }}
-  >
-    <button type="button" className="cps-set-btn" onClick={() => helpers.go.tournament(t._id)}>
-      <div className="cps-set-pack">
-        <Pack t={t} />
-      </div>
-      <div className="cps-set-info">
-        <div className="cps-set-top">
-          <StatusChip status={t.status} />
-          <span className="cps-set-date">{helpers.formatDate(t.auctionDate)}</span>
+const SetTile = ({ t, helpers, motionOn, i }: { t: SiteTournament; helpers: SiteHelpers; motionOn: boolean; i: number }) => {
+  const host = helpers.auction?.canHost(t._id) ?? false;
+  return (
+    <motion.article
+      className={cx("cps-set", host && "has-host")}
+      style={rayVars(t.status)}
+      initial={motionOn && i < STAGGER ? { opacity: 0, y: 26 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 + Math.min(i, STAGGER) * 0.05, duration: 0.45, ease: EASE_OUT }}
+    >
+      <button type="button" className="cps-set-btn" onClick={() => helpers.go.tournament(t._id)}>
+        <div className="cps-set-pack">
+          <Pack t={t} />
         </div>
-        <h3 className="cps-set-name">{t.name}</h3>
-        {joinParts([t.city, t.hostName]) && <div className="cps-set-where">{joinParts([t.city, t.hostName])}</div>}
-      </div>
-      <div className="cps-set-foot">
-        <dl className="cps-set-stats">
-          <div>
-            <dt>Teams</dt>
-            <dd>{t.noOfTeams}</dd>
+        <div className="cps-set-info">
+          <div className="cps-set-top">
+            <StatusChip status={t.status} />
+            <span className="cps-set-date">{helpers.formatDate(t.auctionDate)}</span>
           </div>
-          <div>
-            <dt>Budget</dt>
-            <dd>
-              {helpers.formatPts(t.totalBudget)}
-              <small>Pts</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Squad</dt>
-            <dd>
-              {t.minPlayersPerTeam}–{t.maxPlayersPerTeam}
-            </dd>
-          </div>
-        </dl>
-        <CatChips t={t} helpers={helpers} />
-        <Progress label={t.status === "upcoming" ? "Registered · none sold yet" : "Sold / registered"} value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
-      </div>
-    </button>
-  </motion.article>
-);
+          <h3 className="cps-set-name">{t.name}</h3>
+          {joinParts([t.city, t.hostName]) && <div className="cps-set-where">{joinParts([t.city, t.hostName])}</div>}
+        </div>
+        <div className="cps-set-foot">
+          <dl className="cps-set-stats">
+            <div>
+              <dt>Teams</dt>
+              <dd>{t.noOfTeams}</dd>
+            </div>
+            <div>
+              <dt>Budget</dt>
+              <dd>
+                {helpers.formatPts(t.totalBudget)}
+                <small>Pts</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Squad</dt>
+              <dd>
+                {t.minPlayersPerTeam}–{t.maxPlayersPerTeam}
+              </dd>
+            </div>
+          </dl>
+          <CatChips t={t} helpers={helpers} />
+          <Progress label={t.soldCount === 0 ? "Registered · none sold yet" : "Sold / registered"} value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
+        </div>
+      </button>
+      {host && (
+        <div className="cps-set-host">
+          <span>You manage this tournament</span>
+          <button
+            type="button"
+            className={cx("cps-btn cps-btn-sm", t.status === "completed" ? "cps-btn-ghost" : "cps-btn-gold")}
+            onClick={() => helpers.auction!.open(t._id)}
+          >
+            {hostLabel(t.status)} <span aria-hidden>→</span>
+          </button>
+        </div>
+      )}
+    </motion.article>
+  );
+};
+
+type ListTab = "upcoming" | "completed";
+const dateOf = (t: SiteTournament) => (t.auctionDate ? new Date(t.auctionDate).getTime() : NaN);
 
 const Tournaments = (props: PageProps) => {
   const { data, helpers, motionOn } = props;
-  const featured = data.tournaments.find((t) => t.status === "live") ?? null;
-  const rest = data.tournaments.filter((t) => t !== featured);
-  const upcoming = data.tournaments.filter((t) => t.status === "upcoming").length;
-  const completed = data.tournaments.filter((t) => t.status === "completed").length;
+  const onNow = data.tournaments.filter((t) => t.status === "live");
+  // An auction that is on also stays in Upcoming: it is not finished yet.
+  const upcoming = useMemo(
+    () =>
+      data.tournaments
+        .filter((t) => t.status !== "completed")
+        .sort((x, y) => {
+          const a = dateOf(x);
+          const b = dateOf(y);
+          if (Number.isNaN(a) && Number.isNaN(b)) return y.createdAt.localeCompare(x.createdAt);
+          if (Number.isNaN(a)) return 1;
+          if (Number.isNaN(b)) return -1;
+          return a - b;
+        }),
+    [data.tournaments],
+  );
+  const completed = useMemo(
+    () =>
+      data.tournaments
+        .filter((t) => t.status === "completed")
+        .sort((x, y) => (dateOf(y) || 0) - (dateOf(x) || 0)),
+    [data.tournaments],
+  );
+  const [tab, setTab] = useState<ListTab>(upcoming.length || !completed.length ? "upcoming" : "completed");
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = (tab === "upcoming" ? upcoming : completed).filter(
+    (t) => !q || t.name.toLowerCase().includes(q) || t.city.toLowerCase().includes(q),
+  );
+  const TABS: [ListTab, string, number][] = [
+    ["upcoming", "Upcoming", upcoming.length],
+    ["completed", "Completed", completed.length],
+  ];
   return (
     <Shell props={props} active="tournaments">
       <PageTitle
-        eyebrow={`${data.tournaments.length} tournaments · ${upcoming} sealed · ${completed} complete`}
+        eyebrow={`${data.tournaments.length} tournaments`}
         title="Tournaments"
-        sub="Every tournament is a set of cards. Open one to see its players, its teams and who pulled whom."
+        sub="Pick a tournament to see its players, its teams and who bought whom."
         motionOn={motionOn}
       />
-      {featured && <FeaturedSet t={featured} helpers={helpers} motionOn={motionOn} />}
-      <section className="cps-sec" aria-label="All tournaments">
-        <SectionHead title={featured ? "The collection" : "All tournaments"} note={`${rest.length} sets`} />
-        <div className="cps-sets">
-          {rest.map((t, i) => (
-            <SetTile key={t._id} t={t} helpers={helpers} motionOn={motionOn} i={i} />
+      {onNow.length > 0 && <OnNow list={onNow} helpers={helpers} motionOn={motionOn} />}
+      <div className="cps-controls cps-tcontrols">
+        <div className="cps-tabs cps-ttabs" role="tablist" aria-label="Which tournaments">
+          {TABS.map(([k, label, n]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              id={`cps-ttab-${k}`}
+              aria-selected={tab === k}
+              aria-controls="cps-tlist"
+              className={cx("cps-tab", tab === k && "is-on")}
+              onClick={() => setTab(k)}
+            >
+              <span>{label}</span>
+              <b>{n}</b>
+            </button>
           ))}
         </div>
+        <label className="cps-search">
+          <span className="cps-sr">Search tournaments</span>
+          <SearchIcon />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Find a tournament by name or city"
+            aria-label="Find a tournament by name or city"
+          />
+        </label>
+      </div>
+      <section id="cps-tlist" role="tabpanel" aria-labelledby={`cps-ttab-${tab}`} className="cps-sec">
+        {shown.length ? (
+          <div className="cps-sets">
+            {shown.map((t, i) => (
+              <SetTile key={`${tab}-${t._id}`} t={t} helpers={helpers} motionOn={motionOn} i={i} />
+            ))}
+          </div>
+        ) : (
+          <Empty
+            title={q ? "No tournament by that name" : tab === "upcoming" ? "No upcoming auctions" : "No completed auctions yet"}
+            text={q ? "Check the spelling, or look in the other tab." : tab === "upcoming" ? "Every tournament here has finished its auction." : "Finished auctions will be listed here."}
+            action={
+              q ? (
+                <button type="button" className="cps-btn cps-btn-ghost" onClick={() => setQuery("")}>
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
+        )}
       </section>
     </Shell>
   );
@@ -690,6 +779,10 @@ const Tournament = (props: PageProps) => {
     .filter((p) => p.state === "sold")
     .sort((a, b) => (b.amtSold ?? 0) - (a.amtSold ?? 0))
     .slice(0, 5);
+  // Hosts get the auction room here, as on the classic page; everyone else
+  // only while the auction is on, to watch it.
+  const host = helpers.auction?.canHost(t._id) ?? false;
+  const auctionCta = !helpers.auction ? null : host ? hostLabel(t.status) : t.status === "live" ? "Watch the auction live" : null;
   return (
     <Shell props={props} active="tournaments">
       <button type="button" className="cps-back" onClick={helpers.go.tournaments}>
@@ -752,8 +845,13 @@ const Tournament = (props: PageProps) => {
           />
           <Progress label="Cards pulled" value={t.soldCount} of={t.playerCount} motionOn={motionOn} />
           <div className="cps-ctas">
-            <button type="button" className="cps-btn cps-btn-gold" onClick={helpers.go.players}>
-              Open the player binder <span aria-hidden>→</span>
+            {auctionCta && (
+              <button type="button" className="cps-btn cps-btn-gold" onClick={() => helpers.auction!.open(t._id)}>
+                {auctionCta} <span aria-hidden>→</span>
+              </button>
+            )}
+            <button type="button" className={cx("cps-btn", auctionCta ? "cps-btn-ghost" : "cps-btn-gold")} onClick={helpers.go.players}>
+              Player binder {!auctionCta && <span aria-hidden>→</span>}
             </button>
             <button type="button" className="cps-btn cps-btn-ghost" onClick={helpers.go.teams}>
               Team binders

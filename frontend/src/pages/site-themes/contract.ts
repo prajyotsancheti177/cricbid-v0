@@ -124,6 +124,16 @@ export interface SiteHelpers {
   };
   /** Open (or, with null, close) a player's detail panel. */
   openPlayer: (p: SitePlayer | null) => void;
+  /**
+   * The tournament's auction room. Optional: a theme that draws no auction
+   * button can ignore it. `canHost` is true only for a viewer who manages
+   * that tournament (its host, a granted host, or an admin), so a theme shows
+   * "Start auction" to them alone; anyone may `open` the room to watch.
+   */
+  auction?: {
+    open: (tournamentId: string) => void;
+    canHost: (tournamentId: string) => boolean;
+  };
 }
 
 export interface PageProps {

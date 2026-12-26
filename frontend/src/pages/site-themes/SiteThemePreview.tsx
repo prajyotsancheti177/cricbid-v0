@@ -18,6 +18,7 @@ import { THEMES, themeMeta, useSiteTheme } from "./registry";
  *   ?motion=0   preview with motion off
  *   ?data=sparse|big   stress data (see demo/siteDemoVariants.ts, demo/regDemo.ts)
  *   ?state=done|error|closed   the registration form opened on that state
+ *   ?as=host    the pages as the tournament's host sees them (Start auction)
  */
 const SiteThemePreview = () => {
   const { themeId = "", page: rawPage = "tournaments" } = useParams();
@@ -54,9 +55,11 @@ const SiteThemePreview = () => {
     [navigate, params],
   );
 
+  // ?as=host previews the pages as the tournament's host would see them.
+  const asHost = params.get("as") === "host";
   const helpers = useMemo(
-    () =>
-      buildHelpers(
+    () => ({
+      ...buildHelpers(
         {
           tournaments: () => to(themeId, "tournaments"),
           tournament: () => to(themeId, "tournament"),
@@ -66,7 +69,13 @@ const SiteThemePreview = () => {
         },
         setSelected,
       ),
-    [to, themeId],
+      // The preview's auction room is the matching auction-room theme.
+      auction: {
+        open: () => navigate(`/auction-themes/${themeId}/room${asHost ? "?as=host&scene=idle" : ""}`),
+        canHost: () => asHost,
+      },
+    }),
+    [to, themeId, navigate, asHost],
   );
 
   if (!meta) {

@@ -189,8 +189,18 @@ const ThemedSitePage = ({ themeId, page, tournamentId, teamId, onFail }: Props) 
     return {
       ...base,
       photoUrl: (p: Parameters<typeof base.photoUrl>[0]) => (shouldMaskPlayer(p, maskingEligible) ? null : base.photoUrl(p)),
+      // The same room the workspace's "Start auction" opens; the host claims
+      // the seat there, and the server checks they may.
+      auction: {
+        open: (id: string) => {
+          setSelectedTournamentId(id);
+          trackEvent("auction_room_open", { tournamentId: id, from: "themed_page" }, id);
+          navigate(`/auction/room/${id}`);
+        },
+        canHost: (id: string) => canManage(id) === true,
+      },
     };
-  }, [navigate, goTournament, currentId, data, maskingEligible]);
+  }, [navigate, goTournament, currentId, data, maskingEligible, canManage]);
 
   const Page = module
     ? { tournaments: module.Tournaments, tournament: module.Tournament, players: module.Players, teams: module.Teams, team: module.Team }[page]
