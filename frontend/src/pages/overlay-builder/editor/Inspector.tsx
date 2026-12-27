@@ -1,7 +1,7 @@
 import {
   AlignCenterHorizontal, AlignCenterVertical, ArrowDownToLine, ArrowUpToLine, Copy, Lock, Maximize2, Trash2, Unlock,
 } from "lucide-react";
-import { DEFAULT_THEME, FONTS } from "../lib";
+import { BASES, DEFAULT_THEME, FONTS } from "../lib";
 import { widgetDef } from "../widgets/registry";
 import type { Layout, OTeam, OverlayTheme, Props, Widget } from "../types";
 import { ColorInput, FieldEditor, NumberInput, Row } from "./fields";
@@ -104,6 +104,26 @@ export const LayoutInspector = ({ layout, setTheme, setSize, rename, backdrop, s
         <input className="obf-input ob-insp-name" value={layout.name} onChange={(e) => rename(e.target.value)} aria-label="Overlay name" />
         <p className="ob-hint">Nothing selected. These settings apply to the whole overlay; each widget can override its colours.</p>
       </div>
+
+      <section className="ob-insp-sec">
+        <h4>Base theme</h4>
+        <div className="ob-bases">
+          {BASES.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              className={`ob-base ob-base-pick-${b.id}${(t.base || "classic") === b.id ? " is-on" : ""}`}
+              aria-pressed={(t.base || "classic") === b.id}
+              onClick={() => setTheme(b.theme)}
+            >
+              <span className="ob-base-sw">{b.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+              <b>{b.name}</b>
+              <small>{b.blurb}</small>
+            </button>
+          ))}
+        </div>
+        <p className="ob-hint">A card base restyles every widget as Card theme graphics and sets these colours. The Card theme widgets use its edition.</p>
+      </section>
 
       <section className="ob-insp-sec">
         <h4>Canvas</h4>

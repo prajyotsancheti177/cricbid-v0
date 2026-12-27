@@ -233,3 +233,21 @@ select.obf-input { appearance: auto; }
   .ob-left { display: none; }
   .ob-right { border-left: 0; border-top: 1px solid var(--ob-line); }
 }
+
+/* ── Base theme picker ─────────────────────────────────────────────────── */
+.ob-bases { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.ob-base {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center;
+  padding: 9px 10px; text-align: left; cursor: pointer;
+  background: var(--ob-panel-2); border: 1px solid var(--ob-line); border-radius: 9px; color: var(--ob-text); font: inherit;
+  transition: border-color 120ms, background 120ms;
+}
+.ob-base:hover { border-color: rgba(255, 255, 255, 0.25); }
+.ob-base.is-on { border-color: var(--ob-accent); background: #221f17; box-shadow: inset 3px 0 0 var(--ob-accent); }
+.ob-base-sw { grid-row: span 2; display: flex; }
+.ob-base-sw i { width: 14px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.ob-base-sw i:first-child { border-radius: 5px 0 0 5px; }
+.ob-base-sw i:last-child { border-radius: 0 5px 5px 0; }
+.ob-base b { font-size: 13px; }
+.ob-base small { font-size: 11px; color: var(--ob-dim); line-height: 1.3; }
+.ob-base-pick-cardpack b, .ob-base-pick-foilrush b { font-family: "Teko", "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }

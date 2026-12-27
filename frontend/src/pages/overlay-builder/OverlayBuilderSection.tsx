@@ -15,8 +15,14 @@ import { obsUrl, overlayApi } from "./api";
 import { Canvas } from "./Canvas";
 import { makeDemoData } from "./data";
 import { TEMPLATES, type Template } from "./templates";
+
 import type { Layout } from "./types";
 import { WIDGETS } from "./widgets/registry";
+
+const TEMPLATE_GROUPS = [
+  { name: "Card theme", blurb: "Built on the Card Pack and Foil Rush graphics: trading cards, pack pulls, SOLD stamps." },
+  { name: "Classic", blurb: "Clean panels in your own colours." },
+] as const;
 
 /** A layout drawn small, with demo data, fitted into a 16:9 frame. */
 const Thumb = ({ layout, tournamentName }: { layout: Pick<Layout, "width" | "height" | "theme" | "widgets">; tournamentName?: string }) => {
@@ -54,12 +60,12 @@ const OverlayBuilderSection = () => {
   const [list, setList] = useState<Layout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [template, setTemplate] = useState<Template>(TEMPLATES[1]);
+  const [template, setTemplate] = useState<Template>(TEMPLATES.find((t) => t.id === "card-broadcast") || TEMPLATES[1]);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<{ kind: "delete" | "rotate"; layout: Layout } | null>(null);
   // Built once: each call makes fresh widget ids, which would remount the previews.
-  const previews = useMemo(() => TEMPLATES.map((t) => ({ width: t.width, height: t.height, theme: t.theme || null, widgets: t.widgets() })), []);
+  const previews = useMemo(() => new Map(TEMPLATES.map((t) => [t.id, { width: t.width, height: t.height, theme: t.theme || null, widgets: t.widgets() }])), []);
 
   const load = () => overlayApi.list(tid).then(setList).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [tid]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,18 +193,26 @@ const OverlayBuilderSection = () => {
             <DialogTitle>New overlay</DialogTitle>
             <DialogDescription>Pick a starting point. You can move, restyle or delete everything afterwards.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-3 max-h-[55vh] overflow-y-auto pr-1">
-            {TEMPLATES.map((t, i) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTemplate(t)}
-                className={`text-left rounded-lg border p-2 transition ${template.id === t.id ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-muted-foreground"}`}
-              >
-                <Thumb layout={previews[i]} tournamentName={tournament.name} />
-                <p className="font-semibold text-sm mt-2">{t.name}</p>
-                <p className="text-xs text-muted-foreground">{t.blurb}</p>
-              </button>
+          <div className="max-h-[55vh] overflow-y-auto pr-1 space-y-4">
+            {TEMPLATE_GROUPS.map((g) => (
+              <section key={g.name}>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">{g.name}</h3>
+                <p className="text-xs text-muted-foreground -mt-1 mb-2">{g.blurb}</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {TEMPLATES.filter((t) => (t.group || "Classic") === g.name).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTemplate(t)}
+                      className={`text-left rounded-lg border p-2 transition ${template.id === t.id ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-muted-foreground"}`}
+                    >
+                      <Thumb layout={previews.get(t.id)!} tournamentName={tournament.name} />
+                      <p className="font-semibold text-sm mt-2">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.blurb}</p>
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={`Name (default: ${template.name})`} maxLength={80} />

@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
 import { getDriveThumbnail } from "@/lib/imageUtils";
 import { shouldMaskPlayer } from "@/lib/privacyUtils";
-import type { OPlayer, OverlayTheme, Props, Widget } from "./types";
+import type { BaseTheme, OPlayer, OverlayTheme, Props, Widget } from "./types";
 
 export const DEFAULT_THEME: OverlayTheme = {
+  base: "classic",
   accent: "#f5b301",
   accent2: "#ff4fd8",
   panel: "rgba(10, 12, 28, 0.86)",
@@ -26,6 +27,7 @@ export const FONTS: { value: string; label: string; google?: string }[] = [
   { value: "Montserrat", label: "Montserrat", google: "Montserrat:wght@500;700;900" },
   { value: "Poppins", label: "Poppins", google: "Poppins:wght@500;700;900" },
   { value: "Barlow Condensed", label: "Barlow Condensed", google: "Barlow+Condensed:wght@500;700;900" },
+  { value: "Barlow", label: "Barlow", google: "Barlow:wght@400;500;600;700" },
   { value: "Russo One", label: "Russo One", google: "Russo+One" },
   { value: "Playfair Display", label: "Playfair Display", google: "Playfair+Display:wght@600;800" },
 ];
@@ -43,6 +45,37 @@ export const googleFontsFor = (theme: Partial<OverlayTheme> | null, widgets: Wid
   }
   return FONTS.filter((f) => f.google && used.has(f.value)).map((f) => f.google as string);
 };
+
+/**
+ * Base themes. A card base restyles every classic widget as card-game
+ * graphics and its colours become the layout defaults; the Card theme widgets
+ * use the matching edition of the real cards.
+ */
+export const BASES: { id: BaseTheme; name: string; blurb: string; swatch: string[]; theme: Partial<OverlayTheme> }[] = [
+  {
+    id: "classic",
+    name: "Classic",
+    blurb: "Clean glass panels in your colours.",
+    swatch: ["#f5b301", "#ff4fd8", "#0a0c1c"],
+    theme: { base: "classic", accent: "#f5b301", accent2: "#ff4fd8", panel: "rgba(10, 12, 28, 0.86)", text: "#ffffff", muted: "rgba(255, 255, 255, 0.66)", font: "Albert Sans", display: "Saira Condensed", radius: 14 },
+  },
+  {
+    id: "cardpack",
+    name: "Card Pack",
+    blurb: "Trading cards: rarity foil, velvet panels, pack-rip reveals.",
+    swatch: ["#f5c451", "#a855f7", "#0e0618"],
+    theme: { base: "cardpack", accent: "#f5c451", accent2: "#a855f7", panel: "rgba(14, 6, 24, 0.9)", text: "#f6efff", muted: "rgba(232, 218, 255, 0.62)", font: "Barlow", display: "Teko", radius: 12 },
+  },
+  {
+    id: "foilrush",
+    name: "Foil Rush",
+    blurb: "Card Pack turned up: holo foil, shockwave sales.",
+    swatch: ["#ff4fd8", "#3ef0ff", "#10061c"],
+    theme: { base: "foilrush", accent: "#ff4fd8", accent2: "#3ef0ff", panel: "rgba(16, 6, 28, 0.9)", text: "#fff4ff", muted: "rgba(255, 228, 250, 0.64)", font: "Barlow", display: "Teko", radius: 12 },
+  },
+];
+
+export const isCardBase = (b: BaseTheme | undefined | null) => b === "cardpack" || b === "foilrush";
 
 export const fontStack = (f: string) => `"${f}", "Albert Sans", system-ui, sans-serif`;
 

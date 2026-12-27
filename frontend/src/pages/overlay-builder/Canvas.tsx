@@ -1,6 +1,6 @@
 import { Component, memo, type ReactNode } from "react";
 import { useGoogleFonts } from "../auction-themes/kit";
-import { boxVars, googleFontsFor, resolveTheme, widgetTheme } from "./lib";
+import { boxVars, googleFontsFor, isCardBase, resolveTheme, widgetTheme } from "./lib";
 import { widgetDef } from "./widgets/registry";
 import type { Layout, OverlayData, OverlayTheme, Widget } from "./types";
 import "./canvas.css";
@@ -61,7 +61,7 @@ export const Canvas = ({
   const theme = resolveTheme(layout.theme);
   useGoogleFonts(googleFontsFor(layout.theme, layout.widgets));
   return (
-    <div className="ob-canvas" style={{ width: layout.width, height: layout.height }}>
+    <div className={`ob-canvas ob-base-${theme.base || "classic"}${isCardBase(theme.base) ? " ob-base-card" : ""}`} style={{ width: layout.width, height: layout.height }}>
       {layout.widgets.map((w, i) =>
         w.hidden && !showHidden ? null : (
           <div key={w.id} className={`ob-box ${w.hidden ? "is-hidden" : ""}`} data-id={w.id} style={{ ...boxStyle(w), zIndex: i + 1 }}>

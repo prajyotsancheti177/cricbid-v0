@@ -1,0 +1,218 @@
+/*
+ * Hosting the Card theme's pieces inside overlay-builder widgets. The theme
+ * roots (.th-cardpack / .th-foilrush) are full-screen fixed layers in the
+ * theme; here they become a transparent layer filling one widget box.
+ * Loaded after the theme stylesheets, so equal-specificity rules here win.
+ */
+
+.ob-cp.th-cardpack,
+.ob-cp.th-foilrush {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+  font-size: 16px;
+  isolation: isolate;
+  --ob-num: "Teko", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ob-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+.ob-cp-fit {
+  position: absolute;
+  display: flex;
+  transform-origin: 0 0;
+}
+.ob-cp-full,
+.ob-cp-full > * {
+  position: absolute;
+  inset: 0;
+}
+.ob-cp-clip { overflow: hidden; }
+
+/* Strips stretch to the widget's width instead of the theme's fixed 820 px. */
+.ob-cp-stretch .ob-cp-fit > * { flex: 1; }
+.ob-cp-stretch .cp-st-strip,
+.ob-cp-stretch .fr-st-strip { width: 100%; }
+
+/* A card at full size: 20 × 28 em at 16 px. */
+.ob-cp-slot { position: relative; width: 20em; height: 28em; flex: none; }
+.ob-cp-cardslot { position: absolute; inset: 0; }
+.ob-cp-packslot { position: relative; width: 17em; height: 26em; flex: none; }
+
+/* SOLD / UNSOLD stamp across a card, in the buyer's colour. */
+.ob-cp-stamp-pos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 6;
+  pointer-events: none;
+}
+.ob-cp-stamp {
+  font-family: var(--ob-num);
+  font-weight: 700;
+  font-size: 4.6em;
+  line-height: 1;
+  padding: 0.12em 0.32em 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--stamp);
+  border: 0.08em solid var(--stamp);
+  border-radius: 0.12em;
+  background: rgba(10, 4, 18, 0.62);
+  box-shadow: 0 0 0.5em -0.1em var(--stamp), inset 0 0 0.3em -0.1em var(--stamp);
+  text-shadow: 0 0 0.25em rgba(0, 0, 0, 0.6);
+}
+
+/* Sold reveal: kicker / legend, the card, the deal plate. */
+.ob-cp-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1em;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.ob-cp-reveal-top { min-height: 5.6em; display: flex; align-items: flex-end; justify-content: center; }
+.ob-cp-reveal-kicker {
+  font-family: var(--ob-num);
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0 0.4em rgba(var(--rv-rgb), 0.9);
+}
+/* The theme places the title above its stage with margins; a widget is its own box. */
+.ob-cp .ob-cp-legend { position: relative; overflow: hidden; font-size: 0.64em; margin: 0; align-self: center; }
+.ob-cp .ob-cp-legend-big { font-size: 0.9em; }
+/* Foil Rush sets the title on a padded foil plate, so it needs less type. */
+.th-foilrush.ob-cp .ob-cp-legend { font-size: 0.5em; }
+.th-foilrush.ob-cp .ob-cp-legend-big { font-size: 0.8em; }
+.ob-cp-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-width: 20em;
+  padding: 0.6em 1.1em 0.6em 0.7em;
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 60%), rgba(14, 6, 24, 0.92);
+  border: 1px solid rgba(var(--rv-rgb), 0.7);
+  box-shadow: 0 1.2em 2em -1em rgba(0, 0, 0, 0.9), 0 0 1.6em -0.6em rgba(var(--rv-rgb), 0.9);
+  color: #f6efff;
+}
+.ob-cp-plate img { width: 3.2em; height: 3.2em; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px rgba(var(--rv-rgb), 0.9); }
+.ob-cp-plate-txt { display: flex; flex-direction: column; min-width: 0; }
+.ob-cp-plate-txt span { font-family: var(--ob-cond); font-weight: 700; font-size: 1.15em; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(232, 218, 255, 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-cp-plate-txt b { font-family: var(--ob-num); font-weight: 600; font-size: 3.4em; line-height: 0.9; }
+.ob-cp-plate-txt em,
+.ob-cp-miniplate em { font-style: normal; font-size: 0.42em; margin-left: 0.3em; letter-spacing: 0.1em; color: rgba(232, 218, 255, 0.6); }
+
+/* Binders and pulls: cards laid out in normal flow, sized by font-size. */
+.ob-cp-flow { display: flex; flex-direction: column; align-items: center; }
+.ob-cp-grid {
+  display: grid;
+  gap: 1.2em;
+  justify-content: center;
+  align-content: center;
+  flex: 1;
+  min-height: 0;
+}
+.ob-cp-fan { position: relative; flex: none; margin: auto; }
+.ob-cp-mini { width: 20em; }
+.ob-cp-mini-card { position: relative; width: 20em; height: 28em; }
+.ob-cp-mini .cp-card,
+.ob-cp-mini .fr-card { box-shadow: 0 1.6em 2.4em -1.2em rgba(0, 0, 0, 0.9), 0 0 2.4em -1em rgba(var(--cp-glow-rgb), 0.6); }
+.ob-cp-miniplate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: 0.7em;
+  padding: 0.35em 0.8em;
+  height: 2.8em;
+  border-radius: 0.6em;
+  background: rgba(14, 6, 24, 0.9);
+  border-left: 0.3em solid var(--rv, #f5c451);
+  color: #f6efff;
+}
+.ob-cp-miniplate span { font-family: var(--ob-cond); font-weight: 700; font-size: 1.05em; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(232, 218, 255, 0.78); }
+.ob-cp-miniplate b { font-family: var(--ob-num); font-weight: 600; font-size: 2em; line-height: 1; white-space: nowrap; }
+.ob-cp-rank {
+  position: absolute;
+  top: -0.7em;
+  left: -0.7em;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 50%;
+  font-family: var(--ob-num);
+  font-weight: 700;
+  font-size: 1.2em;
+  color: #1a0f02;
+  background: radial-gradient(circle at 35% 30%, #fff4c7, #e7b84e 55%, #9a6a1c);
+  box-shadow: 0 0.4em 0.8em rgba(0, 0, 0, 0.6);
+}
+.ob-cp-binderhead {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  flex: none;
+  padding: 0 0.4em;
+  color: #f6efff;
+}
+.ob-cp-binderhead img { height: 80%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--rv, #f5c451); }
+.ob-cp-binderhead b { font-family: var(--ob-num); font-weight: 600; font-size: 1.5em; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-cp-binderhead span { margin-left: auto; font-family: var(--ob-cond); font-weight: 600; font-size: 0.62em; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(232, 218, 255, 0.7); white-space: nowrap; }
+.ob-cp-pullhead { justify-content: center; }
+.ob-cp-gem { position: relative; display: inline-block; width: 0.6em; height: 0.6em; flex: none; }
+.ob-cp-empty { margin: auto; font-family: var(--ob-cond); font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(232, 218, 255, 0.6); }
+
+/* ── Card base: classic widgets restyled as Card theme graphics ──────────── */
+
+.ob-base-card .ow { font-family: "Barlow", var(--font); }
+.ob-base-card .ow-skin-glass,
+.ob-base-card .ow-skin-solid {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%), var(--panel);
+  border: 1px solid rgba(246, 215, 122, 0.38);
+  border-bottom: 1px solid rgba(246, 215, 122, 0.38);
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+}
+.ob-base-card .ow-skin-glass::before,
+.ob-base-card .ow-skin-solid::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  opacity: 1;
+  background: linear-gradient(90deg, #fff7d6, #f2c75c 18%, #8a5a12 34%, #ffe7a0 52%, var(--accent2) 72%, #fff0b8 88%, #c8962f);
+}
+.ob-base-foilrush .ow-skin-glass::before,
+.ob-base-foilrush .ow-skin-solid::before {
+  height: 4px;
+  background: linear-gradient(90deg, #ff4fd8, #3ef0ff 25%, #fff 40%, #f5c451 55%, #a855f7 75%, #ff4fd8);
+  background-size: 200% 100%;
+  animation: ob-cp-foilslide 4s linear infinite;
+}
+.ob-base-card .ow-skin-outline { border-color: rgba(246, 215, 122, 0.6); }
+.ob-base-card .ow-title,
+.ob-base-card .ow-table-head,
+.ob-base-card .ow-label {
+  font-family: "Barlow Condensed", var(--font);
+  letter-spacing: 0.14em;
+}
+.ob-base-card .ow-title { color: var(--accent); }
+
+@keyframes ob-cp-foilslide {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-base-foilrush .ow-skin-glass::before,
+  .ob-base-foilrush .ow-skin-solid::before { animation: none; }
+}

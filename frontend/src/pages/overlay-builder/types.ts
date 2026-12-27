@@ -25,7 +25,11 @@ export interface Widget {
   props: Props;
 }
 
+/** The look a layout is built on. Card bases restyle every widget and unlock the real trading-card pieces. */
+export type BaseTheme = "classic" | "cardpack" | "foilrush";
+
 export interface OverlayTheme {
+  base?: BaseTheme;
   accent: string;
   accent2: string;
   panel: string;
@@ -149,7 +153,7 @@ export interface RenderProps<P = Props> {
   editing: boolean;
 }
 
-export type Category = "Auction" | "Teams & results" | "Branding & media" | "Text" | "Utility";
+export type Category = "Card theme" | "Auction" | "Teams & results" | "Branding & media" | "Text" | "Utility";
 
 export interface WidgetDef {
   type: string;

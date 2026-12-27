@@ -19,7 +19,7 @@ import { FONTS, GOLD, cardFor, cx, inkOn, momentCard, pad2, useViewport } from "
  * default left) and `ticker=0` (hide the purse strip).
  */
 
-type Side = "left" | "right";
+export type Side = "left" | "right";
 
 const readOptions = (): { side: Side; ticker: boolean } => {
   if (typeof window === "undefined") return { side: "left", ticker: true };
@@ -102,7 +102,7 @@ const Ring = ({ c }: { c: { secondsLeft: number; total: number } }) => {
   );
 };
 
-const Bug = ({ model }: { model: StageModel }) => (
+export const Bug = ({ model }: { model: StageModel }) => (
   <motion.div className="fr-st-bug" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE_OUT }}>
     <i className="fr-st-gem" />
     <div className="fr-st-bug-name">{model.tournamentName}</div>
@@ -156,7 +156,7 @@ const RecordTitle = ({ motionOn }: { motionOn: boolean }) => {
 
 /* ── Recent bids: the last three, oldest to newest toward the price ──── */
 
-const Feed = ({ model, helpers }: { model: StageModel; helpers: StageHelpers }) => {
+export const Feed = ({ model, helpers }: { model: StageModel; helpers: StageHelpers }) => {
   const items = model.feed.slice(0, 3).reverse();
   return (
     <motion.div className="fr-st-feed" variants={tagV}>
@@ -188,7 +188,7 @@ const Feed = ({ model, helpers }: { model: StageModel; helpers: StageHelpers }) 
 
 /* ── The lower third ──────────────────────────────────────────────────── */
 
-type Mode =
+export type Mode =
   | { kind: "lot" }
   | { kind: "sold"; moment: Extract<Moment, { kind: "sold" }> }
   | { kind: "unsold"; moment: Extract<Moment, { kind: "unsold" }> };
@@ -215,7 +215,7 @@ const LeadFill = ({ colour, fillKey }: { colour: string | null; fillKey: string 
   );
 };
 
-const Unit = ({
+export const Unit = ({
   mode,
   model,
   helpers,
@@ -468,7 +468,7 @@ const Unit = ({
 
 /* ── Between lots: a small sealed pack holding graphic ───────────────── */
 
-const Between = ({ model, side }: { model: StageModel; side: Side }) => (
+export const Between = ({ model, side }: { model: StageModel; side: Side }) => (
   <motion.div className={cx("fr-st-unit", "fr-st-between", `fr-st-side-${side}`)} style={tierVars(TIERS.epic)} variants={unitV} initial="hidden" animate="show" exit="exit">
     <motion.div
       className="fr-st-packslot"
@@ -504,7 +504,7 @@ const chunk = <T,>(a: T[], n: number) => {
   return out;
 };
 
-const TeamStrip = ({
+export const TeamStrip = ({
   model,
   helpers,
   settings,
@@ -573,7 +573,7 @@ const TeamStrip = ({
   );
 };
 
-const TeamCell = ({ team, helpers, lead, buy, motionOn }: { team: Team; helpers: StageHelpers; lead: boolean; buy: Extract<Moment, { kind: "sold" }> | null; motionOn: boolean }) => {
+export const TeamCell = ({ team, helpers, lead, buy, motionOn }: { team: Team; helpers: StageHelpers; lead: boolean; buy: Extract<Moment, { kind: "sold" }> | null; motionOn: boolean }) => {
   const st = helpers.teamStatus(team);
   const colour = helpers.teamColour(team);
   return (
@@ -610,7 +610,7 @@ const TeamCell = ({ team, helpers, lead, buy, motionOn }: { team: Team; helpers:
 
 /* ── Holographic foil frame round the (transparent) camera area ────────── */
 
-const FoilFrame = ({ model, helpers }: { model: StageModel; helpers: StageHelpers }) => {
+export const FoilFrame = ({ model, helpers }: { model: StageModel; helpers: StageHelpers }) => {
   const m = model.moment;
   const glow = m && m.kind === "sold" ? (m.record ? GOLD : helpers.teamColour(m.team)) : model.leadingTeam ? helpers.teamColour(model.leadingTeam) : "#ff4fd8";
   const pulseKey = model.pulse?.key ?? "none";
@@ -631,7 +631,7 @@ const FoilFrame = ({ model, helpers }: { model: StageModel; helpers: StageHelper
 
 /* ── SOLD shockwave: a full-width banner in the buyer's colour ─────────── */
 
-const Shockwave = ({ moment, helpers, portrait }: { moment: Extract<Moment, { kind: "sold" }>; helpers: StageHelpers; portrait: boolean }) => {
+export const Shockwave = ({ moment, helpers, portrait }: { moment: Extract<Moment, { kind: "sold" }>; helpers: StageHelpers; portrait: boolean }) => {
   const colour = moment.record ? GOLD : helpers.teamColour(moment.team);
   const total = moment.record ? 3.4 : 2.6;
   return (
